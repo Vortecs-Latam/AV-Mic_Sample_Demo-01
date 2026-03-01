@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Mic_Sample_Demo_01.Pages.MainPage"
+             Title="Avecion Mic Sample Demo">
+    <VerticalStackLayout Padding="16" Spacing="12">
+
+        <Label Text="Edge DOA Demo (Provider Model)" FontSize="20" />
+
+        <HorizontalStackLayout Spacing="10">
+            <Button x:Name="StartBtn" Text="Start" Clicked="OnStartClicked" />
+            <Button x:Name="StopBtn" Text="Stop" Clicked="OnStopClicked" IsEnabled="False" />
+        </HorizontalStackLayout>
+
+        <!-- Latest Tick -->
+        <Border
+        Stroke="Gray"
+        StrokeThickness="1"
+        Padding="12"
+        StrokeShape="RoundRectangle 8">
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Latest Tick:" FontAttributes="Bold"/>
+                <Label x:Name="AzimuthLbl" Text="Azimuth: -" />
+                <Label x:Name="UncLbl" Text="Uncertainty: -" />
+                <Label x:Name="DiagLbl" Text="Diagnostics: -" />
+            </VerticalStackLayout>
+
+        </Border>
+
+        <!-- Provider Info -->
+        <Border
+        Stroke="Gray"
+        StrokeThickness="1"
+        Padding="12"
+        StrokeShape="RoundRectangle 8">
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Provider Info:" FontAttributes="Bold"/>
+                <Label x:Name="ProviderLbl" Text="Provider: -" />
+                <Label x:Name="CapsLbl" Text="Capabilities: -" />
+            </VerticalStackLayout>
+
+        </Border>
+
+    </VerticalStackLayout>
+</ContentPage>

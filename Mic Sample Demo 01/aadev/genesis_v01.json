@@ -1,0 +1,147 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "date_local": "2026-03-01",
+  "timezone": "America/Panama",
+  "context": {
+    "goal": "Create a cross-platform .NET MAUI demo (Windows, macOS, iPhone, Android) using a platform-agnostic provider model for native audio capture + on-device DOA (GCC-PHAT) + uncertainty + compact features; MAUI handles UI/UX + orchestration + backend upload.",
+    "architecture_alignment": {
+      "reference": "Photrek Avecion PhI 2nd Tech Report",
+      "edge_outputs": [
+        "azimuth estimate (DOA)",
+        "uncertainty (scalar)",
+        "low-dimensional features",
+        "timestamps + diagnostics"
+      ],
+      "privacy_rule": "Raw audio is NOT transmitted to backend; local preview clips may exist for demo playback only."
+    }
+  },
+  "repo_state": {
+    "solution": {
+      "type": ".NET MAUI App",
+      "framework": ".NET 10",
+      "ide": "Visual Studio 2026",
+      "status": "Empty MAUI project created; provider-model skeleton described and partially implemented; moving to AppShell navigation is required."
+    },
+    "folders_created_or_planned": [
+      "Core",
+      "Core/Audio",
+      "PlatformsShared",
+      "PlatformsShared/Audio",
+      "Services",
+      "Pages",
+      "Platforms/Android/Audio (planned)",
+      "Platforms/iOS/Audio (planned)",
+      "Platforms/MacCatalyst/Audio (planned)",
+      "Platforms/Windows/Audio (planned)"
+    ],
+    "core_contracts_added_or_planned": {
+      "Core/Audio/AudioEngineTypes.cs": [
+        "AudioRunMode",
+        "ProcessingLevel",
+        "ChannelReality",
+        "AudioEngineConfig",
+        "AudioEngineCapabilities",
+        "DoaEstimate",
+        "AudioDiagnostics",
+        "InferenceTick",
+        "PreviewClip"
+      ],
+      "Core/Audio/IAudioEngine.cs": [
+        "StartAsync",
+        "StopAsync",
+        "Tick event",
+        "GetLatestPreviewAsync (optional local-only)"
+      ],
+      "Core/Audio/IAudioEngineProvider.cs": [
+        "ProbeAsync",
+        "CreateAsync",
+        "Name"
+      ],
+      "Core/Audio/AudioEngineFactory.cs": [
+        "Probes providers",
+        "Scores providers",
+        "Graceful downgrade to FeaturesOnly if DOA unavailable"
+      ]
+    },
+    "services_added_or_planned": {
+      "Services/AudioSessionService.cs": [
+        "Starts/stops engine",
+        "Subscribes to Tick",
+        "Disposes engine"
+      ]
+    },
+    "providers_added_or_planned": {
+      "PlatformsShared/Audio/MockAudioEngineProvider.cs": "Cross-platform stub provider; emits fake ticks at 2Hz (1s window / 50% overlap).",
+      "PlatformsShared/Audio/MockAudioEngine.cs": "Cross-platform stub engine implementing IAudioEngine."
+    },
+    "ui_added_or_planned": {
+      "Pages/MainPage.xaml": "Start/Stop buttons + labels for azimuth/uncertainty/diagnostics/provider/capabilities.",
+      "Pages/MainPage.xaml.cs": "Uses AudioSessionService; updates UI on tick; currently used MainThread.BeginInvokeOnMainThread in the earlier draft; preferred future-proof approach is using Dispatcher.Dispatch (to be applied later if desired)."
+    },
+    "dependency_injection": {
+      "MauiProgram.cs": [
+        "Register IAudioEngineProvider (Mock provider initially)",
+        "Register AudioEngineFactory",
+        "Register AudioSessionService",
+        "Register MainPage",
+        "Need to register AppShell once introduced"
+      ]
+    },
+    "navigation": {
+      "change_requested": "Switch from NavigationPage(mainPage) to AppShell (recommended MAUI pattern).",
+      "App.xaml.cs_updated": "App now expects AppShell injected and sets MainPage = appShell.",
+      "remaining_required_changes": [
+        "Add AppShell.xaml and AppShell.xaml.cs",
+        "AppShell must load MainPage via ShellContent",
+        "Register AppShell in DI: builder.Services.AddSingleton<AppShell>();",
+        "Remove/ignore NavigationPage wrapper"
+      ]
+    }
+  },
+  "current_questions_or_confusions": [
+    "User is new to MAUI; wants exact file locations and 'what goes where' guidance from scratch.",
+    "CS0618 warning occurred earlier (likely related to a UI-thread dispatch helper). User asked for simpler example; then asked to ignore this and continue."
+  ],
+  "next_iteration_plan": {
+    "immediate": [
+      "Implement AppShell minimal setup (ShellContent -> MainPage) and register AppShell in DI.",
+      "Confirm app runs on Windows/Android/iOS/MacCatalyst using Mock provider with live tick updates."
+    ],
+    "android_provider_next": [
+      "Create Platforms/Android/Audio/AndroidAudioEngineProvider.cs and AndroidAudioEngine.cs",
+      "Add Android mic permissions + runtime request",
+      "Capture via AudioRecord (attempt 2ch; detect true stereo vs downmix)",
+      "Resample to 16k if needed",
+      "Ring buffer + 1s windows with 50% overlap",
+      "Emit InferenceTick at 2Hz with placeholder DOA/features initially",
+      "Later: implement STFT(512) + GCC-PHAT + feature extraction + uncertainty heuristic"
+    ],
+    "cross_platform_providers_later": [
+      "Windows: WASAPI capture provider",
+      "iOS: AVAudioEngine/AudioUnit provider",
+      "Mac: MacCatalyst/CoreAudio provider"
+    ],
+    "backend_payload": [
+      "JSON metadata",
+      "azimuth + uncertainty + features",
+      "NO raw audio upload",
+      "Optional local-only preview clip for demo playback"
+    ]
+  },
+  "handoff_notes": {
+    "style": "Keep answers direct; user wants full step-by-step practical guidance.",
+    "non_goals_for_now": [
+      "Do not implement MLP refinement yet",
+      "Do not implement coupled-entropy uncertainty yet (just leave slot in data model)",
+      "Do not upload any audio to backend (only data/features) unless demo explicitly requires local playback"
+    ],
+    "key_constraints_from_report": {
+      "sample_rate_target_hz": 16000,
+      "window_seconds": 1.0,
+      "overlap": 0.5,
+      "fft_size": 512,
+      "doa_method": "GCC-PHAT",
+      "output": "azimuth + uncertainty + compact features"
+    }
+  }
+}
