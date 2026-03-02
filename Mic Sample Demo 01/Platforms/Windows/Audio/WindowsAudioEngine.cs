@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
 using Windows.Media;
-using Windows.Media.Audio;
+using WinAudio = global::Windows.Media.Audio;
 using Windows.Media.MediaProperties;
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
