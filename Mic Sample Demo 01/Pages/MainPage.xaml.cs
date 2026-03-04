@@ -1,5 +1,7 @@
 using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Services;
+using Microsoft.Maui.ApplicationModel;
+
 
 namespace Mic_Sample_Demo_01.Pages;
 
@@ -16,6 +18,21 @@ public partial class MainPage : ContentPage
     private async void OnStartClicked(object sender, EventArgs e)
     {
         StartBtn.IsEnabled = false;
+
+        try
+        {
+        #if ANDROID || IOS || MACCATALYST
+            var status = await Permissions.RequestAsync<Permissions.Microphone>();
+            if (status != PermissionStatus.Granted)
+                throw new InvalidOperationException("Microphone permission not granted.");
+        #endif
+        }
+        catch
+        {
+            StartBtn.IsEnabled = true;
+            StopBtn.IsEnabled = false;
+            throw;
+        }
 
         var cfg = new AudioEngineConfig(
             TargetSampleRateHz: 16000,

@@ -6,9 +6,13 @@ using Mic_Sample_Demo_01.Pages;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
+#if ANDROID
+using Mic_Sample_Demo_01.Platforms.Android.Audio;
+#endif
 #if WINDOWS
 using Mic_Sample_Demo_01.Platforms.Windows.Audio;
 #endif
+
 
 
 namespace Mic_Sample_Demo_01
@@ -53,6 +57,9 @@ namespace Mic_Sample_Demo_01
 #endif
 
             // Providers (Fall back to mock if none platform detected)
+#if ANDROID
+            builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
+#endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
 #endif
