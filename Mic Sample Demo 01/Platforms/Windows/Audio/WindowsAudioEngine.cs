@@ -5,11 +5,13 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using WinRT;
 using Mic_Sample_Demo_01.Core.Audio;
 using WinMedia = global::Windows.Media;
 using WinRender = global::Windows.Media.Render;
 using WinAudio = global::Windows.Media.Audio;
 using Windows.Media.MediaProperties;
+
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
 
@@ -148,18 +150,27 @@ public sealed class WindowsAudioEngine : IAudioEngine
                 continue;
             }
 
-            var frame = _frameOutput.GetFrame();
-            if (frame is null)
+            try
             {
-                await Task.Delay(5, ct);
+                var frame = _frameOutput.GetFrame();
+                if (frame is null)
+                {
+                    await Task.Delay(5, ct);
+                    continue;
+                }
+
+                if (!AudioFrameReader.TryReadFloatInterleaved(frame, out var samples))
+                    continue;
+
+                AppendSamples(samples, _requestedChannels);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("PumpLoopAsync exception: " + ex);
+                await Task.Delay(50, ct);
                 continue;
             }
-
-            if (!AudioFrameReader.TryReadFloatInterleaved(frame, out var samples))
-                continue;
-
-            AppendSamples(samples, _requestedChannels);
-
+                        
             while (_ch0.Count >= _windowSamples && (_requestedChannels == 1 || _ch1.Count >= _windowSamples))
             {
                 EmitOneTick(sw);
@@ -286,7 +297,9 @@ internal static class AudioFrameReader
 
         byte* data;
         uint capacity;
-        ((IMemoryBufferByteAccess)reference).GetBuffer(out data, out capacity);
+        //((IMemoryBufferByteAccess)reference).GetBuffer(out data, out capacity);
+        var access = reference.As<IMemoryBufferByteAccess>();
+        access.GetBuffer(out data, out capacity);
 
         if (capacity < 4) return false;
 

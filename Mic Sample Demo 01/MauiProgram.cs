@@ -52,7 +52,7 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddLogging(configure => configure.AddDebug());
 #endif
 
-            // Providers (start with Mock so everything runs)
+            // Providers (Fall back to mock if none platform detected)
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
 #endif

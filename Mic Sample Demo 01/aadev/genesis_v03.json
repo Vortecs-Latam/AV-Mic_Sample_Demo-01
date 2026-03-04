@@ -1,0 +1,86 @@
+﻿{
+    "project": "Avecion MAUI Edge DOA Demo",
+    "date_local": "2026-03-04",
+    "timezone": "America/Panama",
+    "branch": "windows-live-mic-provider",
+    "milestone_reached": "Windows real microphone capture working (AudioGraph) + UI ticks updating (RMS/Peak) + Mock dethroned.",
+    "repo_status": {
+        "repo_source": "Private GitHub repo uploaded as ZIP: AV-Mic_Sample_Demo-01-master.zip",
+        "solution": ".NET MAUI (.NET 10) AppShell + DI + provider model",
+        "windows_target": "net10.0-windows10.0.22000.0",
+        "privacy_rule": "No raw audio upload; only features/diagnostics/DOA later. Local preview optional demo-only."
+    },
+    "what_was_broken": [
+        "Factory selected Mock even when Windows probe passed because Mock scored higher (SupportsDoa/2ch/preview, etc).",
+        "WindowsAudioEngine crashed at runtime with InvalidCastException reading AudioFrame buffer due to direct cast of WinRT reference to IMemoryBufferByteAccess."
+    ],
+    "what_was_fixed": [
+        {
+            "area": "Provider selection",
+            "change": "Added a strong penalty to Mock in AudioEngineFactory scoring (quick fix: detect provider name/type and subtract 1000).",
+            "result": "Factory selects WindowsAudioEngineProvider over Mock on Windows."
+        },
+        {
+            "area": "WinRT buffer access",
+            "change": "Fixed InvalidCastException by using CsWinRT-style QueryInterface via WinRT.As<T>() instead of direct cast.",
+            "file": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+            "edits": [
+                "Added `using WinRT;` near other usings (Windows-only section).",
+                "Replaced `((IMemoryBufferByteAccess)reference).GetBuffer(out data, out capacity);` with `var access = reference.As<IMemoryBufferByteAccess>(); access.GetBuffer(out data, out capacity);`"
+            ],
+            "result": "WindowsAudioEngine successfully reads float samples and emits ticks; UI shows RMS/Peak moving with speech."
+        }
+    ],
+    "current_behavior": {
+        "windows_provider": "Selected and running",
+        "audio_capture": "Live mic audio captured via AudioGraph + DeviceInputNode + FrameOutputNode",
+        "features_emitted": [
+            "RMS (proof-of-life)",
+            "Peak (proof-of-life)"
+        ],
+        "doa": "Not implemented yet (SupportsDoa=false on Windows).",
+        "requested_channels_behavior": "If DOA requested but not supported, config is downgraded to FeaturesOnly and RequestedChannels=1 by factory."
+    },
+    "key_files": {
+        "selection_logic": "Core/Audio/AudioEngineFactory.cs",
+        "windows_engine": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+        "windows_provider": "Platforms/Windows/Audio/WindowsAudioEngineProvider.cs",
+        "di_registration": "MauiProgram.cs (Windows provider registered under #if WINDOWS; Mock always registered)"
+    },
+    "known_good_logs": [
+        "Selected provider WindowsAudioEngineProvider",
+        "RMS/Peak changing in UI when speaking"
+    ],
+    "recommended_next_steps": [
+        {
+            "step": "Make selection deterministic (future-proof)",
+            "why": "Penalizing Mock by type-name is a quick hack; better to encode intent.",
+            "action": "Add `IsFallback` or `Priority` to AudioEngineCapabilities; penalize fallback or add priority weighting in factory scoring."
+        },
+        {
+            "step": "Add structured logging everywhere",
+            "why": "Debugging provider probe/start/frame decode/feature emission will matter for DOA and mobile.",
+            "action": "Inject ILogger into Factory + Providers + SessionService; log ProbeAsync status, AudioGraph creation status, buffer sizes, tick rates."
+        },
+        {
+            "step": "Stabilize Windows channel reality + sample rate",
+            "why": "OS may adapt actual format; DOA depends on correct channel/sample rate truth.",
+            "action": "Read actual graph/input properties (sample rate, channels) and set AudioDiagnostics accordingly."
+        },
+        {
+            "step": "DSP pipeline milestone before DOA",
+            "why": "Validate FFT/log-mel first; DOA can come after.",
+            "action": "Implement FFT magnitude (single channel) then log-mel features; keep privacy rule (no raw audio upload)."
+        },
+        {
+            "step": "Performance: replace List.RemoveRange with ring buffer",
+            "why": "RemoveRange allocates/copies; will hurt for continuous capture.",
+            "action": "Implement a float ring buffer per channel for window/hop extraction."
+        }
+    ],
+    "do_not_do": [
+        "Do not add Microsoft.Windows.SDK.Contracts (NETSDK1130).",
+        "Do not reintroduce conditional TargetFrameworks with $(TargetFrameworks) appends (causes duplicates/malformed TFMs)."
+    ],
+    "handoff_note": "User will commit/push to GitHub after sleep; next session should pick up from this working Windows capture baseline and move toward FFT/log-mel then GCC-PHAT DOA."
+}
