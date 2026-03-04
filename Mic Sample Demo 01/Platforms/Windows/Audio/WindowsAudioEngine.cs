@@ -6,7 +6,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
-using Windows.Media;
+using WinMedia = global::Windows.Media;
+using WinRender = global::Windows.Media.Render;
 using WinAudio = global::Windows.Media.Audio;
 using Windows.Media.MediaProperties;
 
@@ -19,9 +20,9 @@ public sealed class WindowsAudioEngine : IAudioEngine
 
     public event EventHandler<InferenceTick>? Tick;
 
-    private AudioGraph? _graph;
-    private AudioDeviceInputNode? _input;
-    private AudioFrameOutputNode? _frameOutput;
+    private WinAudio.AudioGraph? _graph;
+    private WinAudio.AudioDeviceInputNode? _input;
+    private WinAudio.AudioFrameOutputNode? _frameOutput;
 
     private CancellationTokenSource? _cts;
     private Task? _pumpTask;
@@ -67,13 +68,13 @@ public sealed class WindowsAudioEngine : IAudioEngine
         _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
 
         // Create graph
-        var settings = new AudioGraphSettings(Windows.Media.Render.AudioRenderCategory.Other)
+        var settings = new WinAudio.AudioGraphSettings(WinRender.AudioRenderCategory.Other)
         {
-            QuantumSizeSelectionMode = QuantumSizeSelectionMode.SystemDefault
+            QuantumSizeSelectionMode = WinAudio.QuantumSizeSelectionMode.SystemDefault
         };
 
-        var graphResult = await AudioGraph.CreateAsync(settings).AsTask(ct);
-        if (graphResult.Status != AudioGraphCreationStatus.Success)
+        var graphResult = await WinAudio.AudioGraph.CreateAsync(settings).AsTask(ct);
+        if (graphResult.Status != WinAudio.AudioGraphCreationStatus.Success)
             throw new InvalidOperationException($"AudioGraph.CreateAsync failed: {graphResult.Status}");
 
         _graph = graphResult.Graph;
@@ -83,11 +84,11 @@ public sealed class WindowsAudioEngine : IAudioEngine
         props.Subtype = MediaEncodingSubtypes.Float;
 
         var inputResult = await _graph.CreateDeviceInputNodeAsync(
-            Windows.Media.Capture.MediaCategory.Speech,
+            WinMedia.Capture.MediaCategory.Speech,
             props
         ).AsTask(ct);
 
-        if (inputResult.Status != AudioDeviceNodeCreationStatus.Success)
+        if (inputResult.Status != WinAudio.AudioDeviceNodeCreationStatus.Success)
             throw new InvalidOperationException($"CreateDeviceInputNodeAsync failed: {inputResult.Status}");
 
         _input = inputResult.DeviceInputNode;
@@ -275,11 +276,11 @@ internal static class AudioFrameReader
         void GetBuffer(out byte* buffer, out uint capacity);
     }
 
-    public static unsafe bool TryReadFloatInterleaved(AudioFrame frame, out float[] samples)
+    public static unsafe bool TryReadFloatInterleaved(WinMedia.AudioFrame frame, out float[] samples)
     {
         samples = Array.Empty<float>();
 
-        using var buffer = frame.LockBuffer(Windows.Media.AudioBufferAccessMode.Read);
+        using var buffer = frame.LockBuffer(WinMedia.AudioBufferAccessMode.Read);
         using var reference = buffer.CreateReference();
         if (reference is null) return false;
 

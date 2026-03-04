@@ -1,0 +1,87 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "date_local": "2026-03-02",
+  "timezone": "America/Panama",
+  "branch": "windows-live-mic-provider",
+  "goal": "Add a real Windows microphone capture provider (AudioGraph/WASAPI) to replace Mock on Windows, then validate live-audio proof-of-life (RMS/Peak), then implement GCC-PHAT DOA later.",
+  "current_state": {
+    "repo_source": "Private GitHub repo uploaded as ZIP: AV-Mic_Sample_Demo-01-master.zip",
+    "solution": ".NET MAUI (.NET 10) using AppShell + DI + provider model",
+    "providers": [
+      "MockAudioEngineProvider (works, emits fake ticks)",
+      "Platforms/Windows/Audio/WindowsAudioEngine.cs + WindowsAudioEngineProvider.cs (exists but currently mismatched vs repo interfaces and currently failing to compile due to AudioGraph symbol resolution)"
+    ],
+    "factory_status": "AudioEngineFactory probes providers, skips SupportsCapture=false, scores by SupportsDoa/2ch/sample rate/preview; DI registers Windows provider first then Mock. Factory logic is good; selection falls back to Mock only if Windows provider probe/caps fail or Windows target not active.",
+    "manifest_status": {
+      "Platforms/Windows/Package.appxmanifest": "Has <DeviceCapability Name=\"microphone\"/> (correct)."
+    }
+  },
+  "key_findings": [
+    "Mock provider confirmed fake: muting mic does not affect ticks; provider label shows MockAudioEngine.",
+    "A major disconnect happened because Windows engine/provider code previously supplied did not match the repo’s actual interfaces (event type, StartAsync signature, AudioEngineCapabilities shape). Needs realignment to repo contracts.",
+    "NuGet detour: Adding Microsoft.Windows.SDK.Contracts caused NETSDK1130 (.NET 5+ cannot reference .winmd contracts directly). That package must NOT be used here.",
+    "Project restore got broken due to duplicated TargetFrameworks lines; fixed by reducing to a single TargetFrameworks line to avoid duplicates.",
+    "Namespace collision discovered: Using 'Windows.*' inside namespace 'Mic_Sample_Demo_01.Platforms.Windows.*' caused compiler to interpret 'Windows' as the project namespace. Fix is to use global::Windows.* in usings or aliases.",
+    "After fixing the collision, compiler now errors: 'AudioGraph' type not found. This indicates the WinRT projection for Windows.Media.Audio isn’t resolving under current build configuration."
+  ],
+  "current_errors": [
+    {
+      "error": "El nombre del tipo o del espacio de nombres 'AudioGraph' no se encontró (¿falta una directiva using o una referencia de ensamblado?)",
+      "context": "WindowsAudioEngine.cs uses global::Windows.Media.Audio, but AudioGraph symbol not resolving."
+    }
+  ],
+  "csproj_current": {
+    "TargetFrameworks": "Currently edited multiple times; restore errors occurred due to duplicates. Last known correct approach is a single explicit TargetFrameworks line (no conditional append).",
+    "bad_pattern_to_avoid": "Multiple <TargetFrameworks> lines appending $(TargetFrameworks) causing duplicates and NuGet restore alias mismatch.",
+    "windows_sdk_contracts": "Must NOT be referenced (causes NETSDK1130 on .NET 10)."
+  },
+  "next_steps_exact": [
+    {
+      "step": "Stabilize csproj TFMs",
+      "action": "Use ONE TargetFrameworks line: net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0 (or 22000.0 if needed) and delete bin/obj then restore.",
+      "success": "NuGet restore succeeds; project.assets.json contains all TFMs."
+    },
+    {
+      "step": "Fix namespace collision cleanly",
+      "action": "In Platforms/Windows/Audio/WindowsAudioEngine.cs use global::Windows.* usings OR alias namespaces (WinAudio = global::Windows.Media.Audio, etc).",
+      "success": "No more errors referencing Mic_Sample_Demo_01.Platforms.Windows.Media."
+    },
+    {
+      "step": "Resolve AudioGraph symbol not found",
+      "action_candidates": [
+        "Confirm building Windows target (Windows Machine) for net10.0-windows... in VS.",
+        "Ensure WindowsAudioEngine.cs is only compiled under #if WINDOWS and/or only included for Windows target.",
+        "If still failing, add Microsoft.WindowsAppSDK (windows-only) PackageReference and rebuild; DO NOT add Microsoft.Windows.SDK.Contracts."
+      ],
+      "success": "AudioGraph resolves and Windows provider compiles."
+    },
+    {
+      "step": "Align Windows engine/provider to repo interfaces",
+      "action": "Rewrite WindowsAudioEngineProvider + WindowsAudioEngine to match repo’s IAudioEngine / IAudioEngineProvider / AudioEngineCapabilities shape (EventHandler<InferenceTick>, StartAsync signature, capabilities fields).",
+      "success": "Windows provider ProbeAsync returns SupportsCapture=true; factory selects Windows provider over Mock on Windows."
+    },
+    {
+      "step": "Proof of life",
+      "action": "Emit RMS/Peak in Diagnostics/Features so UI shows live mic movement.",
+      "success": "Speaking changes RMS/Peak in UI; provider label shows WindowsAudioEngine."
+    }
+  ],
+  "constraints": {
+    "privacy_rule": "No raw audio upload to backend; only features/DOA/diagnostics. Local preview optional for demo only.",
+    "target_processing": {
+      "sample_rate_hz": 16000,
+      "window_seconds": 1.0,
+      "overlap": 0.5,
+      "fft_size": 512,
+      "doa_method": "GCC-PHAT (later)"
+    }
+  },
+  "handoff_notes": {
+    "tone": "Direct, step-by-step, no guessing.",
+    "do_not_repeat": [
+      "Do not re-add Microsoft.Windows.SDK.Contracts (NETSDK1130).",
+      "Do not use conditional TargetFrameworks with $(TargetFrameworks) append (causes duplicates)."
+    ],
+    "immediate_question_for_next_thread": "Why is AudioGraph not resolving under net10.0-windows in MAUI, and what is the minimal supported way to reference Windows.Media.Audio.AudioGraph without SDK.Contracts?"
+  }
+}

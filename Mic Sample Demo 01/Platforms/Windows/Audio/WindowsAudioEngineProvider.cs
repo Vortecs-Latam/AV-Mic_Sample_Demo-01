@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
 using Windows.Media.Audio;
+using Windows.Media.Render;
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
 
@@ -16,7 +17,7 @@ public sealed class WindowsAudioEngineProvider : IAudioEngineProvider
         try
         {
             // Minimal "can AudioGraph initialize" probe.
-            var settings = new AudioGraphSettings(Windows.Media.Render.AudioRenderCategory.Other)
+            var settings = new AudioGraphSettings(AudioRenderCategory.Other)
             {
                 QuantumSizeSelectionMode = QuantumSizeSelectionMode.SystemDefault
             };
