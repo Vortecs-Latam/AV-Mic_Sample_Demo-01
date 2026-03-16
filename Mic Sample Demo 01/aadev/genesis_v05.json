@@ -1,0 +1,234 @@
+{
+  "genesis_chain": {
+    "sequence": 5,
+    "version_label": "genesis_v05.json",
+    "timestamp_local": "2026-03-16",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v04.json",
+    "current": "genesis_v05.json",
+    "EOF": "genesis_v05.json",
+    "chain_note": "This file is the 5th iteration in the genesis chain. Future genesis files must preserve BOF, advance sequence, set previous=current of the last file, and update EOF to the newest file."
+  },
+  "genesis_template": {
+    "purpose": "Self-describing handoff format for continuing the project across chats and repository iterations.",
+    "instructions_for_next_iteration": [
+      "Increment genesis_chain.sequence by 1.",
+      "Set genesis_chain.version_label to the next file name in sequence.",
+      "Preserve genesis_chain.BOF unchanged as the first file in the chain.",
+      "Set genesis_chain.previous to this file's genesis_chain.current.",
+      "Set genesis_chain.current to the next genesis file name.",
+      "Set genesis_chain.EOF to the new current file name.",
+      "Preserve all major sections unless explicitly obsolete.",
+      "Append newly discovered issues to what_was_broken if still relevant historically.",
+      "Append completed solutions to what_was_fixed.",
+      "Update current_behavior to reflect the actual latest runtime state.",
+      "Update known_good_logs with newly validated log lines.",
+      "Update recommended_next_steps by removing completed items and adding the next technical milestones.",
+      "Preserve do_not_do unless a formerly forbidden action becomes explicitly validated."
+    ],
+    "required_sections": [
+      "genesis_chain",
+      "genesis_template",
+      "project",
+      "milestone_title",
+      "date_local",
+      "timezone",
+      "branch",
+      "context_digest",
+      "repo_status",
+      "system_architecture",
+      "what_was_broken",
+      "what_was_fixed",
+      "current_behavior",
+      "audio_units",
+      "key_files",
+      "known_good_logs",
+      "recommended_next_steps",
+      "do_not_do",
+      "handoff_note"
+    ],
+    "style_rules": [
+      "Prefer precise technical statements over vague summaries.",
+      "Keep wording concise but explicit enough for a new chat to continue without re-discovery.",
+      "Record both architecture-level facts and concrete bug-fix history.",
+      "Use this file as the canonical handoff state for the next session."
+    ]
+  },
+  "project": "Avecion MAUI Edge DOA Demo",
+  "milestone_title": "Windows and Android real microphone capture validated with live RMS/Peak in UI",
+  "date_local": "2026-03-16",
+  "timezone": "America/Panama",
+  "branch": "windows-live-mic-provider",
+  "context_digest": "Cross-platform .NET MAUI audio demo using a provider-based architecture. Windows AudioGraph capture is operational and now Android capture is also validated on real hardware (Redmi Note 13) after working first in emulator. Current proof-of-life pipeline is real microphone capture -> normalized float samples -> windowing -> RMS/Peak -> InferenceTick -> UI. DOA is still not implemented. The next phase is to improve the audio pipeline in a modular way by expanding diagnostics and feature attributes, starting with dBFS, runtime truth for sample rate/channel count, FFT diagnostics, and better buffering.",
+  "repo_status": {
+    "repo_source": "Private GitHub repo uploaded earlier as AV-Mic_Sample_Demo-01-master.zip",
+    "solution": ".NET MAUI (.NET 10) using AppShell + DI + provider model",
+    "windows_target": "net10.0-windows10.0.22000.0",
+    "android_target": "net10.0-android",
+    "validated_android_device": "Redmi Note 13",
+    "privacy_rule": "No raw audio upload to backend; only features/diagnostics/DOA later. Local preview optional for demo only.",
+    "target_frameworks_note": "Do not use conditional TargetFrameworks appends with $(TargetFrameworks); use explicit stable TFMs only."
+  },
+  "system_architecture": {
+    "pattern": "Provider-based audio engine selection",
+    "selection_flow": "MAUI UI -> AudioSessionService -> AudioEngineFactory -> IAudioEngineProvider -> IAudioEngine",
+    "windows_capture_pipeline": "AudioGraph -> AudioDeviceInputNode -> AudioFrameOutputNode -> AudioFrame -> IMemoryBufferByteAccess via WinRT.As<T>() -> float[] samples -> windowing -> RMS/Peak -> InferenceTick -> UI",
+    "android_capture_pipeline": "Android real microphone capture on physical device -> PCM frames -> normalized float[] samples -> windowing -> RMS/Peak -> InferenceTick -> UI",
+    "current_processing_mode": "FeaturesOnly when DOA is requested but not supported by selected provider",
+    "future_direction": "Extend from proof-of-life features to richer diagnostics and DSP attributes: dBFS, runtime audio truth, FFT magnitude, log-mel, ring buffers, then validated stereo capture and GCC-PHAT DOA"
+  },
+  "what_was_broken": [
+    "Factory selected Mock even when Windows probe passed because Mock scored higher due to advertised capabilities such as DOA, 2-channel support, and preview.",
+    "WindowsAudioEngine crashed at runtime with InvalidCastException while reading AudioFrame buffer because the WinRT memory reference was directly cast to IMemoryBufferByteAccess.",
+    "Console.WriteLine was not useful for diagnostics in the MAUI Windows app; logging needed to go through Debug/ILogger output instead.",
+    "AudioGraph symbol resolution was previously unstable during earlier attempts because TargetFramework handling had been malformed with conditional TargetFrameworks appends.",
+    "Android emulator success alone was not enough to prove real-device microphone behavior; actual hardware validation was still required."
+  ],
+  "what_was_fixed": [
+    {
+      "area": "Provider selection",
+      "change": "Added a strong penalty to Mock in AudioEngineFactory scoring as an immediate fix.",
+      "implementation_note": "Current quick fix subtracts 1000 from Mock scoring by provider identity/type-name logic.",
+      "result": "Factory now selects WindowsAudioEngineProvider over Mock on Windows."
+    },
+    {
+      "area": "WinRT buffer access",
+      "change": "Fixed InvalidCastException by using CsWinRT-style QueryInterface via WinRT.As<IMemoryBufferByteAccess>() instead of a direct cast.",
+      "file": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+      "edits": [
+        "Added `using WinRT;` in the Windows-only section.",
+        "Replaced direct cast `((IMemoryBufferByteAccess)reference).GetBuffer(...)` with `reference.As<IMemoryBufferByteAccess>().GetBuffer(...)`."
+      ],
+      "result": "WindowsAudioEngine now reads float samples successfully and the capture loop remains alive."
+    },
+    {
+      "area": "Diagnostics",
+      "change": "Added logging to AudioEngineFactory to inspect provider probing, scoring, and final selection.",
+      "result": "Confirmed that Windows provider probe succeeds and Mock was only winning by scoring, not because Windows probe failed."
+    },
+    {
+      "area": "Runtime validation",
+      "change": "Confirmed that Windows UI values update from real microphone input rather than fake Mock data.",
+      "result": "RMS and Peak move in response to live speech/audio on Windows."
+    },
+    {
+      "area": "Android physical-device validation",
+      "change": "Validated that Android version works on a real Redmi Note 13, not just in emulator.",
+      "implementation_note": "Recording on the phone moves the numbers in the UI, confirming real-device microphone capture and feature emission.",
+      "result": "Android real-hardware proof-of-life pipeline is working."
+    }
+  ],
+  "current_behavior": {
+    "windows_provider": "Selected and running",
+    "android_provider": "Working on real hardware",
+    "audio_capture": "Live microphone audio captured on both Windows and Android",
+    "features_emitted": [
+      "RMS (proof-of-life, linear normalized amplitude)",
+      "Peak (proof-of-life, linear normalized amplitude)"
+    ],
+    "ui_status": "RMS and Peak are visible and update with real speech/audio on Windows and Android",
+    "android_validation_status": "Confirmed on Redmi Note 13 physical device",
+    "doa": "Not implemented yet (current providers used for validation do not provide real DOA)",
+    "requested_channels_behavior": "If DOA is requested but not supported by the selected provider, AudioEngineFactory downgrades the config to FeaturesOnly and RequestedChannels=1.",
+    "channel_behavior": "Current cross-platform baseline is proof-of-life capture/features. Stereo and true multi-channel timing behavior still require dedicated validation and later implementation."
+  },
+  "audio_units": {
+    "sample_format": "Normalized float samples in DSP path; platform capture may originate as platform-native PCM before conversion",
+    "raw_sample_range": "-1.0 to +1.0 after normalization",
+    "current_feature_units": {
+      "rms": "normalized linear amplitude relative to digital full scale",
+      "peak": "normalized linear amplitude relative to digital full scale"
+    },
+    "recommended_display_units": {
+      "rms": "dBFS",
+      "peak": "dBFS"
+    },
+    "next_audio_attributes_to_add": [
+      "dBFS conversion for RMS/Peak",
+      "actual runtime sample rate",
+      "actual runtime channel count",
+      "buffer/frame size diagnostics",
+      "FFT magnitude diagnostics",
+      "later: log-mel features"
+    ],
+    "conversion_note": "Recommended UI conversion is 20 * log10(value) with a floor clamp for near-zero values. These are digital units (dBFS), not calibrated acoustic SPL."
+  },
+  "key_files": {
+    "selection_logic": "Core/Audio/AudioEngineFactory.cs",
+    "windows_engine": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+    "windows_provider": "Platforms/Windows/Audio/WindowsAudioEngineProvider.cs",
+    "android_engine": "Platforms/Android/Audio/AndroidAudioEngine.cs",
+    "android_provider": "Platforms/Android/Audio/AndroidAudioEngineProvider.cs",
+    "di_registration": "MauiProgram.cs (platform providers registered under platform guards; Mock always registered)",
+    "tick_model": "Core/Audio/InferenceTick.cs",
+    "session_service": "AudioSessionService (or equivalent orchestrator between UI and engine)"
+  },
+  "known_good_logs": [
+    "Probing audio engine provider: WindowsAudioEngineProvider",
+    "Provider WindowsAudioEngineProvider SupportsCapture=True",
+    "Provider WindowsAudioEngineProvider scored 30",
+    "Probing audio engine provider: MockAudioEngineProvider",
+    "Provider MockAudioEngineProvider SupportsCapture=True",
+    "Provider MockAudioEngineProvider scored -895",
+    "Selected provider WindowsAudioEngineProvider",
+    "RMS/Peak changing in UI when speaking",
+    "Android physical device recording moves the numbers on the cellphone",
+    "Android real hardware validation confirmed on Redmi Note 13"
+  ],
+  "recommended_next_steps": [
+    {
+      "step": "Make provider selection deterministic and explicit",
+      "why": "Penalizing Mock by provider name/type is a quick fix, not a durable architecture choice.",
+      "action": "Add `IsFallback` or `Priority` to AudioEngineCapabilities and update AudioEngineFactory scoring to prefer real engines explicitly."
+    },
+    {
+      "step": "Add structured logging across the full audio pipeline",
+      "why": "Upcoming FFT, runtime diagnostics, stereo validation, and DOA work require visibility into probe status, startup, actual sample rate, actual channels, frame sizes, and tick emission.",
+      "action": "Inject ILogger into Factory, Providers, SessionService, and engine internals where useful."
+    },
+    {
+      "step": "Expose runtime audio truth as first-class diagnostics",
+      "why": "Future DSP and DOA math must use actual runtime values, not just requested configuration.",
+      "action": "Populate diagnostics with actual sample rate, actual channel count, buffer size, hop size, and provider identity."
+    },
+    {
+      "step": "Add dBFS conversion for UI and diagnostics",
+      "why": "Normalized linear amplitude is fine for internals, but dBFS is much easier to interpret and compare across tests.",
+      "action": "Add helper conversion for RMS/Peak and display dBFS values in UI, optionally alongside linear values."
+    },
+    {
+      "step": "Expand InferenceTick or companion diagnostics model for richer audio attributes",
+      "why": "The next phase is no longer just proof-of-life; it needs a modular payload for growing feature sets.",
+      "action": "Add fields or a parallel diagnostics object for dBFS, actual sample rate, actual channels, frame count, and future FFT/log-mel outputs."
+    },
+    {
+      "step": "Implement FFT magnitude as the next DSP milestone",
+      "why": "FFT validates the frequency-domain path before adding higher-level features.",
+      "action": "Compute single-channel FFT magnitude from current windowed data and emit it for diagnostics/development."
+    },
+    {
+      "step": "Implement log-mel features after FFT",
+      "why": "Log-mel is a more useful feature representation for future ML/audio analytics.",
+      "action": "Add mel filterbank plus log scaling to the extraction pipeline."
+    },
+    {
+      "step": "Replace List.RemoveRange buffers with ring buffers",
+      "why": "Current buffer management will become inefficient under sustained runtime load and larger feature payloads.",
+      "action": "Use fixed-size ring buffers per channel for window/hop extraction."
+    },
+    {
+      "step": "Prepare for stereo validation and later GCC-PHAT DOA",
+      "why": "True DOA requires validated multi-channel capture and reliable inter-channel timing on real hardware.",
+      "action": "After diagnostics and FFT are stable, verify actual 2-channel behavior on supported devices before implementing GCC-PHAT angle estimation."
+    }
+  ],
+  "do_not_do": [
+    "Do not add Microsoft.Windows.SDK.Contracts (causes NETSDK1130 in this .NET 10 setup).",
+    "Do not reintroduce conditional TargetFrameworks with $(TargetFrameworks) appends.",
+    "Do not assume console output is visible in MAUI Windows runtime; use Debug/ILogger output instead.",
+    "Do not jump into stereo/DOA work before runtime sample rate/channel truth and diagnostics are exposed cleanly.",
+    "Do not treat emulator-only success as equivalent to physical-device validation for audio features."
+  ],
+  "handoff_note": "This project now has a cross-platform proof-of-life baseline: Windows real microphone capture validated, Android emulator working, and Android real-hardware capture validated on a Redmi Note 13. The next session should focus on modularly improving and increasing audio attributes: first dBFS conversion and runtime diagnostics, then FFT magnitude, then log-mel and better buffering, and only after that move toward stereo validation and GCC-PHAT DOA."
+}
