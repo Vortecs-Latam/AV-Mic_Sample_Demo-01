@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
 using Windows.Media.Audio;
 using Windows.Media.Render;
+using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
 
@@ -12,8 +13,20 @@ public sealed class WindowsAudioEngineProvider : IAudioEngineProvider
 {
     public string Name => "WindowsAudioEngine (LIVE MIC via AudioGraph)";
 
+    private readonly ILogger<WindowsAudioEngineProvider> _log;
+    private readonly ILoggerFactory _loggerFactory;
+
+    public WindowsAudioEngineProvider(
+        ILogger<WindowsAudioEngineProvider> log,
+        ILoggerFactory loggerFactory)
+    {
+        _log = log;
+        _loggerFactory = loggerFactory;
+    }
+
     public async Task<AudioEngineCapabilities> ProbeAsync(CancellationToken ct = default)
     {
+        _log.LogInformation("Windows provider probe started.");
         try
         {
             // Minimal "can AudioGraph initialize" probe.
@@ -28,6 +41,7 @@ public sealed class WindowsAudioEngineProvider : IAudioEngineProvider
 
             result.Graph.Dispose();
 
+            _log.LogInformation("Windows provider probe succeeded.");
             // We *assume* we can attempt stereo, but we'll detect reality at runtime.
             return new AudioEngineCapabilities(
                 SupportsCapture: true,
@@ -35,23 +49,31 @@ public sealed class WindowsAudioEngineProvider : IAudioEngineProvider
                 ChannelReality: ChannelReality.Unknown,
                 SupportedSampleRatesHz: new[] { 16000, 48000 },
                 SupportsDoa: false,
-                SupportsLocalPreview: false
-            );
+                SupportsLocalPreview: false,
+                IsFallback: false,
+                Priority: 100
+                );
         }
-        catch
+        catch (Exception ex)
         {
+            _log.LogWarning(ex, "Windows provider probe failed.");
             return NotAvailable();
         }
-
-        static AudioEngineCapabilities NotAvailable() => new(
-            SupportsCapture: false,
-            SupportsTwoChannelCapture: false,
-            ChannelReality: ChannelReality.Unknown,
-            SupportedSampleRatesHz: Array.Empty<int>(),
-            SupportsDoa: false,
-            SupportsLocalPreview: false
-        );
     }
+
+    private static AudioEngineCapabilities NotAvailable() => new(
+        SupportsCapture: false,
+        SupportsTwoChannelCapture: false,
+        ChannelReality: ChannelReality.Unknown,
+        SupportedSampleRatesHz: Array.Empty<int>(),
+        SupportsDoa: false,
+        SupportsLocalPreview: false,
+        IsFallback: false,
+        Priority: int.MinValue
+        );
+};
+
+    
 
     public Task<IAudioEngine> CreateAsync(AudioEngineConfig cfg, CancellationToken ct = default)
     {

@@ -41,7 +41,9 @@ public sealed record AudioEngineCapabilities(
     ChannelReality ChannelReality,
     int[] SupportedSampleRatesHz,
     bool SupportsDoa,
-    bool SupportsLocalPreview
+    bool SupportsLocalPreview,
+    bool IsFallback,
+    int Priority
 );
 
 public sealed record DoaEstimate(
@@ -50,14 +52,25 @@ public sealed record DoaEstimate(
 );
 
 public sealed record AudioDiagnostics(
+    string ProviderName,
+    int RequestedSampleRateHz,
+    int RequestedChannels,
     int ActualSampleRateHz,
     int ActualChannels,
+    int WindowSamples,
+    int HopSamples,
+    int PlatformBufferFrames,
     ChannelReality ChannelReality,
     double ProcessingMs,
-    double Rms,
-    double Peak
+    double RmsLinear,
+    double PeakLinear,
+    double RmsDbfs,
+    double PeakDbfs,
+    bool IsFallbackMode
 );
 
+// Features = DSP-oriented payload for downstream processing.
+// Diagnostics = runtime truth + UI/debug/telemetry-friendly values.
 public sealed record InferenceTick(
     long TimestampMs,
     DoaEstimate? Doa,
