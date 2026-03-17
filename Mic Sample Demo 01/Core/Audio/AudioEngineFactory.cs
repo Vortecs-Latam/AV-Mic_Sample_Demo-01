@@ -17,37 +17,18 @@ public sealed class AudioEngineFactory
     }
     public async Task<IAudioEngine> CreateBestAsync(AudioEngineConfig cfg, CancellationToken ct = default)
     {
-        _log.LogInformation(
-            "Audio engine selection started. RequestedSampleRateHz={RequestedSampleRateHz}, RequestedChannels={RequestedChannels}, Mode={Mode}, Level={Level}, WindowSeconds={WindowSeconds}, Overlap={Overlap}, FftSize={FftSize}",
-            cfg.TargetSampleRateHz,
-            cfg.RequestedChannels,
-            cfg.Mode,
-            cfg.Level,
-            cfg.WindowSeconds,
-            cfg.Overlap,
-            cfg.FftSize);
-
-
         // Probe all providers, choose best match.
         var scored = new List<(IAudioEngineProvider p, AudioEngineCapabilities cap, int score)>();
 
         foreach (var p in _providers)
         {
             _log.LogInformation("Probing audio engine provider: {Provider}", p.GetType().Name);
-
             var cap = await p.ProbeAsync(ct);
 
             _log.LogInformation(
-                "Provider {Provider} capabilities: SupportsCapture={SupportsCapture}, SupportsTwoChannelCapture={SupportsTwoChannelCapture}, ChannelReality={ChannelReality}, SupportsDoa={SupportsDoa}, SupportsLocalPreview={SupportsLocalPreview}, IsFallback={IsFallback}, Priority={Priority}, SupportedSampleRatesHz={SupportedSampleRatesHz}",
+                "Provider {Provider} SupportsCapture={SupportsCapture}",
                 p.GetType().Name,
-                cap.SupportsCapture,
-                cap.SupportsTwoChannelCapture,
-                cap.ChannelReality,
-                cap.SupportsDoa,
-                cap.SupportsLocalPreview,
-                cap.IsFallback,
-                cap.Priority,
-                string.Join(",", cap.SupportedSampleRatesHz));
+                cap.SupportsCapture);
 
             // Skip providers that cannot capture at all
             if (!cap.SupportsCapture)
@@ -60,29 +41,8 @@ public sealed class AudioEngineFactory
             }
 
             int score = 0;
-
-            score += cap.Priority;
-
-            if (!cap.IsFallback)
-                score += 100;
-
-            if (cfg.Level != ProcessingLevel.FeaturesOnly && cap.SupportsDoa)
-                score += 50;
-
-            if (cfg.RequestedChannels >= 2 && cap.SupportsTwoChannelCapture)
-                score += 20;
-
-            if (cap.ChannelReality == ChannelReality.TrueStereo)
-                score += 20;
-
-            if (cap.ChannelReality == ChannelReality.StereoMixed)
-                score -= 10;
-
-            if (cap.SupportedSampleRatesHz.Contains(cfg.TargetSampleRateHz))
-                score += 10;
-
-            if (cfg.Mode == AudioRunMode.DemoWithLocalPreview && cap.SupportsLocalPreview)
-                score += 5;
+            if (p.GetType().Name.Contains("Mock"))
+                score -= 1000;
 
 
             // Prefer DOA capable if requested
@@ -117,12 +77,8 @@ public sealed class AudioEngineFactory
             finalCfg = cfg with { Level = ProcessingLevel.FeaturesOnly, RequestedChannels = 1 };
 
         _log.LogInformation(
-            "Selected provider {Provider} with final config: RequestedSampleRateHz={RequestedSampleRateHz}, RequestedChannels={RequestedChannels}, Mode={Mode}, Level={Level}",
-            best.p.GetType().Name,
-            finalCfg.TargetSampleRateHz,
-            finalCfg.RequestedChannels,
-            finalCfg.Mode,
-            finalCfg.Level);
+            "Selected provider {Provider}",
+            best.p.GetType().Name);
 
         return await best.p.CreateAsync(finalCfg, ct);
     }
