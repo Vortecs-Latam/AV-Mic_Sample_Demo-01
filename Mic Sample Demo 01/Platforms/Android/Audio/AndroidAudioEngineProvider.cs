@@ -5,11 +5,14 @@ using System.Threading.Tasks;
 using Android.Media;
 using Mic_Sample_Demo_01.Core.Audio;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
 
 public sealed class AndroidAudioEngineProvider : IAudioEngineProvider
 {
+    private readonly ILogger<AndroidAudioEngineProvider> _log;
+    private readonly ILoggerFactory _loggerFactory;
     public string Name => "AndroidAudioEngine (LIVE MIC via AudioRecord)";
 
     public async Task<AudioEngineCapabilities> ProbeAsync(CancellationToken ct = default)
