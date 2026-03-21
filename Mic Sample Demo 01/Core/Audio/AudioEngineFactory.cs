@@ -95,7 +95,7 @@ public sealed class AudioEngineFactory
         
         _log.LogInformation(
                 "Selected provider {Provider} with final config: RequestedSampleRateHz={RequestedSampleRateHz}, RequestedChannels={RequestedChannels}, Mode={Mode}, Level={Level}",
-                best.p.GetType().Name,
+                best.Provider.GetType().Name,
                 finalCfg.TargetSampleRateHz,
                 finalCfg.RequestedChannels,
                 finalCfg.Mode,
