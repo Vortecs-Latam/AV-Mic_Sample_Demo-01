@@ -53,13 +53,25 @@ public sealed class MockAudioEngine : IAudioEngine
                 for (int i = 0; i < feats.Length; i++) feats[i] = (float)rnd.NextDouble();
 
                 var diag = new AudioDiagnostics(
-                    ActualSampleRateHz: Config.TargetSampleRateHz,
-                    ActualChannels: Config.RequestedChannels,
-                    ChannelReality: ChannelReality.TrueStereo,
-                    ProcessingMs: 2.5,
-                    Rms: 0.02,
-                    Peak: 0.08
-                );
+    ProviderName: nameof(MockAudioEngine),
+    RequestedSampleRateHz: Config.TargetSampleRateHz,
+    RequestedChannels: Config.RequestedChannels,
+    ActualSampleRateHz: Config.TargetSampleRateHz,
+    ActualChannels: Config.RequestedChannels,
+    WindowSamples: (int)Math.Round(Config.TargetSampleRateHz * Config.WindowSeconds),
+    HopSamples: Math.Max(
+        1,
+        (int)Math.Round(Config.TargetSampleRateHz * Config.WindowSeconds * (1.0 - Config.Overlap))
+    ),
+    PlatformBufferFrames: 0,
+    ChannelReality: ChannelReality.TrueStereo,
+    ProcessingMs: 2.5,
+    RmsLinear: 0.02,
+    PeakLinear: 0.08,
+    RmsDbfs: AudioMath.LinearToDbfs(0.02),
+    PeakDbfs: AudioMath.LinearToDbfs(0.08),
+    IsFallbackMode: true
+);
 
                 var doa = (Config.Level == ProcessingLevel.FeaturesOnly)
                     ? null

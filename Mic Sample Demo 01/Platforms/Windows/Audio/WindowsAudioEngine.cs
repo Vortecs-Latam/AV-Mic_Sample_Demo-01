@@ -226,12 +226,22 @@ public sealed class WindowsAudioEngine : IAudioEngine
         Capabilities = Capabilities with { ChannelReality = reality };
 
         var diag = new AudioDiagnostics(
-            ActualSampleRateHz: _targetRate,
-            ActualChannels: _requestedChannels,
-            ChannelReality: reality,
-            ProcessingMs: 0,  // we’re not doing FFT/DOA yet
-            Rms: rms,
-            Peak: peak
+    ProviderName: nameof(WindowsAudioEngine),
+    RequestedSampleRateHz: Config.TargetSampleRateHz,
+    RequestedChannels: Config.RequestedChannels,
+    ActualSampleRateHz: _targetRate,
+    ActualChannels: _requestedChannels,
+    WindowSamples: _windowSamples,
+    HopSamples: _hopSamples,
+    PlatformBufferFrames: 0,
+    ChannelReality: reality,
+    ProcessingMs: 0,  // we’re not doing FFT/DOA yet
+    RmsLinear: rms,
+    PeakLinear: peak,
+    RmsDbfs: AudioMath.LinearToDbfs(rms),
+    PeakDbfs: AudioMath.LinearToDbfs(peak),
+    IsFallbackMode: false
+);
         );
 
         var tick = new InferenceTick(
