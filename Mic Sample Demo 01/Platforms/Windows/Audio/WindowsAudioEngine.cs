@@ -56,7 +56,9 @@ public sealed class WindowsAudioEngine : IAudioEngine
             ChannelReality: ChannelReality.Unknown,
             SupportedSampleRatesHz: new[] { _targetRate, 48000 },
             SupportsDoa: false,
-            SupportsLocalPreview: false
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 100
         );
     }
 
@@ -226,24 +228,23 @@ public sealed class WindowsAudioEngine : IAudioEngine
         Capabilities = Capabilities with { ChannelReality = reality };
 
         var diag = new AudioDiagnostics(
-    ProviderName: nameof(WindowsAudioEngine),
-    RequestedSampleRateHz: Config.TargetSampleRateHz,
-    RequestedChannels: Config.RequestedChannels,
-    ActualSampleRateHz: _targetRate,
-    ActualChannels: _requestedChannels,
-    WindowSamples: _windowSamples,
-    HopSamples: _hopSamples,
-    PlatformBufferFrames: 0,
-    ChannelReality: reality,
-    ProcessingMs: 0,  // we’re not doing FFT/DOA yet
-    RmsLinear: rms,
-    PeakLinear: peak,
-    RmsDbfs: AudioMath.LinearToDbfs(rms),
-    PeakDbfs: AudioMath.LinearToDbfs(peak),
-    IsFallbackMode: false
-);
-        );
-
+            ProviderName: nameof(WindowsAudioEngine),
+            RequestedSampleRateHz: Config.TargetSampleRateHz,
+            RequestedChannels: Config.RequestedChannels,
+            ActualSampleRateHz: _targetRate,
+            ActualChannels: _requestedChannels,
+            WindowSamples: _windowSamples,
+            HopSamples: _hopSamples,
+            PlatformBufferFrames: 0,
+            ChannelReality: reality,
+            ProcessingMs: 0,  // we’re not doing FFT/DOA yet
+            RmsLinear: rms,
+            PeakLinear: peak,
+            RmsDbfs: AudioMath.LinearToDbfs(rms),
+            PeakDbfs: AudioMath.LinearToDbfs(peak),
+            IsFallbackMode: false
+            );
+        
         var tick = new InferenceTick(
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             Doa: null,

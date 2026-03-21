@@ -51,23 +51,24 @@ public sealed class WindowsAudioEngineProvider : IAudioEngineProvider
                 SupportsLocalPreview: false,
                 IsFallback: false,
                 Priority: 100
-);
+                );
         }
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Windows provider probe failed.");
             return NotAvailable();
         }
-
-        static AudioEngineCapabilities NotAvailable() => new(
+    }
+    private static AudioEngineCapabilities NotAvailable() => new(
             SupportsCapture: false,
             SupportsTwoChannelCapture: false,
             ChannelReality: ChannelReality.Unknown,
             SupportedSampleRatesHz: Array.Empty<int>(),
             SupportsDoa: false,
-            SupportsLocalPreview: false
-        );
-    }
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 0
+        );  
 
     public Task<IAudioEngine> CreateAsync(AudioEngineConfig cfg, CancellationToken ct = default)
     {

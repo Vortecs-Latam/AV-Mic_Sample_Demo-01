@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
 
 namespace Mic_Sample_Demo_01.PlatformsShared.Audio;
@@ -25,7 +25,9 @@ public sealed class MockAudioEngine : IAudioEngine
             ChannelReality: ChannelReality.TrueStereo,
             SupportedSampleRatesHz: new[] { cfg.TargetSampleRateHz, 48000 },
             SupportsDoa: cfg.Level != ProcessingLevel.FeaturesOnly,
-            SupportsLocalPreview: cfg.Mode == AudioRunMode.DemoWithLocalPreview
+            SupportsLocalPreview: cfg.Mode == AudioRunMode.DemoWithLocalPreview,
+            IsFallback: true,
+            Priority: -1000
         );
     }
 
