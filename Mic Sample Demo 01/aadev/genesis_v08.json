@@ -1,0 +1,113 @@
+{
+  "genesis_chain": {
+    "sequence": 6,
+    "version_label": "genesis_v06.json",
+    "timestamp_local": "2026-03-21",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v05.json",
+    "current": "genesis_v06.json",
+    "EOF": "genesis_v06.json",
+    "chain_note": "This file marks the transition from audio pipeline stabilization into UI/UX improvements. All prior work must be considered stable baseline."
+  },
+
+  "project": {
+    "name": "Avecion MAUI Edge DOA Demo",
+    "type": "Cross-platform .NET MAUI application",
+    "architecture": "Provider-based audio engine with platform-specific implementations",
+    "current_branch": "audio-stabilization-complete",
+    "status": "Compiles and runs successfully"
+  },
+
+  "milestone_reached": {
+    "title": "Audio Engine Stabilization",
+    "description": [
+      "All AudioEngine implementations compile successfully",
+      "AudioEngineCapabilities refactor completed across providers",
+      "AudioDiagnostics updated and aligned with UI",
+      "Mock and Windows providers operational",
+      "MainPage bindings updated and functional",
+      "Application builds and executes without compile-time errors"
+    ]
+  },
+
+  "current_state": {
+    "audio_pipeline": "Stable and functional",
+    "provider_selection": "Working (Mock + Windows validated)",
+    "diagnostics_flow": "End-to-end functional",
+    "ui_layer": "Minimal, functional, not styled",
+    "known_limitations": [
+      "UI lacks visual hierarchy and modern styling",
+      "Diagnostics presented as raw text",
+      "No layout grouping or visual separation",
+      "No responsive or adaptive design considerations yet"
+    ]
+  },
+
+  "next_phase": {
+    "name": "UI / UX Modernization",
+    "priority": "HIGH (Investor Presentation)",
+    "scope": [
+      "Improve visual design of MainPage",
+      "Introduce layout hierarchy (sections/cards)",
+      "Improve typography and spacing",
+      "Enhance readability of diagnostics",
+      "Style buttons and controls",
+      "Maintain full functional parity (NO logic changes)"
+    ],
+    "non_goals": [
+      "Do not modify audio engine logic",
+      "Do not refactor service layer",
+      "Do not introduce new architectural patterns",
+      "Do not convert to MAUI Blazor or web-based UI"
+    ]
+  },
+
+  "design_constraints": {
+    "framework": ".NET MAUI (native XAML)",
+    "approach": "Pure XAML styling and layout",
+    "compatibility": "Must work across Windows and Android",
+    "performance": "No heavy UI frameworks or unnecessary overhead"
+  },
+
+  "ui_objectives": [
+    "Modern, clean, investor-presentable UI",
+    "Clear separation of concerns visually",
+    "Readable real-time diagnostics",
+    "Consistent spacing and alignment",
+    "Minimal but elegant styling"
+  ],
+
+  "starting_point": {
+    "primary_file": "MainPage.xaml",
+    "codebehind": "MainPage.xaml.cs (already aligned with new diagnostics model)",
+    "strategy": [
+      "Refactor layout structure first",
+      "Then apply styling",
+      "Then improve information grouping"
+    ]
+  },
+
+  "technical_notes": [
+    "AudioDiagnostics now uses RmsLinear and PeakLinear",
+    "AudioEngineCapabilities includes IsFallback and Priority",
+    "All providers must conform to updated capability shape",
+    "UI must reflect updated diagnostics fields only"
+  ],
+
+  "risks": [
+    "Breaking bindings due to UI refactor",
+    "Over-styling leading to clutter",
+    "Introducing layout complexity that impacts performance"
+  ],
+
+  "definition_of_done_next_phase": [
+    "MainPage visually structured into sections (controls, status, diagnostics)",
+    "Readable and clean layout",
+    "Consistent spacing and alignment",
+    "Improved visual clarity without changing behavior",
+    "Still compiles and runs across targets"
+  ],
+
+  "handoff_instruction": "Use this genesis as the baseline. Next chat must focus ONLY on UI improvements starting from MainPage.xaml. Do not revisit audio pipeline unless a regression is detected."
+}
