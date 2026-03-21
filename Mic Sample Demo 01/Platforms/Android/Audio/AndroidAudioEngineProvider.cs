@@ -5,12 +5,23 @@ using System.Threading.Tasks;
 using Android.Media;
 using Mic_Sample_Demo_01.Core.Audio;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
 
 public sealed class AndroidAudioEngineProvider : IAudioEngineProvider
 {
+    private readonly ILogger<AndroidAudioEngineProvider> _log;
+    private readonly ILoggerFactory _loggerFactory;
     public string Name => "AndroidAudioEngine (LIVE MIC via AudioRecord)";
+
+    public AndroidAudioEngineProvider(
+    ILogger<AndroidAudioEngineProvider> log,
+    ILoggerFactory loggerFactory)
+    {
+        _log = log;
+        _loggerFactory = loggerFactory;
+    }
 
     public async Task<AudioEngineCapabilities> ProbeAsync(CancellationToken ct = default)
     {
@@ -30,11 +41,13 @@ public sealed class AndroidAudioEngineProvider : IAudioEngineProvider
         return new AudioEngineCapabilities(
             SupportsCapture: true,
             SupportsTwoChannelCapture: stereoOk,
-            ChannelReality: ChannelReality.Unknown, // we detect at runtime
+            ChannelReality: ChannelReality.Unknown, // runtime decides real channel behavior
             SupportedSampleRatesHz: new[] { 16000, 48000 },
             SupportsDoa: false,
-            SupportsLocalPreview: false
-        );
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 100
+);
     }
 
     public Task<IAudioEngine> CreateAsync(AudioEngineConfig cfg, CancellationToken ct = default)
@@ -65,12 +78,14 @@ public sealed class AndroidAudioEngineProvider : IAudioEngineProvider
     }
 
     private static AudioEngineCapabilities NotAvailable() => new(
-        SupportsCapture: false,
-        SupportsTwoChannelCapture: false,
-        ChannelReality: ChannelReality.Unknown,
-        SupportedSampleRatesHz: Array.Empty<int>(),
-        SupportsDoa: false,
-        SupportsLocalPreview: false
-    );
+     SupportsCapture: false,
+     SupportsTwoChannelCapture: false,
+     ChannelReality: ChannelReality.Unknown,
+     SupportedSampleRatesHz: Array.Empty<int>(),
+     SupportsDoa: false,
+     SupportsLocalPreview: false,
+     IsFallback: false,
+     Priority: 0
+ );
 }
 #endif

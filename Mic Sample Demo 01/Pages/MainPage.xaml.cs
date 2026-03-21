@@ -66,7 +66,7 @@ public partial class MainPage : ContentPage
 
                 DiagLbl.Text =
                     $"Diagnostics: SR={tick.Diagnostics.ActualSampleRateHz}, CH={tick.Diagnostics.ActualChannels}, " +
-                    $"Proc={tick.Diagnostics.ProcessingMs:F1}ms, RMS={tick.Diagnostics.Rms:F3}, Peak={tick.Diagnostics.Peak:F3}";
+                    $"Proc={tick.Diagnostics.ProcessingMs:F1}ms, RMS={tick.Diagnostics.RmsLinear:F3}, Peak={tick.Diagnostics.PeakLinear:F3}";
             });
         });
 

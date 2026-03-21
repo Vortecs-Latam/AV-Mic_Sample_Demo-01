@@ -42,12 +42,14 @@ public sealed class AndroidAudioEngine : IAudioEngine
         // Conservative initial capabilities; we’ll refine at runtime
         Capabilities = new AudioEngineCapabilities(
             SupportsCapture: true,
-            SupportsTwoChannelCapture: true, // “attemptable”; reality decided at Start
+            SupportsTwoChannelCapture: true, // attemptable; runtime decides reality
             ChannelReality: ChannelReality.Unknown,
             SupportedSampleRatesHz: new[] { _targetRate, 48000 },
             SupportsDoa: false,
-            SupportsLocalPreview: false
-        );
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 100
+);
     }
 
     public Task<PreviewClip?> GetLatestPreviewAsync(CancellationToken ct = default)
@@ -180,7 +182,7 @@ public sealed class AndroidAudioEngine : IAudioEngine
 
             while (_ch0.Count >= _windowSamples && (channels == 1 || _ch1.Count >= _windowSamples))
             {
-                EmitOneTick(sw, channels);
+                EmitOneTick(sw, channels, minBytes);
                 ConsumeHop(channels);
             }
         }
@@ -214,7 +216,7 @@ public sealed class AndroidAudioEngine : IAudioEngine
         if (channels == 2 && _ch1.Count >= _hopSamples) _ch1.RemoveRange(0, _hopSamples);
     }
 
-    private void EmitOneTick(Stopwatch sw, int channels)
+    private void EmitOneTick(Stopwatch sw, int channels, int minBytes) //Leave stopwatch for stability, its not been used any longer.
     {
         // RMS + Peak (proof-of-life)
         double rms = Rms(_ch0, _windowSamples);
@@ -231,13 +233,22 @@ public sealed class AndroidAudioEngine : IAudioEngine
         Capabilities = Capabilities with { ChannelReality = reality };
 
         var diag = new AudioDiagnostics(
+            ProviderName: nameof(AndroidAudioEngine),
+            RequestedSampleRateHz: Config.TargetSampleRateHz,
+            RequestedChannels: Config.RequestedChannels,
             ActualSampleRateHz: _targetRate,
             ActualChannels: channels,
+            WindowSamples: _windowSamples,
+            HopSamples: _hopSamples,
+            PlatformBufferFrames: minBytes / (2 * channels), // bytes -> 16-bit samples -> frames
             ChannelReality: reality,
             ProcessingMs: 0,
-            Rms: rms,
-            Peak: peak
-        );
+            RmsLinear: rms,
+            PeakLinear: peak,
+            RmsDbfs: AudioMath.LinearToDbfs(rms),
+            PeakDbfs: AudioMath.LinearToDbfs(peak),
+            IsFallbackMode: false
+);
 
         var tick = new InferenceTick(
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
