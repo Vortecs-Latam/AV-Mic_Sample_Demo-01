@@ -1,0 +1,240 @@
+{
+  "genesis_chain": {
+    "sequence": 6,
+    "version_label": "genesis_v06.json",
+    "timestamp_local": "2026-03-21",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v05.json",
+    "current": "genesis_v06.json",
+    "EOF": "genesis_v06.json",
+    "chain_note": "This file is the 6th iteration in the genesis chain. Future genesis files must preserve BOF, advance sequence, set previous=current of the last file, and update EOF to the newest file."
+  },
+  "genesis_template": {
+    "purpose": "Self-describing handoff format for continuing the project across chats and repository iterations.",
+    "instructions_for_next_iteration": [
+      "Increment genesis_chain.sequence by 1.",
+      "Set genesis_chain.version_label to the next file name in sequence.",
+      "Preserve genesis_chain.BOF unchanged as the first file in the chain.",
+      "Set genesis_chain.previous to this file's genesis_chain.current.",
+      "Set genesis_chain.current to the next genesis file name.",
+      "Set genesis_chain.EOF to the new current file name.",
+      "Preserve all major sections unless explicitly obsolete.",
+      "Append newly discovered issues to what_was_broken if still relevant historically.",
+      "Append completed solutions to what_was_fixed.",
+      "Update current_behavior to reflect the actual latest runtime state.",
+      "Update known_good_logs with newly validated log lines.",
+      "Update recommended_next_steps by removing completed items and adding the next technical milestones.",
+      "Preserve do_not_do unless a formerly forbidden action becomes explicitly validated."
+    ],
+    "required_sections": [
+      "genesis_chain",
+      "genesis_template",
+      "project",
+      "milestone_title",
+      "date_local",
+      "timezone",
+      "branch",
+      "context_digest",
+      "repo_status",
+      "system_architecture",
+      "what_was_broken",
+      "what_was_fixed",
+      "current_behavior",
+      "audio_units",
+      "key_files",
+      "known_good_logs",
+      "recommended_next_steps",
+      "do_not_do",
+      "handoff_note"
+    ],
+    "style_rules": [
+      "Prefer precise technical statements over vague summaries.",
+      "Keep wording concise but explicit enough for a new chat to continue without re-discovery.",
+      "Record both architecture-level facts and concrete bug-fix history.",
+      "Use this file as the canonical handoff state for the next session."
+    ]
+  },
+  "project": "Avecion MAUI Edge DOA Demo",
+  "milestone_title": "Cross-platform proof-of-life still valid; logging/diagnostics refactor attempt in progress but branch currently broken and needs compile-first repair",
+  "date_local": "2026-03-21",
+  "timezone": "America/Panama",
+  "branch": "logging-diagnostics-refactor-fixup",
+  "context_digest": "The project had already reached a valid cross-platform proof-of-life baseline: Windows real microphone capture worked, Android emulator worked, and Android real-device capture was validated on Redmi Note 13 with live RMS/Peak movement in UI. A new refactor was started to add structured logging, runtime diagnostics truth, and dBFS values. During that refactor, code suggestions were applied incrementally and inconsistently across files, resulting in a broken branch. The immediate goal for the next chat is not further improvement but stabilization: inspect the current updated repo/branch, reconcile the partial changes, restore compilation, and get the app back to the last working behavior plus only the subset of logging changes that can compile cleanly.",
+  "repo_status": {
+    "repo_source": "Private GitHub repo originally uploaded as AV-Mic_Sample_Demo-01-master.zip; user will provide updated repo/branch snapshot with partial logging changes applied",
+    "solution": ".NET MAUI (.NET 10) using AppShell + DI + provider model",
+    "windows_target": "net10.0-windows10.0.22000.0",
+    "android_target": "net10.0-android",
+    "validated_android_device": "Redmi Note 13",
+    "privacy_rule": "No raw audio upload to backend; only features/diagnostics/DOA later. Local preview optional for demo only.",
+    "current_repo_state": "Branch contains partial refactor toward ILogger injection, richer AudioDiagnostics, and factory/provider updates, but compile/runtime state is currently broken and inconsistent.",
+    "stabilization_rule": "Next chat must prioritize fixing compilation and preserving current architecture over introducing new abstractions or DSP features."
+  },
+  "system_architecture": {
+    "pattern": "Provider-based audio engine selection",
+    "selection_flow": "MAUI UI -> AudioSessionService -> AudioEngineFactory -> IAudioEngineProvider -> IAudioEngine",
+    "windows_capture_pipeline": "AudioGraph -> AudioDeviceInputNode -> AudioFrameOutputNode -> AudioFrame -> IMemoryBufferByteAccess via WinRT.As<T>() -> float[] samples -> windowing -> RMS/Peak -> InferenceTick -> UI",
+    "android_capture_pipeline": "Android real microphone capture on physical device -> PCM frames -> normalized float[] samples -> windowing -> RMS/Peak -> InferenceTick -> UI",
+    "current_processing_mode": "FeaturesOnly when DOA is requested but not supported by selected provider",
+    "refactor_direction_attempted": [
+      "Inject ILogger into AudioEngineFactory",
+      "Inject ILogger/ILoggerFactory into providers and engines",
+      "Expand AudioDiagnostics to include provider identity, requested/actual runtime truth, and dBFS",
+      "Replace temporary Mock scoring hack with explicit IsFallback/Priority in AudioEngineCapabilities",
+      "Move RMS/Peak/dBFS helper math into a shared AudioMath helper"
+    ],
+    "stabilization_priority": "Reconcile type signatures and constructor changes across all touched files before attempting any further diagnostics or UI expansion."
+  },
+  "what_was_broken": [
+    "Factory previously selected Mock even when Windows probe passed because Mock scored higher due to advertised capabilities such as DOA, 2-channel support, and preview.",
+    "WindowsAudioEngine previously crashed at runtime with InvalidCastException while reading AudioFrame buffer because the WinRT memory reference was directly cast to IMemoryBufferByteAccess.",
+    "Console.WriteLine was not useful for diagnostics in the MAUI Windows app; logging needed to go through Debug/ILogger output instead.",
+    "AudioGraph symbol resolution had previously been unstable during earlier attempts because TargetFramework handling had been malformed with conditional TargetFrameworks appends.",
+    "Android emulator success alone was not enough to prove real-device microphone behavior; actual hardware validation was still required.",
+    "The current logging/diagnostics refactor branch is broken due to partial/inconsistent code changes across files.",
+    "Assistant suggestions evolved from conceptual snippets into fuller code, but tuple field names and model shapes were not kept perfectly frozen across all messages, leading to integration confusion.",
+    "Potential mismatches now exist between AudioEngineFactory tuple field names (e.g. Provider/Capabilities/Score vs p/cap/score), provider constructor signatures, engine constructor signatures, expanded AudioEngineCapabilities fields, expanded AudioDiagnostics fields, and any UI code still expecting the old shapes.",
+    "Compilation is likely failing because some files were updated to the new types while others still use the previous definitions."
+  ],
+  "what_was_fixed": [
+    {
+      "area": "Provider selection",
+      "change": "Earlier quick fix added a strong penalty to Mock in AudioEngineFactory scoring as an immediate workaround.",
+      "implementation_note": "Quick fix used provider identity/type-name logic to reduce Mock score.",
+      "result": "Factory selected WindowsAudioEngineProvider over Mock on Windows in the earlier working state."
+    },
+    {
+      "area": "WinRT buffer access",
+      "change": "Earlier fix replaced direct cast with CsWinRT-style QueryInterface via WinRT.As<IMemoryBufferByteAccess>().",
+      "file": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+      "result": "WindowsAudioEngine could read float samples successfully and stay alive."
+    },
+    {
+      "area": "Runtime validation",
+      "change": "Windows and Android proof-of-life were validated before the current refactor attempt.",
+      "result": "RMS and Peak moved in response to live microphone input on Windows and Android; Android physical-device validation confirmed on Redmi Note 13."
+    },
+    {
+      "area": "Refactor intent",
+      "change": "A proper direction was identified for next improvements: structured logging, runtime diagnostics truth, and dBFS conversion.",
+      "result": "Technical direction is clear, but implementation must now be repaired and unified."
+    }
+  ],
+  "current_behavior": {
+    "last_known_good_behavior": {
+      "windows_provider": "Selected and running",
+      "android_provider": "Working on real hardware",
+      "audio_capture": "Live microphone audio captured on both Windows and Android",
+      "features_emitted": [
+        "RMS (proof-of-life, linear normalized amplitude)",
+        "Peak (proof-of-life, linear normalized amplitude)"
+      ],
+      "ui_status": "RMS and Peak visible and updating with real speech/audio on Windows and Android",
+      "android_validation_status": "Confirmed on Redmi Note 13 physical device",
+      "doa": "Not implemented yet",
+      "channel_behavior": "Cross-platform baseline was proof-of-life capture/features only"
+    },
+    "current_branch_state": {
+      "compile_status": "Broken / needs repair",
+      "runtime_status": "Unknown until compilation is restored",
+      "refactor_scope_partially_applied": [
+        "ILogger-related changes",
+        "Factory/provider signature changes",
+        "Diagnostics model changes",
+        "Possible UI diagnostics text changes"
+      ],
+      "immediate_goal": "Get repo back to compiling and running at the previous proof-of-life level, keeping only consistent logging/diagnostics additions that can be validated."
+    }
+  },
+  "audio_units": {
+    "sample_format": "Normalized float samples in DSP path; platform capture may originate as platform-native PCM before conversion",
+    "raw_sample_range": "-1.0 to +1.0 after normalization",
+    "current_feature_units": {
+      "rms": "normalized linear amplitude relative to digital full scale",
+      "peak": "normalized linear amplitude relative to digital full scale"
+    },
+    "intended_next_units": {
+      "rms_dbfs": "20 * log10(RMS linear amplitude), clamped for near-zero values",
+      "peak_dbfs": "20 * log10(Peak linear amplitude), clamped for near-zero values"
+    },
+    "runtime_truth_fields_intended": [
+      "provider name",
+      "requested sample rate",
+      "requested channels",
+      "actual sample rate",
+      "actual channels",
+      "window samples",
+      "hop samples",
+      "platform buffer frames",
+      "fallback mode"
+    ],
+    "stabilization_note": "Do not force all intended fields at once if doing so blocks compilation; fix type consistency first, then add/restore fields incrementally."
+  },
+  "key_files": {
+    "selection_logic": "Core/Audio/AudioEngineFactory.cs",
+    "core_types": "Core/Audio/AudioEngineTypes.cs",
+    "shared_math_intended": "Core/Audio/AudioMath.cs",
+    "windows_engine": "Platforms/Windows/Audio/WindowsAudioEngine.cs",
+    "windows_provider": "Platforms/Windows/Audio/WindowsAudioEngineProvider.cs",
+    "android_engine": "Platforms/Android/Audio/AndroidAudioEngine.cs",
+    "android_provider": "Platforms/Android/Audio/AndroidAudioEngineProvider.cs",
+    "di_registration": "MauiProgram.cs",
+    "session_service": "Services/AudioSessionService.cs",
+    "ui_code": "Pages/MainPage.xaml.cs"
+  },
+  "known_good_logs": [
+    "Probing audio engine provider: WindowsAudioEngineProvider",
+    "Provider WindowsAudioEngineProvider SupportsCapture=True",
+    "Provider WindowsAudioEngineProvider scored 30",
+    "Probing audio engine provider: MockAudioEngineProvider",
+    "Provider MockAudioEngineProvider SupportsCapture=True",
+    "Provider MockAudioEngineProvider scored -895",
+    "Selected provider WindowsAudioEngineProvider",
+    "RMS/Peak changing in UI when speaking",
+    "Android physical device recording moves the numbers on the cellphone",
+    "Android real hardware validation confirmed on Redmi Note 13"
+  ],
+  "recommended_next_steps": [
+    {
+      "step": "Inspect the updated repo snapshot exactly as it exists in the broken branch",
+      "why": "Current failure is caused by inconsistent partial integration, not by lack of architectural ideas.",
+      "action": "Read the real files first and identify concrete compile errors and signature mismatches before proposing any further refactor."
+    },
+    {
+      "step": "Freeze one authoritative shape for core types",
+      "why": "AudioEngineCapabilities, AudioDiagnostics, provider constructors, engine constructors, and factory tuple field names must align everywhere.",
+      "action": "Choose one final compile-safe version of each touched type and make all dependent files conform to it."
+    },
+    {
+      "step": "Repair compilation before improving functionality",
+      "why": "The branch is currently broken; no further enhancements matter until build succeeds.",
+      "action": "Focus only on minimal edits needed to restore compile and previous working behavior."
+    },
+    {
+      "step": "Keep logging changes only where they are already coherent",
+      "why": "Structured logging is useful, but partially propagated ILogger changes can easily break DI and constructors.",
+      "action": "If necessary, temporarily reduce logging scope to factory/session/provider level first, then reintroduce engine-level logging once build is stable."
+    },
+    {
+      "step": "Preserve the last known good proof-of-life behavior as the acceptance baseline",
+      "why": "Windows and Android live RMS/Peak updates are already validated and must not be lost.",
+      "action": "After compilation is restored, verify that the app still captures live microphone audio and updates UI on the same baseline features."
+    },
+    {
+      "step": "Only after stabilization, continue with runtime diagnostics and dBFS incrementally",
+      "why": "These improvements are still valid, but they must be layered on a stable branch.",
+      "action": "Add or finish runtime diagnostics fields and dBFS conversion one coherent file-group at a time."
+    }
+  ],
+  "do_not_do": [
+    "Do not add new DSP features such as FFT, log-mel, stereo validation, or GCC-PHAT DOA until the current branch compiles again.",
+    "Do not mix conceptual snippet names with final authoritative type/field names in the same integration pass.",
+    "Do not change multiple model shapes simultaneously without reconciling all dependent files.",
+    "Do not reintroduce conditional TargetFrameworks with $(TargetFrameworks) appends.",
+    "Do not add Microsoft.Windows.SDK.Contracts (causes NETSDK1130 in this .NET 10 setup).",
+    "Do not assume emulator-only success is enough for final audio validation.",
+    "Do not optimize architecture further before restoring the broken branch to a working proof-of-life state."
+  ],
+  "handoff_note": "The next chat should be a repair session, not a design session. User will provide the updated repo snapshot from the branch where logging/diagnostics changes were started. The job is to inspect the real broken code, identify compile errors and mismatched signatures, and bring the project back to compiling and running with the previous proof-of-life audio behavior intact. Only minimal, coherent logging/diagnostics changes should be kept during that repair pass."
+}
