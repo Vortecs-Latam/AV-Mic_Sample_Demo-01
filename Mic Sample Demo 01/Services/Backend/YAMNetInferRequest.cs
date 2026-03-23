@@ -1,13 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
-namespace Mic_Sample_Demo_01.Services.Backend
-{
-    using System.Text.Json.Serialization;
 
-    namespace Mic_Sample_Demo_01.Services.Backend;
-
+namespace Mic_Sample_Demo_01.Services.Backend;
+   
     public sealed class YAMNetInferRequest
     {
         [JsonPropertyName("device_id")]
@@ -80,4 +78,4 @@ namespace Mic_Sample_Demo_01.Services.Backend
         public string RawJson { get; set; } = "";
         public bool Success { get; set; }
     }
-}
+

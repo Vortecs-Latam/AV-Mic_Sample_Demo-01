@@ -35,17 +35,6 @@ public sealed record AudioEngineConfig(
     ProcessingLevel Level = ProcessingLevel.GccPhatDoa
     );
 
-public sealed record AudioEngineCapabilities(
-    bool SupportsCapture,
-    bool SupportsTwoChannelCapture,
-    ChannelReality ChannelReality,
-    int[] SupportedSampleRatesHz,
-    bool SupportsDoa,
-    bool SupportsLocalPreview,
-    bool IsFallback,
-    int Priority
-);
-
 public sealed record DoaEstimate(
     double AzimuthDeg,
     double Uncertainty
