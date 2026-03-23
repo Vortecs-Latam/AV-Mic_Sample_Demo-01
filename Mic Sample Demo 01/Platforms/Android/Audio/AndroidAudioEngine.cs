@@ -30,6 +30,8 @@ public sealed class AndroidAudioEngine : IAudioEngine
     private readonly List<float> _ch0 = new();
     private readonly List<float> _ch1 = new();
 
+    private int _debugTickCounter;
+
     public AndroidAudioEngine(AudioEngineConfig cfg)
     {
         Config = cfg;
@@ -181,9 +183,17 @@ public sealed class AndroidAudioEngine : IAudioEngine
 
             AppendPcm16(shortBuf, n, channels);
 
+            short[] pcmFrame = new short[n];
+            Array.Copy(shortBuf, pcmFrame, n);
+
+            _debugTickCounter++;
+            if (_debugTickCounter % 20 == 0)
+                Debug.WriteLine($"AndroidAudioEngine PCM frame: {pcmFrame.Length} samples, channels={channels}, rate={_targetRate}");
+            // 2be replaced by logging.
+
             while (_ch0.Count >= _windowSamples && (channels == 1 || _ch1.Count >= _windowSamples))
             {
-                EmitOneTick(sw, channels, minBytes);
+                EmitOneTick(sw, channels, minBytes, pcmFrame);
                 ConsumeHop(channels);
             }
         }
@@ -217,7 +227,7 @@ public sealed class AndroidAudioEngine : IAudioEngine
         if (channels == 2 && _ch1.Count >= _hopSamples) _ch1.RemoveRange(0, _hopSamples);
     }
 
-    private void EmitOneTick(Stopwatch sw, int channels, int minBytes) //Leave stopwatch for stability, its not been used any longer.
+    private void EmitOneTick(Stopwatch sw, int channels, int minBytes, short[] pcmFrame) //Leave stopwatch for stability, its not been used any longer.
     {
         // RMS + Peak (proof-of-life)
         double rms = Rms(_ch0, _windowSamples);
@@ -256,7 +266,7 @@ public sealed class AndroidAudioEngine : IAudioEngine
             Doa: null,
             Features: new[] { (float)rms, (float)peak },
             Diagnostics: diag,
-            Pcm16: null
+            Pcm16: pcmFrame
         );
 
         Tick?.Invoke(this, tick);

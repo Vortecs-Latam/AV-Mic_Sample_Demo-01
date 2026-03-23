@@ -47,6 +47,10 @@
 		<WindowsPackageType>None</WindowsPackageType>
 	</PropertyGroup>
 
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidNativeLibrary Include="Platforms\Android\Audio\Native\arm64-v8a\libwebrtcvad_bridge.so" />
+	</ItemGroup>
+	
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\avecion_icon.png" Color="#5F8F88" />
@@ -83,6 +87,10 @@
 	  <MauiXaml Update="Pages\SplashIntroPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Platforms\Android\native-src\third_party\" />
 	</ItemGroup>
 
 </Project>

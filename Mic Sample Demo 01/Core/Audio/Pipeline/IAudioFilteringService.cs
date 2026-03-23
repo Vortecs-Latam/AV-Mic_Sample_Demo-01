@@ -7,7 +7,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 {
     public interface IAudioFilteringService
     {
-        Task<FilteredAudioSample> CreateMaskedWaveformAsync(
+        Task<FilteredAudioSample> FilterAsync(
             CapturedAudioSample input,
             CancellationToken ct = default);
     }

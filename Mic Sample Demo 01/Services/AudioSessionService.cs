@@ -1,13 +1,7 @@
 ﻿using Mic_Sample_Demo_01.Core.Audio;
-using Mic_Sample_Demo_01.Core.Audio.Pipeline;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Core.Audio.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Services;
 
@@ -89,7 +83,7 @@ public sealed class AudioSessionService
         Engine = null;
     }
 
-    public async Task<CapturedAudioSample> CaptureSampleAsync(
+    public async Task<RawCapturedAudioSample> CaptureSampleAsync(
     TimeSpan duration,
     CancellationToken ct = default)
     {
@@ -111,8 +105,13 @@ public sealed class AudioSessionService
                 }
             }
 
-            sampleRate = tick.Diagnostics.ActualSampleRateHz;
-            channelCount = tick.Diagnostics.ActualChannels;
+            sampleRate = tick.Diagnostics.ActualSampleRateHz > 0
+                ? tick.Diagnostics.ActualSampleRateHz
+                : sampleRate;
+
+            channelCount = tick.Diagnostics.ActualChannels > 0
+                ? tick.Diagnostics.ActualChannels
+                : channelCount;
         };
 
         Engine.Tick += handler;
@@ -126,16 +125,29 @@ public sealed class AudioSessionService
             Engine.Tick -= handler;
         }
 
-        return new CapturedAudioSample(
-        SampleId: Guid.NewGuid().ToString("N"),
-        TimestampUtc: DateTimeOffset.UtcNow,
-        SampleRate: sampleRate,
-        ChannelCount: channelCount,
-        BitsPerSample: 32,
-        InterleavedPcm: samples.ToArray(),
-        Duration: duration,
-        SourceProvider: Engine?.GetType().Name ?? "Unknown"
-);
+        if (samples.Count == 0)
+            throw new InvalidOperationException("No PCM samples were captured during the requested interval.");
+
+        var frameCount = samples.Count / Math.Max(channelCount, 1);
+        var actualDuration = TimeSpan.FromSeconds((double)frameCount / Math.Max(sampleRate, 1));
+
+        _log.LogInformation(
+            "Raw capture completed. RequestedMs={RequestedMs}, ActualMs={ActualMs}, Samples={Samples}, SampleRate={SampleRate}, Channels={Channels}, Provider={Provider}",
+            duration.TotalMilliseconds,
+            actualDuration.TotalMilliseconds,
+            samples.Count,
+            sampleRate,
+            channelCount,
+            Engine.GetType().Name);
+
+        return new RawCapturedAudioSample(
+            InterleavedPcm: samples.ToArray(),
+            SampleRate: sampleRate,
+            ChannelCount: channelCount,
+            BitsPerSample: 16,
+            Duration: actualDuration,
+            SourceProvider: Engine.GetType().Name
+        );
     }
 
 }

@@ -1,0 +1,24 @@
+# ninja log v5
+6	3873	7959626257706717	CMakeFiles/webrtcvad_bridge.dir/webrtc_vad_bridge.c.o	ab5989cd74ceb78d
+221	4092	7959626259940846	CMakeFiles/webrtcvad_bridge.dir/webrtc_rtc_check_stub.c.o	2d90f7af73ae32b5
+436	4309	7959626262139099	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/vad/webrtc_vad.c.o	a9c1adc1cdaa23c2
+650	4526	7959626264362129	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/vad/vad_core.c.o	86baa50ba3f2a49a
+868	4743	7959626266344786	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/vad/vad_filterbank.c.o	720d5f60d17a0aad
+1082	4744	7959626268568233	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/vad/vad_gmm.c.o	62cdd1e066afc503
+1296	4745	7959626270640820	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/vad/vad_sp.c.o	4e453dd6ee5e3134
+1514	4746	7959626272749173	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/complex_bit_reverse.c.o	b8dcd1edaedfeb34
+1728	4748	7959626274922159	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/complex_fft.c.o	3d9a397510596a52
+1941	4749	7959626277005256	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/cross_correlation.c.o	a9527b568c0b7eb
+2155	4750	7959626279168811	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/division_operations.c.o	b4eaf266c32549ec
+2369	4751	7959626281320012	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/downsample_fast.c.o	88b144ce517e0cae
+2583	4752	7959626283463588	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/energy.c.o	231bc41572d51119
+2800	4753	7959626285633882	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/get_scaling_square.c.o	8d9df797b0cc719c
+3015	4753	7959626287895628	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/min_max_operations.c.o	c8a63117d7d6703f
+3231	4754	7959626289938347	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/resample_48khz.c.o	14090731f31ff43a
+3443	4755	7959626292127504	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/resample_by_2_internal.c.o	1893d95b1c9199fb
+3657	4756	7959626294235617	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/resample_fractional.c.o	14ba928453923a08
+3876	4756	7959626296483658	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/spl_init.c.o	956fae8a871e534c
+4093	4757	7959626298421886	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/spl_inl.c.o	b4e90e8da36f990a
+4309	4758	7959626300756309	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/spl_sqrt.c.o	b00f0618e9b33f7e
+4527	4813	7959626302914623	CMakeFiles/webrtcvad_bridge.dir/third_party/webrtc/common_audio/signal_processing/vector_scaling_operations.c.o	f04265c245fdf97b
+4814	5317	7959626307877307	libwebrtcvad_bridge.so	886574cae35712b7

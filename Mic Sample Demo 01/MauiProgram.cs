@@ -6,6 +6,8 @@ using Mic_Sample_Demo_01.Pages;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
+
 #if ANDROID
 using Mic_Sample_Demo_01.Platforms.Android.Audio;
 #endif
@@ -21,6 +23,8 @@ namespace Mic_Sample_Demo_01
     {
         public static MauiApp CreateMauiApp()
         {
+            
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -59,6 +63,7 @@ namespace Mic_Sample_Demo_01
             // Providers (Fall back to mock if none platform detected)
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
+            builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
 #endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();

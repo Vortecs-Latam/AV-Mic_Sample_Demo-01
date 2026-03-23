@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using global::Mic_Sample_Demo_01.Services;
+﻿
+using Mic_Sample_Demo_01.Services;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
-using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
@@ -27,47 +24,47 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
         {
             _log.LogInformation("Capture started for {DurationMs} ms", duration.TotalMilliseconds);
 
-            // This method assumes AudioSessionService will expose a bounded sample capture API.
-            // If it doesn't yet exist, that's the first extension point to add.
             var raw = await _audioSession.CaptureSampleAsync(duration, ct);
 
-        // raw should expose:
-        // raw.SampleRate
-        // raw.ChannelCount
-        // raw.BitsPerSample
-        // raw.PcmFloata
-        // raw.ProviderName
+            if (raw.InterleavedPcm is null || raw.InterleavedPcm.Length == 0)
+                throw new InvalidOperationException("Capture returned empty PCM data.");
 
-        var mono16k = AudioResampleHelpers.ToMono16Khz(
-            raw.InterleavedPcm,
-            raw.SampleRate,
-            raw.ChannelCount);
-                
+            if (raw.SampleRate <= 0)
+                throw new InvalidOperationException("Capture returned invalid sample rate.");
 
-            var actualDuration = TimeSpan.FromSeconds((double)mono16k.Length / 16000.0);
+            if (raw.ChannelCount <= 0)
+                throw new InvalidOperationException("Capture returned invalid channel count.");
 
+            if (raw.BitsPerSample <= 0)
+                throw new InvalidOperationException("Capture returned invalid bits-per-sample.");
+                       
+            
             _log.LogInformation(
-                "Capture completed. Frames={Frames}, DurationMs={DurationMs}, Provider={Provider}",
-                mono16k.Length,
-                actualDuration.TotalMilliseconds,
+                "Capture completed. RequestedMs={RequestedMs}, ActualMs={ActualMs}, Samples={Samples}, SampleRate={SampleRate}, Channels={Channels}, Bits={Bits}, Provider={Provider}",
+                duration.TotalMilliseconds,
+                raw.Duration.TotalMilliseconds,
+                raw.InterleavedPcm.Length,
+                raw.SampleRate,
+                raw.ChannelCount,
+                raw.BitsPerSample,
                 raw.SourceProvider);
 
             return new CapturedAudioSample(
                 SampleId: Guid.NewGuid().ToString("N"),
                 TimestampUtc: DateTimeOffset.UtcNow,
-                SampleRate: 16000,
-                ChannelCount: 1,
-                BitsPerSample: 32,
-                InterleavedPcm: mono16k,
-                Duration: actualDuration,
-                SourceProvider: raw.SourceProvider
+                SampleRate: raw.SampleRate,
+                ChannelCount: raw.ChannelCount,
+                BitsPerSample: raw.BitsPerSample,
+                InterleavedPcm: raw.InterleavedPcm,
+                Duration: raw.Duration,
+                SourceProvider: string.IsNullOrWhiteSpace(raw.SourceProvider)
+                    ? "unknown"
+                    : raw.SourceProvider
             );
-        }
-
-    Task<CapturedAudioSample> IAudioSampleCaptureService.CaptureAsync(TimeSpan duration, CancellationToken ct)
-    {
-        throw new NotImplementedException();
     }
 
-  
+    Task<CapturedAudioSample> IAudioSampleCaptureService.CaptureAsync(TimeSpan duration, CancellationToken ct)
+     => CaptureAsync(duration, ct);
+
+
 }
