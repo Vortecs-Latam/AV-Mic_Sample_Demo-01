@@ -12,6 +12,18 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
         private readonly IAvecionDiscoveryService _discovery;
         private readonly IAvecionInferenceClient _client;
 
+        public AudioSamplePipelineService(
+            IAudioSampleCaptureService capture,
+            IAudioFilteringService filter,
+            IAvecionDiscoveryService discovery,
+            IAvecionInferenceClient client)
+        {
+            _capture = capture;
+            _filter = filter;
+            _discovery = discovery;
+            _client = client;
+        }
+
         public async Task<AudioPipelineRunResult> RunAsync(
             TimeSpan duration,
             string deviceId,
@@ -34,7 +46,11 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             var response = await _client.InferAsync(endpoint, request, ct);
 
-            return new AudioPipelineRunResult(filtered, response, /* diagnostics */ null!);
+            return new AudioPipelineRunResult
+            {
+                Sample = filtered,
+                Reason = null
+            };
         }
     }
 }

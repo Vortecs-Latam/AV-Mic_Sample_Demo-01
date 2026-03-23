@@ -1,9 +1,9 @@
-﻿using Mic_Sample_Demo_01.Services.Backend;
+﻿using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
+namespace Mic_Sample_Demo_01.Services.Backend
 {
     public interface IAudioUploadService
     {
