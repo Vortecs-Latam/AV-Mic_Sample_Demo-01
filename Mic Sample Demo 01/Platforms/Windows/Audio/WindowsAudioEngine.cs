@@ -11,6 +11,7 @@ using WinMedia = global::Windows.Media;
 using WinRender = global::Windows.Media.Render;
 using WinAudio = global::Windows.Media.Audio;
 using Windows.Media.MediaProperties;
+using Mic_Sample_Demo_01.Core.Audio.Models;
 
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
@@ -249,7 +250,8 @@ public sealed class WindowsAudioEngine : IAudioEngine
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             Doa: null,
             Features: new[] { (float)rms, (float)peak },
-            Diagnostics: diag
+            Diagnostics: diag,
+            Pcm16: null
         );
 
         Tick?.Invoke(this, tick);

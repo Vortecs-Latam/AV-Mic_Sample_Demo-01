@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Android.Media;
 using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
 
 namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
 
@@ -254,7 +255,8 @@ public sealed class AndroidAudioEngine : IAudioEngine
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             Doa: null,
             Features: new[] { (float)rms, (float)peak },
-            Diagnostics: diag
+            Diagnostics: diag,
+            Pcm16: null
         );
 
         Tick?.Invoke(this, tick);

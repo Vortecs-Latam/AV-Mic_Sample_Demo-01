@@ -4,17 +4,6 @@ using System.Text;
 
 namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 {
-    public sealed record CapturedAudioSample(
-        string SampleId,
-        DateTimeOffset TimestampUtc,
-        int SampleRate,
-        int ChannelCount,
-        int BitsPerSample,
-        float[] InterleavedPcm,
-        TimeSpan Duration,
-        string SourceProvider
-    );
-
     public sealed record FilteredAudioSample(
         string SampleId,
         DateTimeOffset TimestampUtc,

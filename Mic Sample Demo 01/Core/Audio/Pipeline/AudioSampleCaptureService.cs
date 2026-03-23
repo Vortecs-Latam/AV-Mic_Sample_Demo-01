@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 using global::Mic_Sample_Demo_01.Services;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Microsoft.Extensions.Logging;
 
 namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
@@ -29,17 +31,18 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
             // If it doesn't yet exist, that's the first extension point to add.
             var raw = await _audioSession.CaptureSampleAsync(duration, ct);
 
-            // raw should expose:
-            // raw.SampleRate
-            // raw.ChannelCount
-            // raw.BitsPerSample
-            // raw.PcmFloat
-            // raw.ProviderName
+        // raw should expose:
+        // raw.SampleRate
+        // raw.ChannelCount
+        // raw.BitsPerSample
+        // raw.PcmFloata
+        // raw.ProviderName
 
-            var mono16k = AudioResampleHelpers.ToMono16Khz(
-                raw.PcmFloat,
-                raw.SampleRate,
-                raw.ChannelCount);
+        var mono16k = AudioResampleHelpers.ToMono16Khz(
+            raw.InterleavedPcm,
+            raw.SampleRate,
+            raw.ChannelCount);
+                
 
             var actualDuration = TimeSpan.FromSeconds((double)mono16k.Length / 16000.0);
 
@@ -47,7 +50,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
                 "Capture completed. Frames={Frames}, DurationMs={DurationMs}, Provider={Provider}",
                 mono16k.Length,
                 actualDuration.TotalMilliseconds,
-                raw.ProviderName);
+                raw.SourceProvider);
 
             return new CapturedAudioSample(
                 SampleId: Guid.NewGuid().ToString("N"),
@@ -57,7 +60,14 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
                 BitsPerSample: 32,
                 InterleavedPcm: mono16k,
                 Duration: actualDuration,
-                SourceProvider: raw.ProviderName
+                SourceProvider: raw.SourceProvider
             );
         }
+
+    Task<CapturedAudioSample> IAudioSampleCaptureService.CaptureAsync(TimeSpan duration, CancellationToken ct)
+    {
+        throw new NotImplementedException();
     }
+
+  
+}

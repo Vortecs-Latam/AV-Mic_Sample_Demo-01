@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
 
 namespace Mic_Sample_Demo_01.PlatformsShared.Audio;
 public sealed class MockAudioEngine : IAudioEngine
@@ -79,7 +80,7 @@ public sealed class MockAudioEngine : IAudioEngine
                     ? null
                     : new DoaEstimate(az, unc);
 
-                Tick?.Invoke(this, new InferenceTick(t, doa, feats, diag));
+                Tick?.Invoke(this, new InferenceTick(t, doa, feats, diag, null));
 
                 await Task.Delay(500, _cts.Token);
             }

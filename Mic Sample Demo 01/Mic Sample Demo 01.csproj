@@ -85,8 +85,4 @@
 	  </MauiXaml>
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Core\Audio\Pipeline\Models\" />
-	</ItemGroup>
-
 </Project>

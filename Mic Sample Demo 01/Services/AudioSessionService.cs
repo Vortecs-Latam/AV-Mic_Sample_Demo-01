@@ -1,8 +1,13 @@
-﻿using System;
+﻿using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
+using Microsoft.Extensions.Logging;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Mic_Sample_Demo_01.Core.Audio;
-using Microsoft.Extensions.Logging;
+using System.Threading;
+using System.Threading.Tasks;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Mic_Sample_Demo_01.Core.Audio.Models;
 
 namespace Mic_Sample_Demo_01.Services;
 
@@ -83,4 +88,54 @@ public sealed class AudioSessionService
 
         Engine = null;
     }
+
+    public async Task<CapturedAudioSample> CaptureSampleAsync(
+    TimeSpan duration,
+    CancellationToken ct = default)
+    {
+        if (Engine is null)
+            throw new InvalidOperationException("Audio engine is not initialized. Start the session first.");
+
+        var samples = new List<float>();
+        int sampleRate = 16000;
+        int channelCount = 1;
+
+        EventHandler<InferenceTick>? handler = null;
+        handler = (_, tick) =>
+        {
+            if (tick.Pcm16 is { Length: > 0 })
+            {
+                for (int i = 0; i < tick.Pcm16.Length; i++)
+                {
+                    samples.Add(tick.Pcm16[i] / 32768f);
+                }
+            }
+
+            sampleRate = tick.Diagnostics.ActualSampleRateHz;
+            channelCount = tick.Diagnostics.ActualChannels;
+        };
+
+        Engine.Tick += handler;
+
+        try
+        {
+            await Task.Delay(duration, ct);
+        }
+        finally
+        {
+            Engine.Tick -= handler;
+        }
+
+        return new CapturedAudioSample(
+        SampleId: Guid.NewGuid().ToString("N"),
+        TimestampUtc: DateTimeOffset.UtcNow,
+        SampleRate: sampleRate,
+        ChannelCount: channelCount,
+        BitsPerSample: 32,
+        InterleavedPcm: samples.ToArray(),
+        Duration: duration,
+        SourceProvider: Engine?.GetType().Name ?? "Unknown"
+);
+    }
+
 }

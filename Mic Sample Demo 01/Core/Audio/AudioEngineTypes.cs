@@ -58,14 +58,6 @@ public sealed record AudioDiagnostics(
     bool IsFallbackMode
 );
 
-// Features = DSP-oriented payload for downstream processing.
-// Diagnostics = runtime truth + UI/debug/telemetry-friendly values.
-public sealed record InferenceTick(
-    long TimestampMs,
-    DoaEstimate? Doa,
-    float[] Features,
-    AudioDiagnostics Diagnostics
-);
 
 public sealed record PreviewClip(
     string FilePath,
