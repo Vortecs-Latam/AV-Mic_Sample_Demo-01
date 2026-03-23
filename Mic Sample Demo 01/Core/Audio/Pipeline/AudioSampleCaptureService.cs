@@ -44,6 +44,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline;
                 duration.TotalMilliseconds,
                 raw.Duration.TotalMilliseconds,
                 raw.InterleavedPcm.Length,
+                raw.InterleavedPcm.Length / (raw.BitsPerSample / 8),
                 raw.SampleRate,
                 raw.ChannelCount,
                 raw.BitsPerSample,

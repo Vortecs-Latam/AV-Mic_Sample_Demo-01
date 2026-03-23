@@ -31,7 +31,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             CancellationToken ct = default)
         {
             var captured = await _capture.CaptureAsync(duration, ct);
-            var filtered = await _filter.CreateMaskedWaveformAsync(captured, ct);
+            var filtered = await _filter.FilterAsync(captured, ct);
 
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
 
