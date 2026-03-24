@@ -102,7 +102,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
               request.MaskedWaveform?.Length ?? 0);
 
             var response = await _inferenceClient.InferAsync(endpoint, request, ct);
-                  
+
             _log.LogInformation("Pipeline run completed successfully.");
 
             return new AudioPipelineRunResult
@@ -112,9 +112,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             };
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
-    TimeSpan duration,
-    string deviceId,
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId,
     CancellationToken ct = default)
         {
             _log.LogInformation(
@@ -208,7 +206,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
 
         }
-    private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)
+        private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)
         {
             if (interleavedPcm is null || interleavedPcm.Length == 0)
                 return Array.Empty<float>();
@@ -224,7 +222,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return mono16k;
         }
 
-            
 
+    }
            
 }

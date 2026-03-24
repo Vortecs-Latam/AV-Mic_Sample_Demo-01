@@ -168,6 +168,55 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private async void OnDirectSubmitClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            if (_audio.Engine is null)
+            {
+                BackendDiagLbl.Text = "Backend diagnostics: start session first before direct submit";
+                return;
+            }
+
+            BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
+
+            var result = await _pipeline.RunDirectSubmitAsync(
+                TimeSpan.FromSeconds(2),
+                deviceId: DeviceInfo.Name);
+
+            if (!result.HasOutput || result.Sample is null)
+            {
+                BackendDiagLbl.Text =
+                    $"Backend diagnostics: direct submit finished without output ({result.Reason ?? "no reason"})";
+                UpdateReplayUiState();
+                return;
+            }
+
+            var clip = _replayBuffer.GetLatestProcessed();
+
+            BackendDiagLbl.Text =
+                $"Backend diagnostics: direct submit ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch, " +
+                $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
+
+            UpdateReplayUiState();
+        }
+        catch (Exception ex)
+        {
+            var clip = _replayBuffer.GetLatestProcessed();
+            bool hasReplay =
+                clip is not null &&
+                clip.Pcm16Bytes is not null &&
+                clip.Pcm16Bytes.Length > 0;
+
+            BackendDiagLbl.Text = hasReplay
+                ? $"Backend diagnostics: direct submit failed after replay became available - {ex.Message}"
+                : $"Backend diagnostics: direct submit failed before replay was available - {ex.Message}";
+
+            UpdateReplayUiState();
+        }
+    }
+
     private async void OnReplayProcessedClicked(object sender, EventArgs e)
     {
         try

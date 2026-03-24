@@ -170,7 +170,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Session" Style="{StaticResource SectionTitleStyle}" />
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Button
                             x:Name="StartBtn"
                             Text="Start"
@@ -184,15 +184,27 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
-                        <Button
-    x:Name="ProcessBtn"
-    Grid.Column="2"
-    Text="Process Sample"
-    Style="{StaticResource PrimaryButtonStyle}"
-    Clicked="OnProcessSampleClicked"
-    IsEnabled="True" />
                         
                     </Grid>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Session" Style="{StaticResource SectionTitleStyle}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button
+                                x:Name="ProcessBtn"
+                                Text="Process Sample"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Clicked="OnProcessSampleClicked"
+                                IsEnabled="False" />
+                            <Button
+                                x:Name="DirectSubmitBtn"
+                                Grid.Column="1"
+                                Text="Direct Submit"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Clicked="OnDirectSubmitClicked"
+                                IsEnabled="False" />
+                        </Grid>
+                    </VerticalStackLayout>
 
                     <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
                         <BoxView
@@ -271,7 +283,7 @@
                         x:Name="BackendDiagLbl"
                         Text="Backend diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
-                    
+
                 </VerticalStackLayout>
             </Border>
 
