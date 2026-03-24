@@ -184,6 +184,11 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
+                        <Button
+                            x:Name="ReplayProcessedBtn"
+                            Text="Replay Processed"
+                            Clicked="OnReplayProcessedClicked"
+                            IsEnabled="False" />
                     </Grid>
 
                     <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">

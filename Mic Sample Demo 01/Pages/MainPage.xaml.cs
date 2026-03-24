@@ -1,4 +1,5 @@
 using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
 using Microsoft.Maui.ApplicationModel;
 
@@ -8,6 +9,9 @@ namespace Mic_Sample_Demo_01.Pages;
 public partial class MainPage : ContentPage
 {
     private readonly AudioSessionService _audio;
+    private readonly AudioReplayBufferService _replayBuffer = new();
+    private readonly WavExportService _wavExport = new();
+    private readonly AudioPlaybackService _playback = new();
 
     public MainPage(AudioSessionService audio)
     {
@@ -97,6 +101,7 @@ public partial class MainPage : ContentPage
     private async void OnStopClicked(object sender, EventArgs e)
     {
         StopBtn.IsEnabled = false;
+        ReplayProcessedBtn.IsEnabled = false;
 
         try
         {

@@ -7,6 +7,10 @@ using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+
 
 #if ANDROID
 using Mic_Sample_Demo_01.Platforms.Android.Audio;
@@ -64,6 +68,7 @@ namespace Mic_Sample_Demo_01
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
             builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
+            builder.Services.AddSingleton<IAudioPlaybackService, AndroidAudioPlaybackService>();
 #endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
@@ -73,6 +78,8 @@ namespace Mic_Sample_Demo_01
             // Factory + session service
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
+            builder.Services.AddSingleton<IAudioReplayBufferService, AudioReplayBufferService>();
+            builder.Services.AddSingleton<IWavExportService, WavExportService>();
 
             // Pages
             builder.Services.AddSingleton<MainPage>();
