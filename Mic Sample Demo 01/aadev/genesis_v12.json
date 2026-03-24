@@ -1,0 +1,504 @@
+{
+  "genesis_chain": {
+    "sequence": 12,
+    "version_label": "genesis_v12.json",
+    "timestamp_local": "2026-03-24",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v11.json",
+    "current": "genesis_v12.json",
+    "EOF": "genesis_v12.json",
+    "chain_note": "Iteration 12 consolidates post-branch analysis after Android PCM propagation, capture stabilization, partial filtering/replay/backend integration, and static repo review. This handoff is intended to resume work in a new chat with the repo re-uploaded."
+  },
+
+  "executive_summary": {
+    "status": "The project has crossed from architecture-only into partially operational Android runtime plumbing.",
+    "headline": "Android recording is the strongest completed segment. Filtering, replay, and backend upload are structurally present but not yet fully integrated end-to-end.",
+    "most_important_truths": [
+      "Android microphone capture is now real and emits PCM16 in InferenceTick.Pcm16.",
+      "Capture service layering is largely stabilized and no longer blocked by the old explicit-interface trap.",
+      "Android WebRTC VAD bridge exists and is a real native component, not a placeholder.",
+      "Replay and backend layers exist only as partial foundations in the current repo snapshot.",
+      "The current uploaded repo snapshot is not fully wired through DI or UI for the full Android pipeline."
+    ],
+    "resume_intent": "In the next chat, re-upload the repo.zip and continue from this exact state rather than re-deriving architecture."
+  },
+
+  "build_status": {
+    "compiles_claimed_in_previous_chain": true,
+    "current_repo_review_mode": "Static review only",
+    "container_limitation": "No compiled runtime verification performed in this environment because the full local MAUI/.NET/Android toolchain is not available here.",
+    "confidence": {
+      "recording_path": "high",
+      "filtering_integration": "medium-low",
+      "replay_integration": "low-medium",
+      "backend_integration": "medium-low"
+    }
+  },
+
+  "continuity_from_v11": {
+    "v11_state": {
+      "system_compiles": true,
+      "main_goal": "Runtime validation and PCM propagation, not structural refactoring",
+      "known_runtime_limitations": [
+        "Windows engine did not yet populate Pcm16",
+        "Capture depended on session already being started"
+      ]
+    },
+    "what_changed_after_v11": [
+      "Branch planning decomposed the Android work into phases.",
+      "Android PCM propagation was effectively integrated in the reviewed repo.",
+      "Capture service stabilization appears integrated.",
+      "Phase 3 advanced beyond original scope: native Android WebRTC VAD bridge and supporting pieces now exist.",
+      "The practical next challenge shifted from architecture design to integration gap closing."
+    ]
+  },
+
+  "branch_history_condensed": {
+    "branch1_phase1_android_pcm": {
+      "goal": "Publish real Android PCM16 through InferenceTick.Pcm16.",
+      "effective_outcome": "Achieved in reviewed repo. AndroidAudioEngine emits non-null Pcm16 frames from microphone reads."
+    },
+    "branch2_phase2_capture_service_and_sample_validation": {
+      "goal": "Fix interface dispatch and validate captured sample correctness.",
+      "effective_outcome": "Appears effectively integrated. AudioSampleCaptureService explicit interface path delegates correctly to CaptureAsync."
+    },
+    "branch3_phase3_filtering_stub_and_masked_output": {
+      "original_goal": "Add first filtering implementation and masked output stage.",
+      "actual_progress_beyond_goal": [
+        "Android WebRTC VAD service exists",
+        "Native bridge assets and source exist",
+        "DI partial groundwork exists",
+        "Replay/backend preparation advanced"
+      ],
+      "remaining_gap": "A concrete IAudioFilteringService implementation is still not visible in the reviewed repo snapshot."
+    },
+    "branch4_phase4_replay_buffer_and_playback": {
+      "planned_direction": "Replay retention and Android playback validation.",
+      "current_relevance": "Partially superseded by actual repo state. Playback service exists, replay buffer exists, but export/materialization is incomplete."
+    }
+  },
+
+  "actual_repo_state_analysis": {
+    "recording": {
+      "status": "mostly implemented on Android",
+      "flow": [
+        "MauiProgram.cs registers AndroidAudioEngineProvider",
+        "AudioEngineFactory.CreateBestAsync(...) selects Android provider",
+        "AndroidAudioEngineProvider.CreateAsync(...) creates AndroidAudioEngine",
+        "AndroidAudioEngine.StartAsync(...) starts AudioRecord capture",
+        "AndroidAudioEngine.PumpLoopAsync(...) reads microphone PCM16",
+        "AndroidAudioEngine.EmitOneTick(...) emits InferenceTick with Pcm16 populated",
+        "AudioSessionService.StartAsync(...) subscribes to engine ticks",
+        "AudioSessionService.CaptureSampleAsync(...) aggregates tick PCM into float samples",
+        "AudioSampleCaptureService.CaptureAsync(...) wraps result into CapturedAudioSample"
+      ],
+      "strong_points": [
+        "Real PCM16 is emitted in Android ticks",
+        "Tick-based bounded capture path exists",
+        "Capture service explicit-interface trap appears fixed"
+      ],
+      "remaining_limits": [
+        "Current uploaded MainPage is not the pipeline page",
+        "No proven end-user trigger path in the reviewed repo snapshot"
+      ]
+    },
+
+    "filtering": {
+      "status": "partially implemented foundation, not fully integrated",
+      "what_exists": [
+        "IAudioFilteringService contract",
+        "FilteredAudioSample model",
+        "ISpeechDetectionService registration",
+        "AndroidWebRtcSpeechDetectionService",
+        "Native WebRTC VAD bridge and Android native assets"
+      ],
+      "what_is_missing_or_not_visible": [
+        "Concrete IAudioFilteringService implementation",
+        "Clear normalization path from captured audio into VAD-required format",
+        "Visible end-to-end masking service from CapturedAudioSample to FilteredAudioSample"
+      ],
+      "practical_meaning": "The speech-detection foundation is real, but the actual filtering/masking service layer is still the main missing middle segment."
+    },
+
+    "replay": {
+      "status": "partial foundation only",
+      "what_exists": [
+        "AudioReplayBufferService",
+        "ReplayAudioClip model",
+        "AndroidAudioPlaybackService using MediaPlayer"
+      ],
+      "what_is_missing_or_not_visible": [
+        "WavExportService implementation",
+        "Clear raw clip retention path",
+        "Full processed clip materialization path",
+        "UI hook to trigger playback"
+      ],
+      "practical_meaning": "Playback by file exists, but the project still lacks the reliable conversion/materialization bridge that would make replay operational."
+    },
+
+    "backend": {
+      "status": "structurally present, integration incomplete",
+      "what_exists": [
+        "AvecionDiscoveryService.ResolveAsync(...)",
+        "AvecionInferenceClient.InferAsync(...)",
+        "YAMNetInferRequest model",
+        "AudioSamplePipelineService.RunAsync(...)"
+      ],
+      "what_is_missing_or_misaligned": [
+        "FilteredAudioSample property alignment with AudioSamplePipelineService request mapping",
+        "Full DI registration for pipeline/backend services",
+        "UI/service trigger to invoke pipeline end-to-end"
+      ],
+      "practical_meaning": "The backend flow is designed but not yet trustworthy as an end-to-end runnable feature in the reviewed snapshot."
+    },
+
+    "di_and_ui": {
+      "status": "incomplete for full pipeline",
+      "registered_in_mauiprogram_visible": [
+        "IAudioEngineProvider",
+        "ISpeechDetectionService",
+        "IAudioPlaybackService",
+        "IAudioReplayBufferService",
+        "IWavExportService",
+        "AudioEngineFactory",
+        "AudioSessionService"
+      ],
+      "not_clearly_registered": [
+        "IAudioSampleCaptureService",
+        "IAudioFilteringService",
+        "IAudioSamplePipelineService",
+        "IAvecionDiscoveryService",
+        "IAvecionInferenceClient",
+        "HttpClient"
+      ],
+      "ui_state": "The reviewed MainPage.xaml.cs is still a default counter page, not the real pipeline-driving page."
+    }
+  },
+
+  "file_class_method_map": {
+    "recording_flow": [
+      {
+        "file": "MauiProgram.cs",
+        "classes": [ "MauiProgram" ],
+        "methods_or_role": [ "Registers platform audio services and session orchestration" ]
+      },
+      {
+        "file": "Core/Audio/AudioEngineFactory.cs",
+        "classes": [ "AudioEngineFactory" ],
+        "methods_or_role": [ "CreateBestAsync(...) probes/scorers/selects the best provider" ]
+      },
+      {
+        "file": "Platforms/Android/Audio/AndroidAudioEngineProvider.cs",
+        "classes": [ "AndroidAudioEngineProvider" ],
+        "methods_or_role": [ "ProbeAsync(...)", "CreateAsync(...)" ]
+      },
+      {
+        "file": "Platforms/Android/Audio/AndroidAudioEngine.cs",
+        "classes": [ "AndroidAudioEngine" ],
+        "methods_or_role": [
+          "StartAsync(...)",
+          "StopAsync(...)",
+          "PumpLoopAsync(...)",
+          "AppendPcm16(...)",
+          "EmitOneTick(...)"
+        ]
+      },
+      {
+        "file": "Services/AudioSessionService.cs",
+        "classes": [ "AudioSessionService" ],
+        "methods_or_role": [
+          "StartAsync(...)",
+          "StopAsync(...)",
+          "CaptureSampleAsync(...)"
+        ]
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSampleCaptureService.cs",
+        "classes": [ "AudioSampleCaptureService" ],
+        "methods_or_role": [ "CaptureAsync(...)" ]
+      }
+    ],
+
+    "filtering_flow_foundation": [
+      {
+        "file": "Core/Audio/Pipeline/IAudioFilteringService.cs",
+        "classes": [ "IAudioFilteringService" ],
+        "methods_or_role": [ "FilterAsync(CapturedAudioSample input, CancellationToken ct = default)" ]
+      },
+      {
+        "file": "Platforms/Android/Audio/AndroidWebRtcSpeechDetectionService.cs",
+        "classes": [ "AndroidWebRtcSpeechDetectionService" ],
+        "methods_or_role": [ "DetectSpeechAsync(byte[] pcm16Mono16Khz, int sampleRate, int frameDurationMs = 20, CancellationToken ct = default)" ]
+      },
+      {
+        "file": "Platforms/Android/Audio/Native/WebRtcVadNative.cs",
+        "classes": [ "WebRtcVadNative" ],
+        "methods_or_role": [ "Native bridge wrapper for WebRTC VAD" ]
+      },
+      {
+        "file": "Platforms/Android/NativeBridge/WebRtcVadNative.cs",
+        "classes": [ "WebRtcVadNative" ],
+        "methods_or_role": [ "Alternate bridge/interop wrapper depending on namespace layout" ]
+      },
+      {
+        "file": "Core/Audio/Pipeline/Models/FilteredAudioSample.cs",
+        "classes": [ "FilteredAudioSample" ],
+        "methods_or_role": [ "Processed output model, currently misaligned with pipeline expectations" ]
+      }
+    ],
+
+    "replay_flow_foundation": [
+      {
+        "file": "Core/Audio/Pipeline/AudioReplayBufferService.cs",
+        "classes": [ "AudioReplayBufferService" ],
+        "methods_or_role": [ "StoreLatestProcessed(...)", "GetLatestProcessed()", "Clear()" ]
+      },
+      {
+        "file": "Core/Audio/Pipeline/Models/ReplayAudioClip.cs",
+        "classes": [ "ReplayAudioClip" ],
+        "methods_or_role": [ "Replay clip model" ]
+      },
+      {
+        "file": "Core/Audio/Pipeline/Models/IwavExportService.cs",
+        "classes": [ "IWavExportService" ],
+        "methods_or_role": [ "WAV export contract; implementation not visible in reviewed snapshot" ]
+      },
+      {
+        "file": "Platforms/Android/Audio/AndroidAudioPlaybackService.cs",
+        "classes": [ "AndroidAudioPlaybackService" ],
+        "methods_or_role": [ "PlayFileAsync(...)", "StopAsync()" ]
+      }
+    ],
+
+    "backend_flow_foundation": [
+      {
+        "file": "Services/Backend/AvecionDiscoveryService.cs",
+        "classes": [ "AvecionDiscoveryService" ],
+        "methods_or_role": [ "ResolveAsync(...)" ]
+      },
+      {
+        "file": "Services/Backend/AvecionInferenceClient.cs",
+        "classes": [ "AvecionInferenceClient" ],
+        "methods_or_role": [ "InferAsync(...)" ]
+      },
+      {
+        "file": "Services/Backend/YAMNetInferRequest.cs",
+        "classes": [ "YAMNetInferRequest" ],
+        "methods_or_role": [ "Backend request DTO for infer payload" ]
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "classes": [ "AudioSamplePipelineService" ],
+        "methods_or_role": [ "RunAsync(...)" ]
+      }
+    ],
+
+    "ui_state": [
+      {
+        "file": "MainPage.xaml.cs",
+        "classes": [ "MainPage" ],
+        "methods_or_role": [ "Currently still default counter page in reviewed repo snapshot" ]
+      }
+    ]
+  },
+
+  "known_gaps_and_mismatches": {
+    "gaps": [
+      {
+        "id": "G01",
+        "area": "Filtering",
+        "issue": "Concrete IAudioFilteringService implementation not visible",
+        "impact": "No completed raw-to-masked transformation path"
+      },
+      {
+        "id": "G02",
+        "area": "Replay",
+        "issue": "WavExportService implementation not visible",
+        "impact": "Playback service cannot be used end-to-end from retained audio artifacts"
+      },
+      {
+        "id": "G03",
+        "area": "Replay",
+        "issue": "Replay buffer appears to store latest processed clip only",
+        "impact": "Raw replay comparison path is incomplete"
+      },
+      {
+        "id": "G04",
+        "area": "Backend",
+        "issue": "FilteredAudioSample shape appears misaligned with AudioSamplePipelineService expectations",
+        "impact": "Request construction for backend infer is not yet trustworthy"
+      },
+      {
+        "id": "G05",
+        "area": "DI",
+        "issue": "Pipeline/backend services not clearly registered",
+        "impact": "Even good class implementations may not resolve at runtime"
+      },
+      {
+        "id": "G06",
+        "area": "UI",
+        "issue": "Reviewed MainPage is not a pipeline-driving page",
+        "impact": "No visible operational flow for capture/filter/replay/upload from UI"
+      }
+    ],
+    "likely_hidden_risks": [
+      "Sample format normalization into VAD-required 16 kHz mono PCM16 may still need explicit implementation",
+      "Processed output may require float-to-PCM16 conversion for replay",
+      "Backend payload waveform length/shape validation may still fail until normalization is made deterministic"
+    ]
+  },
+
+  "current_operational_truth": {
+    "done": [
+      "Android can capture real microphone PCM16",
+      "Android can emit tick waveform data",
+      "Session layer can aggregate bounded capture windows",
+      "Android native WebRTC VAD bridge exists",
+      "Android file playback service exists",
+      "Backend discovery/inference client skeleton exists"
+    ],
+    "partial": [
+      "Capture service integration",
+      "Replay retention",
+      "Pipeline orchestration",
+      "Backend request mapping"
+    ],
+    "missing": [
+      "Concrete filtering service",
+      "Visible WAV export implementation",
+      "Full DI wiring for full pipeline",
+      "UI trigger path for the actual pipeline"
+    ]
+  },
+
+  "todo_list": {
+    "priority_1_blockers": [
+      {
+        "todo_id": "T01",
+        "title": "Verify and/or implement concrete IAudioFilteringService",
+        "why": "This is the central missing middle layer between captured audio and processed/backend-ready output.",
+        "expected_result": "CapturedAudioSample -> normalized audio -> speech detection -> masking -> FilteredAudioSample"
+      },
+      {
+        "todo_id": "T02",
+        "title": "Align FilteredAudioSample with AudioSamplePipelineService",
+        "why": "Current property mismatch blocks reliable backend request construction.",
+        "expected_result": "FilteredAudioSample exposes or maps coherently to timestamp, sample rate, channels, duration, masked waveform"
+      },
+      {
+        "todo_id": "T03",
+        "title": "Verify/implement WavExportService",
+        "why": "Replay cannot be completed without converting retained audio artifacts into a file/stream playable by AndroidAudioPlaybackService.",
+        "expected_result": "Raw and/or processed audio can be exported to WAV deterministically"
+      },
+      {
+        "todo_id": "T04",
+        "title": "Register full pipeline and backend services in MauiProgram",
+        "why": "Classes that exist are not useful if DI cannot resolve them.",
+        "expected_result": [
+          "IAudioSampleCaptureService registered",
+          "IAudioFilteringService registered",
+          "IAudioSamplePipelineService registered",
+          "IAvecionDiscoveryService registered",
+          "IAvecionInferenceClient registered",
+          "HttpClient registered/configured"
+        ]
+      }
+    ],
+
+    "priority_2_integration": [
+      {
+        "todo_id": "T05",
+        "title": "Add raw replay retention alongside processed replay retention",
+        "why": "Raw vs masked comparison is important for validating filtering behavior.",
+        "expected_result": "Replay buffer stores latest raw clip and latest processed clip separately"
+      },
+      {
+        "todo_id": "T06",
+        "title": "Hook replay flow end-to-end",
+        "why": "Playback service already exists; it needs retained clip + WAV export + UI trigger.",
+        "expected_result": "Replay latest raw clip and replay latest processed clip both work on Android"
+      },
+      {
+        "todo_id": "T07",
+        "title": "Build or restore the actual pipeline page/UI",
+        "why": "Current reviewed MainPage is still a counter page and does not drive the audio pipeline.",
+        "expected_result": "UI buttons/commands for start, capture, filter, replay, upload"
+      }
+    ],
+
+    "priority_3_runtime_validation": [
+      {
+        "todo_id": "T08",
+        "title": "Validate normalization path for VAD input",
+        "why": "AndroidWebRtcSpeechDetectionService expects mono 16 kHz PCM16 bytes with 10/20/30 ms framing.",
+        "expected_result": "Explicit, deterministic conversion path from captured audio into VAD-ready frames"
+      },
+      {
+        "todo_id": "T09",
+        "title": "Test raw capture, filtering, and replay on real Android hardware",
+        "why": "The repo is beyond paper design; device validation is now the truth source.",
+        "expected_result": "Audible replay and logs confirming sample rate, channels, frame sizes, speech detection behavior"
+      },
+      {
+        "todo_id": "T10",
+        "title": "Test backend infer after filtering/output alignment",
+        "why": "Upload should happen only after processed output is structurally correct.",
+        "expected_result": "AudioSamplePipelineService.RunAsync(...) completes discovery -> health -> infer successfully"
+      }
+    ],
+
+    "priority_4_cleanup": [
+      {
+        "todo_id": "T11",
+        "title": "Remove contract drift and duplicate/legacy model confusion",
+        "why": "Repo history suggests multiple iterations created similar-but-not-identical model shapes.",
+        "expected_result": "Single authoritative model path for raw captured sample, filtered sample, replay clip, and infer request"
+      },
+      {
+        "todo_id": "T12",
+        "title": "Add focused logging around pipeline transitions",
+        "why": "The next debugging phase will be integration debugging, not architecture design.",
+        "expected_result": "Logs for capture counts, normalized frame sizes, masking output counts, replay file paths, and backend request summaries"
+      }
+    ]
+  },
+
+  "recommended_next_chat_strategy": {
+    "instruction": "Upload the current repo.zip again in the next chat and continue from this genesis_v12.json as the active handoff.",
+    "best_first_action": "Start with a repo inspection focused only on T01, T02, T03, and T04 before writing any new code.",
+    "why_this_order": [
+      "Filtering is the real central missing piece",
+      "Replay depends on export/materialization",
+      "Backend depends on filtered output alignment",
+      "DI must be correct before any runtime path is trustworthy"
+    ],
+    "recommended_work_order": [
+      "Confirm or implement IAudioFilteringService",
+      "Align FilteredAudioSample with pipeline/backend mapping",
+      "Confirm or implement WavExportService",
+      "Fix DI registrations",
+      "Restore or build the pipeline-driving page",
+      "Validate replay on device",
+      "Validate backend infer on device"
+    ]
+  },
+
+  "do_not_change_yet": [
+    "Overall architecture layering",
+    "Provider model",
+    "Backend endpoint contract shape unless backend forces it",
+    "DOA design, unless a bug fix is required for compile/runtime"
+  ],
+
+  "defer_for_later": [
+    "DOA on Android",
+    "iOS parity",
+    "Windows PCM propagation unless specifically resumed",
+    "Advanced DSP optimization",
+    "Major UI beautification"
+  ],
+
+  "handoff_note": "This project is no longer in the architecture-definition stage. The next chat should treat it as an integration-and-debugging stage: confirm the actual filtering implementation status, close replay/export gaps, fix DI/UI wiring, and only then trust backend upload testing."
+}
