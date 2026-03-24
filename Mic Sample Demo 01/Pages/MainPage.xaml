@@ -184,11 +184,7 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
-                        <Button
-                            x:Name="ReplayProcessedBtn"
-                            Text="Replay Processed"
-                            Clicked="OnReplayProcessedClicked"
-                            IsEnabled="False" />
+                        
                     </Grid>
 
                     <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
@@ -234,6 +230,20 @@
                         x:Name="UncLbl"
                         Text="Uncertainty: -"
                         Style="{StaticResource ValueStyle}" />
+                </VerticalStackLayout>
+            </Border>
+
+
+            <!-- RePlay -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Button
+                        x:Name="ReplayProcessedBtn"
+                        Text="Replay Processed"
+                        Clicked="OnReplayProcessedClicked"
+                        IsEnabled="False" />
                 </VerticalStackLayout>
             </Border>
 

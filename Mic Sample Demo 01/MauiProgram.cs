@@ -9,11 +9,11 @@ using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 
-using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 
 
 #if ANDROID
-using Mic_Sample_Demo_01.Platforms.Android.Audio;
+using Mic_Sample_Demo_01.Android.Audio;
+
 #endif
 #if WINDOWS
 using Mic_Sample_Demo_01.Platforms.Windows.Audio;
@@ -79,6 +79,7 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
             builder.Services.AddSingleton<IAudioReplayBufferService, AudioReplayBufferService>();
+            builder.Services.AddSingleton<IAudioFilteringService, AudioFilteringService>();
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
 
             // Pages

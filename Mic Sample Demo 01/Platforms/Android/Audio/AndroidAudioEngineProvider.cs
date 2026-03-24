@@ -7,7 +7,7 @@ using Mic_Sample_Demo_01.Core.Audio;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Extensions.Logging;
 
-namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
+namespace Mic_Sample_Demo_01.Android.Audio;
 
 public sealed class AndroidAudioEngineProvider : IAudioEngineProvider
 {

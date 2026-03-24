@@ -5,7 +5,7 @@ using Mic_Sample_Demo_01.Platforms.Android.Audio.Native;
 using Microsoft.Extensions.Logging;
 using System.Runtime.InteropServices;
 
-namespace Mic_Sample_Demo_01.Platforms.Android.Audio
+namespace Mic_Sample_Demo_01.Android.Audio
 {
     public sealed class AndroidWebRtcSpeechDetectionService : ISpeechDetectionService
     {

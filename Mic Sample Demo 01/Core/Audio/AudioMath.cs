@@ -47,7 +47,7 @@ public static class AudioMath
         return Math.Max(db, MinDbfs);
     }
 
-    private static byte[] FloatToPcm16Bytes(float[] samples)
+    public static byte[] FloatToPcm16Bytes(float[] samples)
     {
         var bytes = new byte[samples.Length * 2];
         for (int i = 0; i < samples.Length; i++)

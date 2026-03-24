@@ -1,7 +1,7 @@
 using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
-using Microsoft.Maui.ApplicationModel;
+
 
 
 namespace Mic_Sample_Demo_01.Pages;
@@ -9,14 +9,21 @@ namespace Mic_Sample_Demo_01.Pages;
 public partial class MainPage : ContentPage
 {
     private readonly AudioSessionService _audio;
-    private readonly AudioReplayBufferService _replayBuffer = new();
-    private readonly WavExportService _wavExport = new();
-    private readonly AudioPlaybackService _playback = new();
+    private readonly IAudioReplayBufferService _replayBuffer;
+    private readonly IWavExportService _wavExport;
+    private readonly IAudioPlaybackService _playback;
 
-    public MainPage(AudioSessionService audio)
+    public MainPage(
+    AudioSessionService audio,
+    IAudioReplayBufferService replayBuffer,
+    IWavExportService wavExport,
+    IAudioPlaybackService playback)
     {
         InitializeComponent();
         _audio = audio;
+        _replayBuffer = replayBuffer;
+        _wavExport = wavExport;
+        _playback = playback;
     }
 
     private void SetSessionUiState(bool isRunning)
@@ -116,4 +123,28 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private async void OnReplayProcessedClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var clip = _replayBuffer.GetLatestProcessed();
+            if (clip is null)
+            {
+                DiagLbl.Text = "Diagnostics: no processed clip available";
+                return;
+            }
+
+            string filePath = await _wavExport.ExportAsync(
+                clip,
+                $"processed_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}.wav");
+
+            await _playback.PlayFileAsync(filePath);
+
+            DiagLbl.Text = $"Diagnostics: replaying processed clip ({clip.SampleRate} Hz, {clip.Channels} ch)";
+        }
+        catch (Exception ex)
+        {
+            DiagLbl.Text = $"Diagnostics: replay failed - {ex.Message}";
+        }
+    }
 }

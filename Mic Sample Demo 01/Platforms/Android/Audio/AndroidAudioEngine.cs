@@ -8,7 +8,7 @@ using Android.Media;
 using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Models;
 
-namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
+namespace Mic_Sample_Demo_01.Android.Audio;
 
 public sealed class AndroidAudioEngine : IAudioEngine
 {
