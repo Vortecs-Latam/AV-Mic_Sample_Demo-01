@@ -8,6 +8,9 @@ using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Mic_Sample_Demo_01.Services.Backend;
+
+
 
 
 
@@ -78,9 +81,16 @@ namespace Mic_Sample_Demo_01
             // Factory + session service
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
-            builder.Services.AddSingleton<IAudioReplayBufferService, AudioReplayBufferService>();
+            builder.Services.AddSingleton<IAudioSampleCaptureService, AudioSampleCaptureService>();
             builder.Services.AddSingleton<IAudioFilteringService, AudioFilteringService>();
+            builder.Services.AddSingleton<IAudioSamplePipelineService, AudioSamplePipelineService>();
+            builder.Services.AddSingleton<IAvecionDiscoveryService, AvecionDiscoveryService>();
+            builder.Services.AddSingleton<IAvecionInferenceClient, AvecionInferenceClient>();
+            builder.Services.AddSingleton<IAudioReplayBufferService, AudioReplayBufferService>();
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
+            builder.Services.AddSingleton(new HttpClient());
+            builder.Services.AddSingleton<AudioUploadService>();
+            
 
             // Pages
             builder.Services.AddSingleton<MainPage>();

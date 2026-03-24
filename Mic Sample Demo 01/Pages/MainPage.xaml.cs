@@ -1,4 +1,5 @@
 using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
 
@@ -9,18 +10,21 @@ namespace Mic_Sample_Demo_01.Pages;
 public partial class MainPage : ContentPage
 {
     private readonly AudioSessionService _audio;
+    private readonly IAudioSamplePipelineService _pipeline;    
     private readonly IAudioReplayBufferService _replayBuffer;
     private readonly IWavExportService _wavExport;
     private readonly IAudioPlaybackService _playback;
 
     public MainPage(
-    AudioSessionService audio,
-    IAudioReplayBufferService replayBuffer,
-    IWavExportService wavExport,
-    IAudioPlaybackService playback)
+                    AudioSessionService audio,
+                    IAudioSamplePipelineService pipeline,
+                    IAudioReplayBufferService replayBuffer,
+                    IWavExportService wavExport,
+                    IAudioPlaybackService playback)
     {
         InitializeComponent();
         _audio = audio;
+        _pipeline = pipeline;
         _replayBuffer = replayBuffer;
         _wavExport = wavExport;
         _playback = playback;
@@ -108,7 +112,7 @@ public partial class MainPage : ContentPage
     private async void OnStopClicked(object sender, EventArgs e)
     {
         StopBtn.IsEnabled = false;
-        ReplayProcessedBtn.IsEnabled = false;
+        UpdateReplayUiState();
 
         try
         {
@@ -123,14 +127,56 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private async void OnProcessSampleClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            ReplayProcessedBtn.IsEnabled = false;
+            PipelineDiagLbl.Text = "Diagnostics: running capture/filter pipeline...";
+
+            var result = await _pipeline.RunAsync(
+                TimeSpan.FromSeconds(2),
+                deviceId: DeviceInfo.Name);
+
+            if (!result.HasOutput || result.Sample is null)
+            {
+                PipelineDiagLbl.Text = $"Diagnostics: pipeline finished without output ({result.Reason ?? "no reason"})";
+                UpdateReplayUiState();
+                return;
+            }
+
+            var clip = _replayBuffer.GetLatestProcessed();
+
+            PipelineDiagLbl.Text =
+                $"Diagnostics: pipeline ok - processed {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch";
+
+            UpdateReplayUiState();
+        }
+        catch (Exception ex)
+        {
+            UpdateReplayUiState();
+
+            var clip = _replayBuffer.GetLatestProcessed();
+            bool hasReplay = clip is not null &&
+                             clip.Pcm16Bytes is not null &&
+                             clip.Pcm16Bytes.Length > 0;
+
+            PipelineDiagLbl.Text = hasReplay
+                ? $"Pipeline diagnostics: pipeline failed after replay became available - {ex}"
+                : $"Pipeline diagnostics: pipeline failed before replay was available - {ex}";
+        }
+    }
+
     private async void OnReplayProcessedClicked(object sender, EventArgs e)
     {
         try
         {
             var clip = _replayBuffer.GetLatestProcessed();
-            if (clip is null)
+            if (clip is null || clip.Pcm16Bytes is null || clip.Pcm16Bytes.Length == 0)
             {
-                DiagLbl.Text = "Diagnostics: no processed clip available";
+                PipelineDiagLbl.Text = "Diagnostics: no processed clip available";
+                UpdateReplayUiState();
                 return;
             }
 
@@ -140,11 +186,23 @@ public partial class MainPage : ContentPage
 
             await _playback.PlayFileAsync(filePath);
 
-            DiagLbl.Text = $"Diagnostics: replaying processed clip ({clip.SampleRate} Hz, {clip.Channels} ch)";
+            PipelineDiagLbl.Text = $"Diagnostics: replaying processed clip ({clip.SampleRate} Hz, {clip.Channels} ch)";
         }
         catch (Exception ex)
         {
-            DiagLbl.Text = $"Diagnostics: replay failed - {ex.Message}";
+            PipelineDiagLbl.Text = $"Diagnostics: replay failed - {ex.Message}";
         }
+    }
+
+    private void UpdateReplayUiState()
+    {
+        var processed = _replayBuffer.GetLatestProcessed();
+
+        bool hasReplay =
+            processed is not null &&
+            processed.Pcm16Bytes is not null &&
+            processed.Pcm16Bytes.Length > 0;
+
+        ReplayProcessedBtn.IsEnabled = hasReplay;
     }
 }

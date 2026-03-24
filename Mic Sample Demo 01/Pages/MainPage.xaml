@@ -170,7 +170,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Session" Style="{StaticResource SectionTitleStyle}" />
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <Button
                             x:Name="StartBtn"
                             Text="Start"
@@ -184,6 +184,13 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
+                        <Button
+    x:Name="ProcessBtn"
+    Grid.Column="2"
+    Text="Process Sample"
+    Style="{StaticResource PrimaryButtonStyle}"
+    Clicked="OnProcessSampleClicked"
+    IsEnabled="True" />
                         
                     </Grid>
 
@@ -256,6 +263,15 @@
                         x:Name="DiagLbl"
                         Text="Diagnostics: -"
                         Style="{StaticResource ValueStyle}" />
+                    <Label
+                        x:Name="PipelineDiagLbl"
+                        Text="Pipeline diagnostics: -"
+                        Style="{StaticResource MutedLabelStyle}" />
+                    <Label
+                        x:Name="BackendDiagLbl"
+                        Text="Backend diagnostics: -"
+                        Style="{StaticResource MutedLabelStyle}" />
+                    
                 </VerticalStackLayout>
             </Border>
 

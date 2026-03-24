@@ -58,4 +58,67 @@ public static class AudioMath
         }
         return bytes;
     }
+
+    public static float[] CopyArray(float[] input)
+    {
+        var copy = new float[input.Length];
+        Array.Copy(input, copy, input.Length);
+        return copy;
+    }
+
+    public static float[] DownmixInterleavedToMono(float[] interleaved, int channelCount)
+    {
+        if (channelCount <= 0)
+            throw new ArgumentOutOfRangeException(nameof(channelCount));
+
+        int frameCount = interleaved.Length / channelCount;
+        var mono = new float[frameCount];
+
+        int src = 0;
+        for (int i = 0; i < frameCount; i++)
+        {
+            float sum = 0f;
+            for (int ch = 0; ch < channelCount; ch++)
+                sum += interleaved[src++];
+
+            mono[i] = ClampToUnit(sum / channelCount);
+        }
+
+        return mono;
+    }
+
+    public static float[] ResampleLinear(float[] input, int sourceRate, int targetRate)
+    {
+        if (input.Length == 0)
+            return Array.Empty<float>();
+
+        if (sourceRate == targetRate)
+            return CopyArray(input);
+
+        double ratio = (double)targetRate / sourceRate;
+        int outputLength = Math.Max(1, (int)Math.Round(input.Length * ratio));
+        var output = new float[outputLength];
+
+        for (int i = 0; i < outputLength; i++)
+        {
+            double sourceIndex = i / ratio;
+            int i0 = (int)Math.Floor(sourceIndex);
+            int i1 = Math.Min(i0 + 1, input.Length - 1);
+            double frac = sourceIndex - i0;
+
+            float s0 = input[i0];
+            float s1 = input[i1];
+
+            output[i] = ClampToUnit((float)(s0 + ((s1 - s0) * frac)));
+        }
+
+        return output;
+    }
+
+    public static float ClampToUnit(float value)
+    {
+        if (value > 1f) return 1f;
+        if (value < -1f) return -1f;
+        return value;
+    }
 }

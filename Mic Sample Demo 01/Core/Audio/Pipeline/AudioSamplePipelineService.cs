@@ -30,10 +30,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             _log = log;
         }
 
-        public async Task<AudioPipelineRunResult> RunAsync(
-            TimeSpan duration,
-            string deviceId,
-            CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunAsync(TimeSpan duration, string deviceId, CancellationToken ct = default)
         {
             _log.LogInformation(
                "Pipeline run started. DurationMs={DurationMs}, DeviceId={DeviceId}",
@@ -114,5 +111,120 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 Reason = null
             };
         }
-    }
+
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
+    TimeSpan duration,
+    string deviceId,
+    CancellationToken ct = default)
+        {
+            _log.LogInformation(
+                "Direct-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
+                duration.TotalMilliseconds,
+                deviceId);
+
+            var captured = await _capture.CaptureAsync(duration, ct);
+
+            _log.LogInformation(
+                "Direct-submit capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
+                captured.SampleId,
+                captured.SampleRate,
+                captured.ChannelCount,
+                captured.Duration.TotalMilliseconds,
+                captured.InterleavedPcm?.Length ?? 0);
+
+            // Normalize captured audio directly to backend-ready mono 16k float waveform
+            float[] directWaveform = NormalizeForBackend(
+                captured.InterleavedPcm,
+                captured.SampleRate,
+                captured.ChannelCount);
+
+            _log.LogInformation(
+                "Direct-submit normalization completed. OutputSamples={OutputSamples}, OutputRate={OutputRate}, OutputChannels={OutputChannels}",
+                directWaveform.Length,
+                16000,
+                1);
+
+            var directSample = new FilteredAudioSample(
+                SampleId: captured.SampleId,
+                TimestampUtc: captured.TimestampUtc,
+                SampleRate: 16000,
+                ChannelCount: 1,
+                Duration: TimeSpan.FromSeconds((double)directWaveform.Length / 16000.0),
+                MaskedWaveform: directWaveform,
+                ProcessingMode: "direct_passthrough_no_vad",
+                SourceProvider: captured.SourceProvider,
+                DoaDeg: null
+            );
+
+            var replayClip = new ReplayAudioClip
+            {
+                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(directSample.MaskedWaveform),
+                SampleRate = directSample.SampleRate,
+                Channels = directSample.ChannelCount,
+                Duration = directSample.Duration,
+                Kind = "direct"
+            };
+
+            _replayBuffer.StoreLatestProcessed(replayClip);
+
+            _log.LogInformation(
+                "Direct-submit replay clip stored. Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, Kind={Kind}",
+                replayClip.Pcm16Bytes?.Length ?? 0,
+                replayClip.SampleRate,
+                replayClip.Channels,
+                replayClip.Kind);
+
+            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
+
+            _log.LogInformation("Direct-submit discovery resolved endpoint. Endpoint={Endpoint}", endpoint);
+
+            var request = new YAMNetInferRequest
+            {
+                DeviceId = deviceId,
+                Timestamp = directSample.TimestampUtc.UtcDateTime.ToString("O"),
+                SampleRate = directSample.SampleRate,
+                Channels = directSample.ChannelCount,
+                DurationSec = directSample.Duration.TotalSeconds,
+                MaskedWaveform = directSample.MaskedWaveform
+            };
+
+            _log.LogInformation(
+                "Direct-submit sending inference request. DeviceId={DeviceId}, SampleRate={SampleRate}, Channels={Channels}, DurationSec={DurationSec}, WaveformSamples={WaveformSamples}",
+                request.DeviceId,
+                request.SampleRate,
+                request.Channels,
+                request.DurationSec,
+                request.MaskedWaveform?.Length ?? 0);
+
+            var response = await _inferenceClient.InferAsync(endpoint, request, ct);
+
+            _log.LogInformation("Direct-submit pipeline completed successfully.");
+
+            return new AudioPipelineRunResult
+            {
+                Sample = directSample,
+                Reason = "direct_submit_ok"
+            };
+
+
+        }
+    private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)
+        {
+            if (interleavedPcm is null || interleavedPcm.Length == 0)
+                return Array.Empty<float>();
+
+            float[] mono = channelCount == 1
+                ? AudioMath.CopyArray(interleavedPcm)
+                : AudioMath.DownmixInterleavedToMono(interleavedPcm, channelCount);
+
+            float[] mono16k = sampleRate == 16000
+                ? mono
+                : AudioMath.ResampleLinear(mono, sampleRate, 16000);
+
+            return mono16k;
+        }
+
+            
+
+           
 }

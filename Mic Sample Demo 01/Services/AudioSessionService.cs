@@ -83,9 +83,7 @@ public sealed class AudioSessionService
         Engine = null;
     }
 
-    public async Task<RawCapturedAudioSample> CaptureSampleAsync(
-    TimeSpan duration,
-    CancellationToken ct = default)
+    public async Task<RawCapturedAudioSample> CaptureSampleAsync(TimeSpan duration, CancellationToken ct = default)
     {
         if (Engine is null)
             throw new InvalidOperationException("Audio engine is not initialized. Start the session first.");
