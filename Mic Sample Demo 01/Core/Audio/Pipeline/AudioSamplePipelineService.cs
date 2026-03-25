@@ -78,10 +78,18 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
 
+            if (!await _discovery.CheckHealthAsync(endpoint, ct))
+                throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
 
             _log.LogInformation(
                 "Discovery resolved endpoint. Endpoint={Endpoint}",
                 endpoint);
+
+            ValidateBackendWaveform(
+                filtered.MaskedWaveform,
+                filtered.SampleRate,
+                filtered.ChannelCount,
+                filtered.Duration.TotalSeconds);
 
             var request = new YAMNetInferRequest
             {
@@ -112,7 +120,9 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             };
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId,
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
+    TimeSpan duration,
+    string deviceId,
     CancellationToken ct = default)
         {
             _log.LogInformation(
@@ -149,10 +159,17 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ChannelCount: 1,
                 Duration: TimeSpan.FromSeconds((double)directWaveform.Length / 16000.0),
                 MaskedWaveform: directWaveform,
-                ProcessingMode: "direct_passthrough_no_vad",
+                ProcessingMode: "direct_identity_mask_no_vad",
                 SourceProvider: captured.SourceProvider,
                 DoaDeg: null
             );
+
+            //  validate backend contract before request build
+            ValidateBackendWaveform(
+                directSample.MaskedWaveform,
+                directSample.SampleRate,
+                directSample.ChannelCount,
+                directSample.Duration.TotalSeconds);
 
             var replayClip = new ReplayAudioClip
             {
@@ -174,7 +191,13 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
 
-            _log.LogInformation("Direct-submit discovery resolved endpoint. Endpoint={Endpoint}", endpoint);
+            //  health check before infer
+            if (!await _discovery.CheckHealthAsync(endpoint, ct))
+                throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
+
+            _log.LogInformation(
+                "Direct-submit discovery resolved endpoint. Endpoint={Endpoint}",
+                endpoint);
 
             var request = new YAMNetInferRequest
             {
@@ -203,8 +226,6 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 Sample = directSample,
                 Reason = "direct_submit_ok"
             };
-
-
         }
         private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)
         {
@@ -222,7 +243,34 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return mono16k;
         }
 
+        private static void ValidateBackendWaveform(float[] waveform, int sampleRate, int channels, double durationSec)
+        {
+            if (sampleRate != 16000)
+                throw new InvalidOperationException($"Backend requires sample_rate=16000, got {sampleRate}.");
 
+            if (channels != 1)
+                throw new InvalidOperationException($"Backend requires channels=1, got {channels}.");
+
+            if (waveform is null || waveform.Length == 0)
+                throw new InvalidOperationException("Backend waveform is empty.");
+
+            for (int i = 0; i < waveform.Length; i++)
+            {
+                float v = waveform[i];
+                if (v < -1f || v > 1f)
+                    throw new InvalidOperationException($"Waveform value out of range at index {i}: {v}");
+            }
+
+            double expected = sampleRate * durationSec;
+            double min = expected * 0.98;
+            double max = expected * 1.02;
+
+            if (waveform.Length < min || waveform.Length > max)
+            {
+                throw new InvalidOperationException(
+                    $"Waveform length mismatch. Got {waveform.Length}, expected about {expected:F0} for duration {durationSec:F3}s.");
+            }
+        }
     }
            
 }

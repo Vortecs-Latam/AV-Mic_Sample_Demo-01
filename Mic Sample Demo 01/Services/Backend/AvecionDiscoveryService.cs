@@ -1,45 +1,93 @@
-﻿using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Net.Http.Json;
-using System.Text;
+﻿using Mic_Sample_Demo_01.Services.Backend;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
-namespace Mic_Sample_Demo_01.Services.Backend
+namespace Mic_Sample_Demo_01.Services.Backend;
+
+public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
 {
-    public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
-    {
-        private readonly HttpClient _http;
-        private readonly ILogger<AvecionDiscoveryService> _log;
+    private const string NodeManagerBaseUrl = "http://47.25.199.104:8000";
 
-        public AvecionDiscoveryService(HttpClient http, ILogger<AvecionDiscoveryService> log)
+    private readonly HttpClient _http;
+    private readonly ILogger<AvecionDiscoveryService> _log;
+
+    public AvecionDiscoveryService(HttpClient http, ILogger<AvecionDiscoveryService> log)
+    {
+        _http = http;
+        _log = log;
+    }
+
+    public async Task<string> ResolveAsync(string imageName, CancellationToken ct = default)
+    {
+        var infoUrl = $"{NodeManagerBaseUrl}/info";
+
+        _log.LogInformation("Discovery requesting info from {Url}", infoUrl);
+
+        using var response = await _http.GetAsync(infoUrl, ct);
+        response.EnsureSuccessStatusCode();
+
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+        if (!doc.RootElement.TryGetProperty("aim", out var aimBlock) ||
+            !aimBlock.TryGetProperty("aims", out var aims) ||
+            aims.ValueKind != JsonValueKind.Array)
         {
-            _http = http;
-            _log = log;
+            throw new InvalidOperationException("Discovery response missing aim.aims[]");
         }
 
-        public async Task<AvecionAimEndpoint> ResolveAsync(
-            string imageName,
-            CancellationToken ct = default)
+        foreach (var aim in aims.EnumerateArray())
         {
-            var info = await _http.GetFromJsonAsync<NodeManagerInfoResponse>("/info", cancellationToken: ct)
-                       ?? throw new InvalidOperationException("Node Manager /info returned no data.");
+            string? currentImage = aim.TryGetProperty("image_name", out var imgEl)
+                ? imgEl.GetString()
+                : null;
 
-            var aim = info.Aim?.Aims?
-                .FirstOrDefault(x => x.ImageName == imageName);
+            if (!string.Equals(currentImage, imageName, StringComparison.OrdinalIgnoreCase))
+                continue;
 
-            if (aim is null)
-                throw new InvalidOperationException($"{imageName} not found.");
+            if (!aim.TryGetProperty("slot", out var slotEl) || slotEl.ValueKind != JsonValueKind.Number)
+                throw new InvalidOperationException($"AIM '{imageName}' found but slot is missing.");
+
+            int slot = slotEl.GetInt32();
+            string inferUrl = $"{NodeManagerBaseUrl}/aim/{slot}/infer";
 
             _log.LogInformation(
-                "AIM resolved: {Image} → Slot={Slot}, Port={Port}",
-                imageName, aim.Slot, aim.Port);
+                "Discovery resolved image {ImageName} to slot {Slot}, infer URL {InferUrl}",
+                imageName,
+                slot,
+                inferUrl);
 
-            return new AvecionAimEndpoint(
-                ImageName: imageName,
-                Slot: aim.Slot,
-                Port: aim.Port,
-                BasePath: $"/aim/{aim.Slot}"
-            );
+            return inferUrl;
         }
+
+        throw new InvalidOperationException($"AIM '{imageName}' not found in discovery response.");
+    }
+
+    public async Task<bool> CheckHealthAsync(string inferUrl, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(inferUrl))
+            throw new ArgumentException("inferUrl is required.", nameof(inferUrl));
+
+        if (!Uri.TryCreate(inferUrl, UriKind.Absolute, out var inferUri))
+            throw new InvalidOperationException($"Infer URL is not absolute: {inferUrl}");
+
+        string healthUrl = inferUrl.Replace("/infer", "/health", StringComparison.OrdinalIgnoreCase);
+
+        _log.LogInformation("Health check requesting {HealthUrl}", healthUrl);
+
+        using var response = await _http.GetAsync(healthUrl, ct);
+        if (!response.IsSuccessStatusCode)
+            return false;
+
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+        bool modelReady =
+            doc.RootElement.TryGetProperty("model_ready", out var readyEl) &&
+            readyEl.ValueKind == JsonValueKind.True;
+
+        _log.LogInformation("Health check result for {HealthUrl}: ModelReady={ModelReady}", healthUrl, modelReady);
+
+        return modelReady;
     }
 }

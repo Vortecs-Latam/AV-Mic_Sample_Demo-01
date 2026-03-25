@@ -184,108 +184,104 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
-                        
                     </Grid>
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Session" Style="{StaticResource SectionTitleStyle}" />
 
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <Button
-                                x:Name="ProcessBtn"
-                                Text="Process Sample"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Clicked="OnProcessSampleClicked"
-                                IsEnabled="False" />
-                            <Button
-                                x:Name="DirectSubmitBtn"
-                                Grid.Column="1"
-                                Text="Direct Submit"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Clicked="OnDirectSubmitClicked"
-                                IsEnabled="False" />
-                        </Grid>
-                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button
+                            x:Name="ProcessBtn"
+                            Text="Process Sample"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Clicked="OnProcessSampleClicked"
+                            IsEnabled="False" />
 
-                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                        <BoxView
-                            x:Name="StatusDot"
-                            WidthRequest="10"
-                            HeightRequest="10"
-                            CornerRadius="5"
-                            Color="#9CA3AF"
-                            VerticalOptions="Center" />
-
-                        <Label
-                            x:Name="StatusLbl"
-                            Text="Idle"
-                            Style="{StaticResource MutedLabelStyle}"
-                            VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Status -->
-            <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Engine Status" Style="{StaticResource SectionTitleStyle}" />
-                    <Label x:Name="ProviderLbl" Text="Provider: -" Style="{StaticResource ValueStyle}" />
-                    <Label x:Name="CapsLbl" Text="Capabilities: -" Style="{StaticResource SubtitleStyle}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- DOA -->
-            <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Direction of Arrival" Style="{StaticResource SectionTitleStyle}" />
+                        <Button
+                            x:Name="DirectSubmitBtn"
+                            Grid.Column="1"
+                            Text="Direct Submit"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Clicked="OnDirectSubmitClicked"
+                            IsEnabled="False" />
+                    </Grid>
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <BoxView
+                        x:Name="StatusDot"
+                        WidthRequest="10"
+                        HeightRequest="10"
+                        CornerRadius="5"
+                        Color="#9CA3AF"
+                        VerticalOptions="Center" />
 
                     <Label
+                        x:Name="StatusLbl"
+                        Text="Idle"
+                        Style="{StaticResource MutedLabelStyle}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+        </VerticalStackLayout>
+        </Border>
+
+        <!-- Status -->
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Engine Status" Style="{StaticResource SectionTitleStyle}" />
+                <Label x:Name="ProviderLbl" Text="Provider: -" Style="{StaticResource ValueStyle}" />
+                <Label x:Name="CapsLbl" Text="Capabilities: -" Style="{StaticResource SubtitleStyle}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- DOA -->
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Direction of Arrival" Style="{StaticResource SectionTitleStyle}" />
+
+                <Label
                         x:Name="AzimuthLbl"
                         Text="Azimuth: (DOA not available)"
                         FontSize="24"
                         FontAttributes="Bold"
                         TextColor="{StaticResource AccentStrong}" />
 
-                    <Label
+                <Label
                         x:Name="UncLbl"
                         Text="Uncertainty: -"
                         Style="{StaticResource ValueStyle}" />
-                </VerticalStackLayout>
-            </Border>
+            </VerticalStackLayout>
+        </Border>
 
 
-            <!-- RePlay -->
-            <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
+        <!-- RePlay -->
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
 
-                    <Button
+                <Button
                         x:Name="ReplayProcessedBtn"
                         Text="Replay Processed"
                         Clicked="OnReplayProcessedClicked"
                         IsEnabled="False" />
-                </VerticalStackLayout>
-            </Border>
+            </VerticalStackLayout>
+        </Border>
 
-            <!-- Diagnostics -->
-            <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Diagnostics" Style="{StaticResource SectionTitleStyle}" />
+        <!-- Diagnostics -->
+        <Border Style="{StaticResource CardStyle}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Diagnostics" Style="{StaticResource SectionTitleStyle}" />
 
-                    <Label
+                <Label
                         x:Name="DiagLbl"
                         Text="Diagnostics: -"
                         Style="{StaticResource ValueStyle}" />
-                    <Label
+                <Label
                         x:Name="PipelineDiagLbl"
                         Text="Pipeline diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
-                    <Label
+                <Label
                         x:Name="BackendDiagLbl"
                         Text="Backend diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
 
-                </VerticalStackLayout>
-            </Border>
+            </VerticalStackLayout>
+        </Border>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -28,6 +28,9 @@ public partial class MainPage : ContentPage
         _replayBuffer = replayBuffer;
         _wavExport = wavExport;
         _playback = playback;
+
+        SetSessionUiState(false);
+        UpdateReplayUiState();
     }
 
     private void SetSessionUiState(bool isRunning)
@@ -37,6 +40,8 @@ public partial class MainPage : ContentPage
             // Buttons
             StartBtn.IsEnabled = !isRunning;
             StopBtn.IsEnabled = isRunning;
+            ProcessBtn.IsEnabled = isRunning;
+            DirectSubmitBtn.IsEnabled = isRunning;
 
             // Status text
             StatusLbl.Text = isRunning ? "Running" : "Idle";
@@ -131,16 +136,22 @@ public partial class MainPage : ContentPage
     {
         try
         {
+            if (_audio.Engine is null)
+            {
+                PipelineDiagLbl.Text = "Pipeline diagnostics: start session first before processing sample";
+                return;
+            }
+
             ReplayProcessedBtn.IsEnabled = false;
-            PipelineDiagLbl.Text = "Diagnostics: running capture/filter pipeline...";
+            PipelineDiagLbl.Text = "Pipeline diagnostics: running capture/filter pipeline...";
 
             var result = await _pipeline.RunAsync(
-                TimeSpan.FromSeconds(2),
+                TimeSpan.FromSeconds(10),
                 deviceId: DeviceInfo.Name);
 
             if (!result.HasOutput || result.Sample is null)
             {
-                PipelineDiagLbl.Text = $"Diagnostics: pipeline finished without output ({result.Reason ?? "no reason"})";
+                PipelineDiagLbl.Text = $"Pipeline diagnostics: running capture/filter pipeline...\";\r\n: pipeline finished without output ({result.Reason ?? "no reason"})";
                 UpdateReplayUiState();
                 return;
             }
@@ -148,7 +159,7 @@ public partial class MainPage : ContentPage
             var clip = _replayBuffer.GetLatestProcessed();
 
             PipelineDiagLbl.Text =
-                $"Diagnostics: pipeline ok - processed {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"Pipeline diagnostics: running capture/filter pipeline...\";\r\n: pipeline ok - processed {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch";
 
             UpdateReplayUiState();
@@ -181,7 +192,7 @@ public partial class MainPage : ContentPage
             BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
-                TimeSpan.FromSeconds(2),
+                TimeSpan.FromSeconds(10),
                 deviceId: DeviceInfo.Name);
 
             if (!result.HasOutput || result.Sample is null)

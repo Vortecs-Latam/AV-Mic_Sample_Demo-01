@@ -1,58 +1,50 @@
-﻿using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Net.Http.Json;
-using System.Text;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
-namespace Mic_Sample_Demo_01.Services.Backend
+namespace Mic_Sample_Demo_01.Services.Backend;
+
+public sealed class AvecionInferenceClient : IAvecionInferenceClient
 {
-    public sealed class AvecionInferenceClient : IAvecionInferenceClient
+    private readonly HttpClient _http;
+    private readonly ILogger<AvecionInferenceClient> _log;
+
+    public AvecionInferenceClient(HttpClient http, ILogger<AvecionInferenceClient> log)
     {
-        private readonly HttpClient _http;
-        private readonly ILogger<AvecionInferenceClient> _log;
+        _http = http;
+        _log = log;
+    }
 
-        public AvecionInferenceClient(HttpClient http, ILogger<AvecionInferenceClient> log)
-        {
-            _http = http;
-            _log = log;
-        }
+    public async Task<string> InferAsync(
+        string endpoint,
+        YAMNetInferRequest request,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(endpoint))
+            throw new ArgumentException("Endpoint is required.", nameof(endpoint));
 
-        public async Task<InferenceResultEnvelope> InferAsync(
-            AvecionAimEndpoint endpoint,
-            YAMNetInferRequest request,
-            CancellationToken ct = default)
-        {
-            // Optional health check
-            var health = await _http.GetFromJsonAsync<YAMNetHealthResponse>(
-                $"{endpoint.BasePath}/health",
-                cancellationToken: ct);
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var inferUri))
+            throw new InvalidOperationException($"Infer endpoint is not absolute: {endpoint}");
 
-            if (health?.ModelReady != true)
-                throw new InvalidOperationException("AIM not ready.");
+        _log.LogInformation(
+            "Submitting inference to {Endpoint}. DeviceId={DeviceId}, SampleRate={SampleRate}, Channels={Channels}, DurationSec={DurationSec}, WaveformSamples={WaveformSamples}",
+            endpoint,
+            request.DeviceId,
+            request.SampleRate,
+            request.Channels,
+            request.DurationSec,
+            request.MaskedWaveform?.Length ?? 0);
 
-            var json = JsonSerializer.Serialize(request);
-            using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        using var response = await _http.PostAsJsonAsync(inferUri, request, cancellationToken: ct);
+        string body = await response.Content.ReadAsStringAsync(ct);
 
-            var response = await _http.PostAsync(
-                $"{endpoint.BasePath}/infer",
-                content,
-                ct);
+        _log.LogInformation(
+            "Inference response status {StatusCode}. Body length={BodyLength}",
+            (int)response.StatusCode,
+            body?.Length ?? 0);
 
-            var raw = await response.Content.ReadAsStringAsync(ct);
+        response.EnsureSuccessStatusCode();
 
-            _log.LogInformation(
-                "Infer → Slot={Slot}, Status={Status}, Size={Size}",
-                endpoint.Slot,
-                (int)response.StatusCode,
-                raw.Length);
-
-            return new InferenceResultEnvelope
-            {
-                StatusCode = (int)response.StatusCode,
-                RawJson = raw,
-                Success = response.IsSuccessStatusCode
-            };
-        }
+        return body;
     }
 }
