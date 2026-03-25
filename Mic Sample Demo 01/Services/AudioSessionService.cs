@@ -126,6 +126,15 @@ public sealed class AudioSessionService
         if (samples.Count == 0)
             throw new InvalidOperationException("No PCM samples were captured during the requested interval.");
 
+        int expectedMinFrames = (int)(sampleRate * duration.TotalSeconds * 0.98);
+        int actualFrames = samples.Count / Math.Max(channelCount, 1);
+
+        if (actualFrames < expectedMinFrames)
+        {
+            throw new InvalidOperationException(
+                $"Captured audio too short. Expected about {expectedMinFrames} frames, got {actualFrames}.");
+        }
+
         var frameCount = samples.Count / Math.Max(channelCount, 1);
         var actualDuration = TimeSpan.FromSeconds((double)frameCount / Math.Max(sampleRate, 1));
 

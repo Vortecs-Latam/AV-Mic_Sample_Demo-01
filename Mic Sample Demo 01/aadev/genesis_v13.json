@@ -1,0 +1,170 @@
+{
+  "sequence": 13,
+  "version_label": "genesis_v13",
+  "timestamp_local": "2026-03-24T22:30:00",
+  "timezone": "America/Panama",
+
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "Mic_Sample_Demo_01",
+    "framework": ".NET MAUI (.NET 10)",
+    "architecture": "Edge audio capture → pipeline → masked waveform → backend inference",
+    "rule": "RAW AUDIO MUST NEVER LEAVE DEVICE"
+  },
+
+  "previous": {
+    "version": "genesis_v12",
+    "state": "Pipeline functional, UI stable, replay introduced, backend integration started"
+  },
+
+  "current": {
+    "status": "PARTIALLY WORKING - TRANSPORT + PIPELINE INSTABILITY INTRODUCED",
+
+    "working_components": [
+      "Audio engine capture (Windows + Android)",
+      "Inference tick UI updates (RMS, Peak, DOA)",
+      "Replay buffer integration (partial)",
+      "DirectSubmit button wired (triggering pipeline)",
+      "Compilation succeeds"
+    ],
+
+    "partially_working": [
+      "Replay activation logic (inconsistent enable state)",
+      "Replay duration too short (capture aggregation issue)",
+      "Direct submit path executes but fails at transport layer"
+    ],
+
+    "broken_or_unstable": [
+      "Backend submission failing with invalid URI",
+      "Discovery + inference client inconsistent (absolute vs relative URL)",
+      "Health check integration not fully aligned",
+      "Validation + normalization path introduced but not fully verified",
+      "Pipeline layering starting to diverge (risk of duplication between RunAsync and RunDirectSubmitAsync)"
+    ],
+
+    "confirmed_errors": [
+      "Invalid request URI: must be absolute or BaseAddress must be set",
+      "Replay too short (few ticks instead of seconds)",
+      "Process button sometimes reports Audio Engine not initialized",
+      "Diagnostics messages too fast / not observable",
+      "Replay button not activating reliably"
+    ],
+
+    "root_causes_identified": [
+      "Discovery service returning non-absolute or malformed endpoint",
+      "Inference client not enforcing absolute URI",
+      "CaptureSampleAsync aggregation window too small OR tick-based truncation",
+      "Replay buffer populated but UI state (_hasReplay) not correctly bound",
+      "DirectSubmit pipeline bypass added without fully aligning contract + validation + UI state"
+    ],
+
+    "backend_contract": {
+      "base_url": "http://47.25.199.104:8000",
+      "flow": [
+        "GET /info → find image_name == yamnet-classifier",
+        "extract slot",
+        "GET /aim/{slot}/health",
+        "POST /aim/{slot}/infer"
+      ],
+      "payload_requirements": {
+        "sample_rate": 16000,
+        "channels": 1,
+        "waveform_range": "[-1, +1]",
+        "field": "masked_waveform",
+        "length_constraint": "≈ sample_rate × duration (±2%)"
+      }
+    },
+
+    "pipeline_state": {
+      "RunAsync": "original pipeline (capture → filter → backend)",
+      "RunDirectSubmitAsync": "bypass VAD → normalize → send",
+      "issue": "two paths diverging without shared contract enforcement"
+    },
+
+    "replay_state": {
+      "buffer": "AudioReplayBufferService working",
+      "storage": "StoreLatestProcessed called",
+      "issue": "UI not reacting (missing or broken _hasReplay binding)"
+    }
+  },
+
+  "critical_todos": [
+    {
+      "priority": "P0",
+      "task": "Stabilize transport layer",
+      "details": [
+        "Ensure ResolveAsync returns absolute URL",
+        "Ensure InferAsync enforces absolute URI",
+        "Remove ambiguity between BaseAddress vs full URL usage"
+      ]
+    },
+    {
+      "priority": "P0",
+      "task": "Fix replay activation",
+      "details": [
+        "Introduce _hasReplay flag in MainPage",
+        "Set true after replayBuffer.StoreLatestProcessed",
+        "Bind ReplayBtn.IsEnabled to this state"
+      ]
+    },
+    {
+      "priority": "P0",
+      "task": "Fix capture duration",
+      "details": [
+        "Ensure CaptureSampleAsync aggregates full duration (not tick-sized)",
+        "Target: 3 seconds minimum",
+        "Verify sample length = sampleRate × duration"
+      ]
+    },
+    {
+      "priority": "P1",
+      "task": "Unify pipeline contract",
+      "details": [
+        "Both RunAsync and RunDirectSubmitAsync must produce identical backend-ready structure",
+        "Single validation point (ValidateBackendWaveform)",
+        "Avoid duplicated logic paths"
+      ]
+    },
+    {
+      "priority": "P1",
+      "task": "Improve diagnostics visibility",
+      "details": [
+        "Add persistent BackendDiagLbl",
+        "Log key transitions (capture → normalize → validate → submit)",
+        "Throttle or persist messages instead of overwriting too fast"
+      ]
+    },
+    {
+      "priority": "P2",
+      "task": "Reintroduce VAD cleanly later",
+      "details": [
+        "Keep direct submit as debug route",
+        "Ensure masked_waveform contract remains identical"
+      ]
+    }
+  ],
+
+  "known_risks": [
+    "Pipeline duplication increasing maintenance complexity",
+    "Backend contract violations hidden without validation",
+    "Replay misleading if duration incorrect",
+    "Over-debugging UI instead of fixing core pipeline"
+  ],
+
+  "next_session_entry_point": {
+    "focus": "DO NOT ADD FEATURES",
+    "goal": "STABILIZE",
+    "steps": [
+      "1. Fix discovery + inference URL (transport first)",
+      "2. Confirm backend reachable manually (log endpoint)",
+      "3. Fix replay enable state (_hasReplay)",
+      "4. Fix capture duration to 3s",
+      "5. Only then re-test direct submit"
+    ]
+  },
+
+  "EOF": {
+    "state_summary": "System compiles, pipeline executes, but transport + replay + duration are unstable. Must stabilize before continuing feature work.",
+    "chain_note": "Iteration 12 introduced backend alignment but caused instability. Next iteration must be corrective, not additive."
+  }
+}

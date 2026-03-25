@@ -132,6 +132,12 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             var captured = await _capture.CaptureAsync(duration, ct);
 
+            if (captured.Duration < TimeSpan.FromSeconds(duration.TotalSeconds * 0.98))
+            {
+                throw new InvalidOperationException(
+                    $"Captured duration too short. Requested {duration.TotalSeconds:F2}s, got {captured.Duration.TotalSeconds:F2}s.");
+            }
+
             _log.LogInformation(
                 "Direct-submit capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
                 captured.SampleId,
@@ -239,6 +245,12 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             float[] mono16k = sampleRate == 16000
                 ? mono
                 : AudioMath.ResampleLinear(mono, sampleRate, 16000);
+
+            for (int i = 0; i < mono16k.Length; i++)
+            {
+                if (mono16k[i] > 1f) mono16k[i] = 1f;
+                else if (mono16k[i] < -1f) mono16k[i] = -1f;
+            }
 
             return mono16k;
         }

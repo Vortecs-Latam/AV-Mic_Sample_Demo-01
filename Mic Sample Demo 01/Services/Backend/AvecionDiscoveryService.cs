@@ -71,6 +71,8 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
         if (!Uri.TryCreate(inferUrl, UriKind.Absolute, out var inferUri))
             throw new InvalidOperationException($"Infer URL is not absolute: {inferUrl}");
 
+        _log.LogInformation("Health check starting from infer URL: {InferUrl}", inferUrl);
+
         string healthUrl = inferUrl.Replace("/infer", "/health", StringComparison.OrdinalIgnoreCase);
 
         _log.LogInformation("Health check requesting {HealthUrl}", healthUrl);

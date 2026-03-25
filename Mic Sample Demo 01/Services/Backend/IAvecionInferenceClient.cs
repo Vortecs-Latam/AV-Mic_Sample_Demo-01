@@ -6,8 +6,7 @@ namespace Mic_Sample_Demo_01.Services.Backend
 {
     public interface IAvecionInferenceClient
     {
-        Task<InferenceResultEnvelope> InferAsync(
-            AvecionAimEndpoint endpoint,
+        Task<string> InferAsync(string endpoint,
             YAMNetInferRequest request,
             CancellationToken ct = default);
     }

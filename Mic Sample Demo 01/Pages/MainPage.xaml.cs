@@ -146,7 +146,7 @@ public partial class MainPage : ContentPage
             PipelineDiagLbl.Text = "Pipeline diagnostics: running capture/filter pipeline...";
 
             var result = await _pipeline.RunAsync(
-                TimeSpan.FromSeconds(10),
+                TimeSpan.FromSeconds(6),
                 deviceId: DeviceInfo.Name);
 
             if (!result.HasOutput || result.Sample is null)
@@ -192,7 +192,7 @@ public partial class MainPage : ContentPage
             BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
-                TimeSpan.FromSeconds(10),
+                TimeSpan.FromSeconds(6),
                 deviceId: DeviceInfo.Name);
 
             if (!result.HasOutput || result.Sample is null)

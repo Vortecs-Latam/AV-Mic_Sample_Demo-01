@@ -38,6 +38,7 @@ public sealed class AvecionInferenceClient : IAvecionInferenceClient
         using var response = await _http.PostAsJsonAsync(inferUri, request, cancellationToken: ct);
         string body = await response.Content.ReadAsStringAsync(ct);
 
+        _log.LogInformation("Final infer URI: {InferUri}", inferUri.ToString());
         _log.LogInformation(
             "Inference response status {StatusCode}. Body length={BodyLength}",
             (int)response.StatusCode,
