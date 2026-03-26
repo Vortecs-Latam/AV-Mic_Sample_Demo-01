@@ -120,10 +120,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             };
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
-    TimeSpan duration,
-    string deviceId,
-    CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId, CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Direct-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",

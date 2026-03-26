@@ -17,50 +17,72 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
         _log = log;
     }
 
-    public async Task<string> ResolveAsync(string imageName, CancellationToken ct = default)
+    public async Task<string> ResolveAsync(string imageName, Action<string>? report = null, CancellationToken ct = default)
     {
         var infoUrl = $"{NodeManagerBaseUrl}/info";
 
-        _log.LogInformation("Discovery requesting info from {Url}", infoUrl);
-
-        using var response = await _http.GetAsync(infoUrl, ct);
-        response.EnsureSuccessStatusCode();
-
-        await using var stream = await response.Content.ReadAsStreamAsync(ct);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-
-        if (!doc.RootElement.TryGetProperty("aim", out var aimBlock) ||
-            !aimBlock.TryGetProperty("aims", out var aims) ||
-            aims.ValueKind != JsonValueKind.Array)
+        void LogStep(string message)
         {
-            throw new InvalidOperationException("Discovery response missing aim.aims[]");
+            _log.LogInformation(message);
+            report?.Invoke(message);
         }
 
-        foreach (var aim in aims.EnumerateArray())
+        try
         {
-            string? currentImage = aim.TryGetProperty("image_name", out var imgEl)
-                ? imgEl.GetString()
-                : null;
+            LogStep($"GET {infoUrl}");
 
-            if (!string.Equals(currentImage, imageName, StringComparison.OrdinalIgnoreCase))
-                continue;
+            using var response = await _http.GetAsync(infoUrl, ct);
 
-            if (!aim.TryGetProperty("slot", out var slotEl) || slotEl.ValueKind != JsonValueKind.Number)
-                throw new InvalidOperationException($"AIM '{imageName}' found but slot is missing.");
+            LogStep($"GET /info -> {(int)response.StatusCode} {response.ReasonPhrase}");
 
-            int slot = slotEl.GetInt32();
-            string inferUrl = $"{NodeManagerBaseUrl}/aim/{slot}/infer";
+            response.EnsureSuccessStatusCode();
 
-            _log.LogInformation(
-                "Discovery resolved image {ImageName} to slot {Slot}, infer URL {InferUrl}",
-                imageName,
-                slot,
-                inferUrl);
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
 
-            return inferUrl;
+            if (!doc.RootElement.TryGetProperty("aim", out var aimBlock) ||
+                !aimBlock.TryGetProperty("aims", out var aims) ||
+                aims.ValueKind != JsonValueKind.Array)
+            {
+                const string msg = "Discovery response missing aim.aims[]";
+                LogStep(msg);
+                throw new InvalidOperationException(msg);
+            }
+
+            foreach (var aim in aims.EnumerateArray())
+            {
+                string? currentImage = aim.TryGetProperty("image_name", out var imgEl)
+                    ? imgEl.GetString()
+                    : null;
+
+                if (!string.Equals(currentImage, imageName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (!aim.TryGetProperty("slot", out var slotEl) || slotEl.ValueKind != JsonValueKind.Number)
+                {
+                    string msg = $"AIM '{imageName}' found but slot is missing.";
+                    LogStep(msg);
+                    throw new InvalidOperationException(msg);
+                }
+
+                int slot = slotEl.GetInt32();
+                string inferUrl = $"{NodeManagerBaseUrl}/aim/{slot}/infer";
+
+                LogStep($"Resolved image '{imageName}' to slot {slot}");
+                LogStep($"Infer URL: {inferUrl}");
+
+                return inferUrl;
+            }
+
+            string notFoundMsg = $"AIM '{imageName}' not found in discovery response.";
+            LogStep(notFoundMsg);
+            throw new InvalidOperationException(notFoundMsg);
         }
-
-        throw new InvalidOperationException($"AIM '{imageName}' not found in discovery response.");
+        catch (Exception ex)
+        {
+            LogStep($"Discovery ERROR: {ex.Message}");
+            throw;
+        }
     }
 
     public async Task<bool> CheckHealthAsync(string inferUrl, CancellationToken ct = default)

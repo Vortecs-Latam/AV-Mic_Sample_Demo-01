@@ -275,13 +275,23 @@
                         x:Name="PipelineDiagLbl"
                         Text="Pipeline diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
-                <Label
+                    <Label
                         x:Name="BackendDiagLbl"
                         Text="Backend diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
-
-            </VerticalStackLayout>
+                </VerticalStackLayout>
         </Border>
+        <Border Style="{StaticResource CardStyle}">
+            <ScrollView HeightRequest="220">
+                    <Label
+                        x:Name="DiagnosticsLogLbl"
+                        Text="Diagnostics log will appear here..."
+                        LineBreakMode="WordWrap"
+                        TextColor="#D1D5DB"
+                        FontSize="12" />
+            </ScrollView>
+        </Border>
+
 
         </VerticalStackLayout>
     </ScrollView>

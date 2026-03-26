@@ -2,6 +2,7 @@ using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
+using System.Diagnostics;
 
 
 
@@ -14,6 +15,8 @@ public partial class MainPage : ContentPage
     private readonly IAudioReplayBufferService _replayBuffer;
     private readonly IWavExportService _wavExport;
     private readonly IAudioPlaybackService _playback;
+    private readonly List<string> _diagnosticLines = new();
+    private Stopwatch? _diagnosticStopwatch;
 
     public MainPage(
                     AudioSessionService audio,
@@ -32,6 +35,8 @@ public partial class MainPage : ContentPage
         SetSessionUiState(false);
         UpdateReplayUiState();
     }
+
+
 
     private void SetSessionUiState(bool isRunning)
     {
@@ -185,15 +190,19 @@ public partial class MainPage : ContentPage
         {
             if (_audio.Engine is null)
             {
-                BackendDiagLbl.Text = "Backend diagnostics: start session first before direct submit";
+                DiagnosticsLogLbl.Text = "Backend diagnostics: start session first before direct submit";
                 return;
             }
+
+            _backendLogLines.Clear();
+            DiagnosticsLogLbl.Text = string.Empty;
 
             BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
                 TimeSpan.FromSeconds(10),
-                deviceId: DeviceInfo.Name);
+                deviceId: DeviceInfo.Name,
+                report: AppendBackendLog);
 
             if (!result.HasOutput || result.Sample is null)
             {
@@ -254,6 +263,16 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private readonly List<string> _backendLogLines = new();
+    private void AppendBackendLog(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            _backendLogLines.Add(message);
+            DiagnosticsLogLbl.Text = string.Join(Environment.NewLine, _backendLogLines);
+        });
+    }
+
     private void UpdateReplayUiState()
     {
         var processed = _replayBuffer.GetLatestProcessed();
@@ -264,5 +283,27 @@ public partial class MainPage : ContentPage
             processed.Pcm16Bytes.Length > 0;
 
         ReplayProcessedBtn.IsEnabled = hasReplay;
+    }
+
+    private void ResetDiagnostics()
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            _diagnosticLines.Clear();
+            DiagnosticsLogLbl.Text = string.Empty;
+            _diagnosticStopwatch = Stopwatch.StartNew();
+        });
+    }
+
+    private void AppendDiagnostic(string message)
+    {
+        var sw = _diagnosticStopwatch ??= Stopwatch.StartNew();
+        string line = $"[{sw.Elapsed:mm\\:ss\\.fff}] {message}";
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            _diagnosticLines.Add(line);
+            DiagnosticsLogLbl.Text = string.Join(Environment.NewLine, _diagnosticLines);
+        });
     }
 }
