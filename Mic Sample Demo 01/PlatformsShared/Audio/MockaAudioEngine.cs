@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using Mic_Sample_Demo_01.Core.Audio;
-using Mic_Sample_Demo_01.Core.Audio.Models;
 
 namespace Mic_Sample_Demo_01.PlatformsShared.Audio;
 public sealed class MockAudioEngine : IAudioEngine
@@ -106,6 +107,11 @@ public sealed class MockAudioEngine : IAudioEngine
 
     public Task<PreviewClip?> GetLatestPreviewAsync(CancellationToken ct = default)
         => Task.FromResult<PreviewClip?>(null);
+
+    public Task<RawCapturedAudioSample> CaptureRecentAudioAsync(TimeSpan duration, CancellationToken ct = default)
+    {
+        throw new NotSupportedException("CaptureRecentAudioAsync is not implemented for this engine yet.");
+    }
 
     public async ValueTask DisposeAsync()
     {

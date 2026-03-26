@@ -1,17 +1,18 @@
 ﻿#if WINDOWS
+using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Windows.Media.MediaProperties;
 using WinRT;
-using Mic_Sample_Demo_01.Core.Audio;
+using WinAudio = global::Windows.Media.Audio;
 using WinMedia = global::Windows.Media;
 using WinRender = global::Windows.Media.Render;
-using WinAudio = global::Windows.Media.Audio;
-using Windows.Media.MediaProperties;
-using Mic_Sample_Demo_01.Core.Audio.Models;
 
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
@@ -131,6 +132,11 @@ public sealed class WindowsAudioEngine : IAudioEngine
         _cts?.Dispose();
         _cts = null;
         _pumpTask = null;
+    }
+
+    public Task<RawCapturedAudioSample> CaptureRecentAudioAsync(TimeSpan duration, CancellationToken ct = default)
+    {
+        throw new NotSupportedException("CaptureRecentAudioAsync is not implemented for this engine yet.");
     }
 
     public async ValueTask DisposeAsync()

@@ -88,46 +88,10 @@ public sealed class AudioSessionService
         if (Engine is null)
             throw new InvalidOperationException("Audio engine is not initialized. Start the session first.");
 
-        var samples = new List<float>();
-        int sampleRate = 16000;
-        int channelCount = 1;
+        var captured = await Engine.CaptureRecentAudioAsync(duration, ct);
 
-        EventHandler<InferenceTick>? handler = null;
-        handler = (_, tick) =>
-        {
-            if (tick.Pcm16 is { Length: > 0 })
-            {
-                for (int i = 0; i < tick.Pcm16.Length; i++)
-                {
-                    samples.Add(tick.Pcm16[i] / 32768f);
-                }
-            }
-
-            sampleRate = tick.Diagnostics.ActualSampleRateHz > 0
-                ? tick.Diagnostics.ActualSampleRateHz
-                : sampleRate;
-
-            channelCount = tick.Diagnostics.ActualChannels > 0
-                ? tick.Diagnostics.ActualChannels
-                : channelCount;
-        };
-
-        Engine.Tick += handler;
-
-        try
-        {
-            await Task.Delay(duration, ct);
-        }
-        finally
-        {
-            Engine.Tick -= handler;
-        }
-
-        if (samples.Count == 0)
-            throw new InvalidOperationException("No PCM samples were captured during the requested interval.");
-
-        int expectedMinFrames = (int)(sampleRate * duration.TotalSeconds * 0.98);
-        int actualFrames = samples.Count / Math.Max(channelCount, 1);
+        int expectedMinFrames = (int)(captured.SampleRate * duration.TotalSeconds * 0.98);
+        int actualFrames = captured.InterleavedPcm.Length / Math.Max(captured.ChannelCount, 1);
 
         if (actualFrames < expectedMinFrames)
         {
@@ -135,26 +99,16 @@ public sealed class AudioSessionService
                 $"Captured audio too short. Expected about {expectedMinFrames} frames, got {actualFrames}.");
         }
 
-        var frameCount = samples.Count / Math.Max(channelCount, 1);
-        var actualDuration = TimeSpan.FromSeconds((double)frameCount / Math.Max(sampleRate, 1));
-
         _log.LogInformation(
             "Raw capture completed. RequestedMs={RequestedMs}, ActualMs={ActualMs}, Samples={Samples}, SampleRate={SampleRate}, Channels={Channels}, Provider={Provider}",
             duration.TotalMilliseconds,
-            actualDuration.TotalMilliseconds,
-            samples.Count,
-            sampleRate,
-            channelCount,
-            Engine.GetType().Name);
+            captured.Duration.TotalMilliseconds,
+            captured.InterleavedPcm.Length,
+            captured.SampleRate,
+            captured.ChannelCount,
+            captured.SourceProvider);
 
-        return new RawCapturedAudioSample(
-            InterleavedPcm: samples.ToArray(),
-            SampleRate: sampleRate,
-            ChannelCount: channelCount,
-            BitsPerSample: 16,
-            Duration: actualDuration,
-            SourceProvider: Engine.GetType().Name
-        );
+        return captured;
     }
 
 }

@@ -192,7 +192,7 @@ public partial class MainPage : ContentPage
             BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
-                TimeSpan.FromSeconds(6),
+                TimeSpan.FromSeconds(10),
                 deviceId: DeviceInfo.Name);
 
             if (!result.HasOutput || result.Sample is null)
