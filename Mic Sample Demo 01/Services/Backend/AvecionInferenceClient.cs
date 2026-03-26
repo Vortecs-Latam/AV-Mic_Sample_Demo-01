@@ -14,29 +14,26 @@ public sealed class AvecionInferenceClient : IAvecionInferenceClient
         _http = http;
         _log = log;
     }
-
-    public async Task<string> InferAsync(
-        string endpoint,
-        YAMNetInferRequest request,
-        CancellationToken ct = default)
+    
+    public async Task<string> InferAsync(string endpoint, YAMNetInferRequest request, Action<string>? report = null, CancellationToken ct = default)
     {
+        void Report(string message)
+        {
+            _log.LogInformation(message);
+            report?.Invoke(message);
+        }
+
         if (string.IsNullOrWhiteSpace(endpoint))
             throw new ArgumentException("Endpoint is required.", nameof(endpoint));
 
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var inferUri))
             throw new InvalidOperationException($"Infer endpoint is not absolute: {endpoint}");
 
-        _log.LogInformation(
-            "Submitting inference to {Endpoint}. DeviceId={DeviceId}, SampleRate={SampleRate}, Channels={Channels}, DurationSec={DurationSec}, WaveformSamples={WaveformSamples}",
-            endpoint,
-            request.DeviceId,
-            request.SampleRate,
-            request.Channels,
-            request.DurationSec,
-            request.MaskedWaveform?.Length ?? 0);
+        Report($"POST {endpoint}");
 
         using var response = await _http.PostAsJsonAsync(inferUri, request, cancellationToken: ct);
         string body = await response.Content.ReadAsStringAsync(ct);
+        Report($"POST /infer -> {(int)response.StatusCode} {response.ReasonPhrase}");
 
         _log.LogInformation("Final infer URI: {InferUri}", inferUri.ToString());
         _log.LogInformation(
@@ -46,6 +43,7 @@ public sealed class AvecionInferenceClient : IAvecionInferenceClient
 
         response.EnsureSuccessStatusCode();
 
+        Report($"Infer response length={body?.Length ?? 0}");
         return body;
     }
 }

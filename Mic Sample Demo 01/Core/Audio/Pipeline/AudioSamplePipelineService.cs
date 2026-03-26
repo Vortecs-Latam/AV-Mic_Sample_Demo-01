@@ -76,9 +76,9 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 replayClip.Duration.TotalMilliseconds,
                 replayClip.Kind);
 
-            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
+            var endpoint = await _discovery.ResolveAsync("yamnet-classifier",null, ct); //null report since we already log discovery steps
 
-            if (!await _discovery.CheckHealthAsync(endpoint, ct))
+            if (!await _discovery.CheckHealthAsync(endpoint, null,ct))
                 throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
 
             _log.LogInformation(
@@ -109,7 +109,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
               request.DurationSec,
               request.MaskedWaveform?.Length ?? 0);
 
-            var response = await _inferenceClient.InferAsync(endpoint, request, ct);
+            var response = await _inferenceClient.InferAsync(endpoint, request,null, ct);
 
             _log.LogInformation("Pipeline run completed successfully.");
 
@@ -120,12 +120,19 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             };
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId, CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId, 
+                                                                       Action<string>? report = null, CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Direct-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
                 duration.TotalMilliseconds,
                 deviceId);
+            
+            void Report(string message)
+            {
+                _log.LogInformation(message);
+                report?.Invoke(message);
+            }
 
             var captured = await _capture.CaptureAsync(duration, ct);
 
@@ -192,10 +199,12 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 replayClip.Channels,
                 replayClip.Kind);
 
-            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", ct);
+            Report("GET /info ...");
+            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
 
             //  health check before infer
-            if (!await _discovery.CheckHealthAsync(endpoint, ct))
+            Report("GET /health ...");
+            if (!await _discovery.CheckHealthAsync(endpoint,null, ct))
                 throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
 
             _log.LogInformation(
@@ -220,7 +229,8 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 request.DurationSec,
                 request.MaskedWaveform?.Length ?? 0);
 
-            var response = await _inferenceClient.InferAsync(endpoint, request, ct);
+            Report("POST /infer ...");
+            var response = await _inferenceClient.InferAsync(endpoint, request, null,ct);
 
             _log.LogInformation("Direct-submit pipeline completed successfully.");
 

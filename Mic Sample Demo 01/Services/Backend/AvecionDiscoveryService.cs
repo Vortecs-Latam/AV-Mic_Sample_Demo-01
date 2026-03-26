@@ -85,23 +85,33 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
         }
     }
 
-    public async Task<bool> CheckHealthAsync(string inferUrl, CancellationToken ct = default)
+    public async Task<bool> CheckHealthAsync(string inferUrl, Action<string>? report = null, CancellationToken ct = default)
     {
+        void Report(string message)
+        {
+            _log.LogInformation(message);
+            report?.Invoke(message);
+        }
+
         if (string.IsNullOrWhiteSpace(inferUrl))
             throw new ArgumentException("inferUrl is required.", nameof(inferUrl));
 
         if (!Uri.TryCreate(inferUrl, UriKind.Absolute, out var inferUri))
             throw new InvalidOperationException($"Infer URL is not absolute: {inferUrl}");
 
-        _log.LogInformation("Health check starting from infer URL: {InferUrl}", inferUrl);
-
+        Report($"Health check from infer URL: {inferUrl}");
+        
         string healthUrl = inferUrl.Replace("/infer", "/health", StringComparison.OrdinalIgnoreCase);
 
-        _log.LogInformation("Health check requesting {HealthUrl}", healthUrl);
-
+        Report($"GET {healthUrl}");
+                
         using var response = await _http.GetAsync(healthUrl, ct);
         if (!response.IsSuccessStatusCode)
+        {
+            Report("Health endpoint returned non-success status");
             return false;
+        }
+        Report($"GET /health -> {(int)response.StatusCode} {response.ReasonPhrase}");
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
@@ -110,7 +120,7 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
             doc.RootElement.TryGetProperty("model_ready", out var readyEl) &&
             readyEl.ValueKind == JsonValueKind.True;
 
-        _log.LogInformation("Health check result for {HealthUrl}: ModelReady={ModelReady}", healthUrl, modelReady);
+        Report($"model_ready={modelReady}");
 
         return modelReady;
     }

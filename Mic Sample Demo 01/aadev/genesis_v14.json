@@ -1,0 +1,174 @@
+{
+  {
+    "sequence": 14,
+    "version_label": "genesis_v014",
+    "timestamp_local": "2026-03-26T09:00:00",
+    "timezone": "America/Panama",
+
+    "BOF": {
+      "project": "Avecion MAUI Audio Pipeline",
+      "repo": "Mic_Sample_Demo_01",
+      "goal": "Capture audio → process (optional VAD later) → create backend payload → submit to backend → validate response",
+      "privacy_rule": "RAW AUDIO MUST NEVER LEAVE DEVICE unless explicitly using the temporary direct-submit debug path for current backend validation"
+    },
+
+    "previous": {
+      "version_label": "genesis_v013",
+      "state": "Compile phase completed, runtime validation started, raw capture path corrected away from tick-based accumulation"
+    },
+
+    "current": {
+      "state": "ANDROID APP COMPILES AND RUNS; DIRECT SUBMIT REACHES BACKEND-READY CLIENT STAGE",
+      "focus": "Backend communication validation and step-by-step backend diagnostics in UI",
+      "mode": "stabilization, repo-guided patching only, minimal invasive changes",
+
+      "what_was_confirmed": [
+        "Tick-based capture was the wrong source for deterministic sample extraction",
+        "Ticks remain useful for UI/diagnostics",
+        "Raw capture path was changed toward a rolling recent-audio model",
+        "Direct submit now reaches a valid 10-second sample state",
+        "Observed diagnostic message indicated approximately: 10000 ms, 16000 Hz, 1 channel, replay bytes 320000"
+      ],
+
+      "meaning_of_latest_success_signal": [
+        "Client-side capture no longer fails with 'captured audio too short'",
+        "A 10-second mono 16 kHz sample is being assembled successfully",
+        "320000 bytes matches 10 s × 16000 Hz × 1 ch × 2 bytes/sample (PCM16-equivalent)",
+        "This confirms local sample preparation is now structurally valid for backend testing"
+      ],
+
+      "current_goal": [
+        "Show backend step sequence in UI as multiple lines without overwriting",
+        "Track /info discovery call result",
+        "Track /health check result",
+        "Track /infer submission result",
+        "Display success/failure and HTTP code or message for each backend step"
+      ],
+
+      "do_not_focus_now": [
+        "No timing instrumentation yet",
+        "No VAD/native voice filtering fix yet",
+        "No architecture cleanup",
+        "No redesign of pipeline abstractions",
+        "No broad refactor of signatures unless strictly required and updated coherently"
+      ]
+    },
+
+    "pipeline_status": {
+      "ui_ticks": {
+        "status": "KEEP",
+        "purpose": "UI diagnostics / streaming feel / non-authoritative status updates",
+        "warning": "Ticks must not be used as the source of deterministic backend sample extraction"
+      },
+      "raw_capture": {
+        "status": "ACTIVE DIRECT PATH",
+        "purpose": "Provide fixed recent-audio window for backend submission",
+        "target_window": "10 seconds for current validation runs"
+      },
+      "filtering": {
+        "status": "TEMPORARILY BYPASSED",
+        "note": "Direct path currently used to validate backend integration first; VAD/voice filtering returns later"
+      },
+      "backend_submit": {
+        "status": "NEXT PRIMARY DEBUG TARGET",
+        "steps": [
+          "Discovery via /info",
+          "Health/liveness via /health",
+          "Inference submission via /infer"
+        ]
+      }
+    },
+
+    "confirmed_runtime_observations": {
+      "old_problem": "Captured Audio Too short. Expected about 94080 frames, got 24576",
+      "root_cause_summary": "Capture was effectively bounded by tick-carried chunks rather than real continuous raw accumulation",
+      "new_state": "10-second direct sample now appears to be assembled correctly",
+      "latest_user_visible_message": "Backend diagnostics direct submit OK - ~10000 ms, 16000 Hz, 1 ch, replay bytes 320000"
+    },
+
+    "important_decisions": [
+      "Keep ticks for UI only",
+      "Use raw recent-audio accumulation for backend payload source",
+      "Test backend first before returning to native voice filtering",
+      "Add backend diagnostic reporting as append-only multiline UI log",
+      "Prefer extension over replacement in all future edits",
+      "Future assistance must stay strictly repo-guided"
+    ],
+
+    "known_stable_components": [
+      "App compiles",
+      "App runs on Android",
+      "UI start/stop flow is stable",
+      "Direct path sample length issue appears resolved",
+      "Sample preparation now reaches backend-ready size"
+    ],
+
+    "known_unverified_or_partial": [
+      "Whether /info succeeds reliably from device",
+      "Whether /health returns success/model_ready",
+      "Whether /infer accepts payload",
+      "Whether backend response schema matches current client expectations",
+      "Whether Android cleartext/network constraints still affect some calls"
+    ],
+
+    "backend_debug_scope_for_next_chat": {
+      "wanted_output": "A multiline label/log in the UI that appends one line per backend step",
+      "lines_to_show": [
+        "GET /info ...",
+        "GET /info -> status/result",
+        "GET /health ...",
+        "GET /health -> status/result",
+        "POST /infer ...",
+        "POST /infer -> status/result",
+        "Any thrown exception message as final appended line"
+      ],
+      "explicitly_not_now": [
+        "No elapsed timing per step yet",
+        "No generic diagnostic framework",
+        "No refactor unrelated to backend reporting"
+      ]
+    },
+
+    "repo_guided_rules": [
+      "Use repo-guided patch mode only",
+      "Do not give generic example code unless explicitly requested",
+      "Only propose changes against actual files in the repo",
+      "For every change: name exact file, say create/extend/replace, specify exact insertion point",
+      "Preserve existing signatures unless extension is strictly necessary",
+      "If an interface changes, show the interface update and every implementation that must change",
+      "Prefer extension over replacement",
+      "Do not invent names; use the repo's actual names",
+      "No speculative refactors",
+      "No architecture drift",
+      "User wants minimal invasive stabilization, not redesign"
+    ],
+
+    "strict_rules_for_next_chat": [
+      "Stay in repo-guided patch mode",
+      "No template-style answers",
+      "No speculative method names or fake examples",
+      "No partial signature edits without coherent propagation",
+      "Do not replace current code when a small extension is enough",
+      "Focus only on backend logging visibility and backend roundtrip debugging"
+    ],
+
+    "expected_inputs_next_chat": [
+      "Updated repo.zip",
+      "Current code files if needed",
+      "Any current logs or screenshots from Android run",
+      "Backend endpoints reference document if relevant"
+    ],
+
+    "assistant_start_prompt_for_next_chat": {
+      "recommended_opening": "Use repo-guided patch mode only. No generic examples. Extend current code only. Current goal: append-only backend multiline UI log for /info, /health, and /infer results. No timing yet."
+    },
+
+    "EOF": {
+      "status": "READY FOR NEW CHAT HANDOFF",
+      "confidence": "LOCAL CAPTURE PATH MUCH STRONGER; BACKEND COMMUNICATION VISIBILITY STILL NEEDS CLEAN IMPLEMENTATION",
+      "next_phase": "Implement minimal multiline backend logging in actual repo files, then test real backend sequence and isolate failing call if any"
+    },
+
+    "chain_note": "v014 is a corrective handoff after context drift. The next chat must stay locked to repo-guided, minimal-invasive backend diagnostics work only."
+  }
+}

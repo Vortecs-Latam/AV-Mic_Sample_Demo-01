@@ -11,9 +11,10 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             string deviceId,
             CancellationToken ct = default);
 
-       Task<AudioPipelineRunResult> RunDirectSubmitAsync(
-       TimeSpan duration,
-       string deviceId,
-       CancellationToken ct = default);
+        Task<AudioPipelineRunResult> RunDirectSubmitAsync(
+            TimeSpan duration,
+            string deviceId,
+            Action<string>? report = null,
+            CancellationToken ct = default);
     }
 }

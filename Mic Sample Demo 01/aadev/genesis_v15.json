@@ -1,0 +1,154 @@
+{
+  "sequence": 15,
+  "version_label": "genesis_v15",
+  "timestamp_local": "2026-03-26T12:30:00",
+  "timezone": "America/Panama",
+
+  "BOF": {
+    "project": "Avecion MAUI Audio Pipeline",
+    "repo": "Mic_Sample_Demo_01",
+    "goal": "Capture audio → prepare backend payload → submit to backend → validate response → later reintroduce VAD filtering",
+    "privacy_rule": "RAW AUDIO MUST NEVER LEAVE DEVICE (temporary direct-submit path is allowed ONLY for backend validation phase)"
+  },
+
+  "previous": {
+    "version_label": "genesis_v014",
+    "state": "Stable capture path, backend connectivity not yet fully observable in UI"
+  },
+
+  "current": {
+    "state": "BACKEND PIPELINE EXTENDED WITH MULTILINE UI DIAGNOSTICS (IN PROGRESS / READY TO TEST)",
+    "focus": "End-to-end backend visibility via append-only UI logging",
+    "mode": "strict repo-guided extension, no refactor, no renaming",
+
+    "what_was_done": [
+      "Extended RunDirectSubmitAsync to accept report callback",
+      "Propagated report callback through pipeline → discovery → health → inference",
+      "Extended IAvecionDiscoveryService.CheckHealthAsync to include report callback",
+      "Extended IAvecionInferenceClient.InferAsync to include report callback",
+      "Implemented inline Report(...) forwarding (_log + UI callback)",
+      "UI now appends backend steps line-by-line (no overwrite)"
+    ],
+
+    "backend_flow_now_instrumented": [
+      "GET /info (discovery)",
+      "GET /health (liveness/model_ready)",
+      "POST /infer (payload submission)",
+      "HTTP status + reason captured per step",
+      "Response size captured on infer"
+    ],
+
+    "ui_logging_behavior": [
+      "Append-only multiline log",
+      "Each backend step produces at least one line",
+      "Errors appear in sequence context (not replacing previous logs)",
+      "Uses existing DiagnosticsLogLbl (no new UI components introduced)"
+    ]
+  },
+
+  "pipeline_status": {
+    "capture": {
+      "status": "STABLE",
+      "mode": "direct rolling window (~10 seconds)",
+      "validation": "Sample size confirmed (~320000 bytes @ 16kHz mono PCM16)"
+    },
+    "ticks": {
+      "status": "RETAINED",
+      "purpose": "UI-only diagnostics",
+      "restriction": "NOT used for backend sample construction"
+    },
+    "filtering": {
+      "status": "BYPASSED",
+      "note": "Will be reintroduced after backend validation succeeds"
+    },
+    "backend": {
+      "status": "PRIMARY DEBUG TARGET",
+      "visibility": "NOW ENABLED VIA UI MULTILINE LOG"
+    }
+  },
+
+  "critical_interfaces_extended": {
+    "IAudioSamplePipelineService": "RunDirectSubmitAsync(..., Action<string>? report, ...)",
+    "IAvecionDiscoveryService": "CheckHealthAsync(..., Action<string>? report, ...)",
+    "IAvecionInferenceClient": "InferAsync(..., Action<string>? report, ...)"
+  },
+
+  "design_rules_enforced": [
+    "No new classes introduced",
+    "No renaming of existing types or methods",
+    "Only extension of signatures where strictly required",
+    "Interface changes propagated to all implementations",
+    "Logging unified via Report(...) pattern (log + UI)",
+    "UI remains unchanged except behavior of label updates"
+  ],
+
+  "expected_runtime_behavior": {
+    "success_sequence_example": [
+      "GET /info ...",
+      "GET /info -> 200 OK",
+      "Resolved image to slot X",
+      "GET /health ...",
+      "GET /health -> 200 OK",
+      "model_ready=True",
+      "POST /infer ...",
+      "POST /infer -> 200 OK",
+      "Infer response length=XXXX"
+    ],
+    "failure_detection": [
+      "Stops at failing step",
+      "Shows HTTP status or exception message",
+      "Preserves prior successful steps in log"
+    ]
+  },
+
+  "known_remaining_risks": [
+    "Backend endpoint may still reject payload format",
+    "Health endpoint may not expose model_ready consistently",
+    "Android network config (cleartext / permissions) could still interfere",
+    "Inference response schema not yet validated against client expectations"
+  ],
+
+  "next_execution_target": {
+    "goal": "FULL BACKEND ROUNDTRIP VISIBILITY",
+    "definition_of_success": "UI shows complete sequence from /info → /health → /infer with HTTP 200 responses"
+  },
+
+  "next_steps_after_success": [
+    "Validate response body structure",
+    "Map response into structured model (InferenceResultEnvelope usage)",
+    "Reintroduce VAD / masked waveform pipeline",
+    "Replace direct raw submission with filtered pipeline"
+  ],
+
+  "strict_rules_for_next_chat": [
+    "Stay in repo-guided patch mode",
+    "No example/template code unless explicitly requested",
+    "All changes must reference real files and real methods",
+    "No speculative refactors",
+    "No architectural redesign",
+    "Extend only; do not replace unless necessary and explicitly justified",
+    "Maintain naming consistency with repo"
+  ],
+
+  "assistant_constraints": [
+    "If unsure about file location → ask for that file",
+    "If interface changes → update ALL implementations coherently",
+    "Do not invent abstractions",
+    "Do not simplify by deleting existing logic"
+  ],
+
+  "expected_inputs_next_chat": [
+    "Updated repo.zip after changes",
+    "Runtime logs from Android execution",
+    "Any HTTP errors or exceptions observed",
+    "Backend endpoint reference (if mismatch suspected)"
+  ],
+
+  "EOF": {
+    "status": "READY FOR BACKEND EXECUTION VALIDATION",
+    "confidence": "HIGH ON CLIENT STRUCTURE, UNKNOWN ON BACKEND COMPATIBILITY",
+    "next_phase": "OBSERVE REAL BACKEND RESPONSES AND ISOLATE FAILING STEP IF ANY"
+  },
+
+  "chain_note": "v015 locks the system into backend-visible execution. The system now exposes every backend step explicitly in the UI, enabling precise runtime debugging without further architectural changes."
+}
