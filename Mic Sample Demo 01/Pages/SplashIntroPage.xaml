@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Mic_Sample_Demo_01.Pages.SplashIntroPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#F8FAFA"
+    NavigationPage.HasNavigationBar="False"
+    Shell.NavBarIsVisible="False">
+
+    <Grid Padding="24">
+        <VerticalStackLayout
+            x:Name="SplashContent"
+            Opacity="0"
+            Scale="0.92"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            Spacing="18">
+
+            <Frame
+                BackgroundColor="White"
+                BorderColor="#E5E7EB"
+                CornerRadius="28"
+                Padding="28"
+                HasShadow="True"
+                HorizontalOptions="Center">
+
+                <VerticalStackLayout
+                    Spacing="14"
+                    HorizontalOptions="Center">
+
+                    <Image
+                        Source="avecion_splash.png"
+                        HeightRequest="120"
+                        WidthRequest="120"
+                        Aspect="AspectFit"
+                        HorizontalOptions="Center" />
+
+                    <Label
+                        Text="Avecion"
+                        FontSize="28"
+                        FontAttributes="Bold"
+                        TextColor="#1A1A1A"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Edge DOA Demo"
+                        FontSize="16"
+                        TextColor="#6B7280"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Privacy-aware directional audio processing"
+                        FontSize="13"
+                        TextColor="#9CA3AF"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

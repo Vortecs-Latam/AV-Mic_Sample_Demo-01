@@ -1,0 +1,142 @@
+{
+  "genesis_chain": {
+    "sequence": 9,
+    "version_label": "genesis_v09.json",
+    "timestamp_local": "2026-03-21",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v08.json",
+    "current": "genesis_v09.json",
+    "EOF": "genesis_v09.json",
+    "chain_note": "UI stabilization completed. Session state centralized. Ready for splash and presentation layer refinement."
+  },
+
+  "project": {
+    "name": "Avecion Edge DOA Demo",
+    "type": "dotnet_maui_native_app",
+    "priority_shift": "Investor presentation UI is primary focus"
+  },
+
+  "current_state": {
+    "build_status": "Compiling with stabilized XAML and UI behavior",
+    "ui_status": "Consistent and readable session state achieved",
+    "audio_status": "Start/Stop functional through AudioSessionService",
+    "platforms_tested": [
+      "Android Emulator",
+      "Android physical device (Redmi Note 13)"
+    ]
+  },
+
+  "architecture": {
+    "ui_pattern": "Code-behind with centralized state method",
+    "state_management": {
+      "method": "SetSessionUiState(bool isRunning)",
+      "is_single_source_of_truth": true,
+      "controlled_elements": [
+        "StartBtn",
+        "StopBtn",
+        "StatusLbl",
+        "StatusDot"
+      ],
+      "forbidden_patterns": [
+        "Direct button state manipulation outside SetSessionUiState",
+        "Duplicate UI state methods (e.g., SetSessionVisualState)"
+      ]
+    },
+    "audio_layer": {
+      "service": "AudioSessionService",
+      "engine_model": "IAudioEngineProvider",
+      "processing": "GCC-PHAT DOA",
+      "mode": "DemoWithLocalPreview"
+    }
+  },
+
+  "ui_system": {
+    "design_source": "maui_ui_beautification_layer addon",
+    "layout_structure": [
+      "Header Card (logo + tagline)",
+      "Session Card (controls + status)",
+      "Engine Status Card",
+      "DOA Card",
+      "Diagnostics Card"
+    ],
+    "placement_rules": {
+      "session_indicator": "Directly below Start/Stop buttons inside Session Card",
+      "logo": "Centered in Header Card",
+      "diagnostics": "Last card, lowest visual priority"
+    }
+  },
+
+  "design_tokens": {
+    "colors": {
+      "primary": "#5F8F88",
+      "primary_dark": "#3F6F68",
+      "primary_disabled": "#A7C4BF",
+      "stop_enabled": "#D97757",
+      "stop_disabled": "#E5E7EB",
+      "text_primary": "#1A1A1A",
+      "text_secondary": "#6B7280",
+      "text_muted": "#9CA3AF",
+      "background": "#F8FAFA",
+      "card": "#FFFFFF"
+    }
+  },
+
+  "components": {
+    "buttons": {
+      "start": {
+        "style": "PrimaryButtonStyle",
+        "behavior": "Enabled when idle, disabled when running"
+      },
+      "stop": {
+        "style": "SecondaryButtonStyle",
+        "behavior": "Enabled when running, disabled when idle"
+      }
+    },
+    "session_indicator": {
+      "elements": [
+        "StatusLbl",
+        "StatusDot"
+      ],
+      "states": {
+        "idle": {
+          "label": "Idle",
+          "text_color": "#6B7280",
+          "dot_color": "#9CA3AF"
+        },
+        "running": {
+          "label": "Running",
+          "text_color": "#3F6F68",
+          "dot_color": "#5F8F88"
+        }
+      }
+    }
+  },
+
+  "known_constraints": [
+    "All StaticResource keys must be declared before usage",
+    "XAML names must match code-behind references exactly",
+    "All UI updates must occur on MainThread",
+    "Async void handlers must include try/catch"
+  ],
+
+  "resolved_issues": [
+    "Button visual inconsistency fixed via VisualStateManager",
+    "UI state desynchronization fixed via centralized state method",
+    "Stop button crash mitigated with try/catch",
+    "Ambiguous session state resolved with visual indicator"
+  ],
+
+  "next_phase": {
+    "priority": "Investor presentation readiness",
+    "objectives": [
+      "Implement splash screen using avecion_splash asset",
+      "Create transition animation (fade/scale) into MainPage",
+      "Refine header visual hierarchy",
+      "Optional: animate StatusDot (pulse effect)",
+      "Optional: introduce DOA visual indicator (compass/angle)"
+    ]
+  },
+
+  "handoff_instruction": "Start next session by implementing splash screen and transition. Do not modify working UI state system unless extending it."
+}

@@ -1,0 +1,3 @@
+D:/Desarrollo/VORTECS/Avecion/Mic Sample Demo 01/Mic Sample Demo 01/Platforms/Android/native-src/build-arm64/CMakeFiles/webrtcvad_bridge.dir
+D:/Desarrollo/VORTECS/Avecion/Mic Sample Demo 01/Mic Sample Demo 01/Platforms/Android/native-src/build-arm64/CMakeFiles/edit_cache.dir
+D:/Desarrollo/VORTECS/Avecion/Mic Sample Demo 01/Mic Sample Demo 01/Platforms/Android/native-src/build-arm64/CMakeFiles/rebuild_cache.dir

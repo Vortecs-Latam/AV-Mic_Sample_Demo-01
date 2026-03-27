@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Mic_Sample_Demo_01.Core.Audio;
 
 namespace Mic_Sample_Demo_01.PlatformsShared.Audio;
@@ -16,7 +16,9 @@ public sealed class MockAudioEngineProvider : IAudioEngineProvider
             ChannelReality: ChannelReality.TrueStereo,
             SupportedSampleRatesHz: new[] { 16000, 48000 },
             SupportsDoa: true,
-            SupportsLocalPreview: true
+            SupportsLocalPreview: true,
+            IsFallback: true,
+            Priority: -1000
         ));
 
     public Task<IAudioEngine> CreateAsync(AudioEngineConfig cfg, CancellationToken ct = default)

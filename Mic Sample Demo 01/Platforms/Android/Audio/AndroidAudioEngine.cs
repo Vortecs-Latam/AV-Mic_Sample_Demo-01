@@ -1,13 +1,15 @@
 ﻿#if ANDROID
+using Android.Media;
+using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using Android.Media;
-using Mic_Sample_Demo_01.Core.Audio;
 
-namespace Mic_Sample_Demo_01.Platforms.Android.Audio;
+namespace Mic_Sample_Demo_01.Android.Audio;
 
 public sealed class AndroidAudioEngine : IAudioEngine
 {
@@ -24,10 +26,16 @@ public sealed class AndroidAudioEngine : IAudioEngine
     private readonly int _windowSamples;
     private readonly int _hopSamples;
 
+    private readonly object _captureLock = new();
+    private readonly List<short> _recentPcm16 = new();
+    private int _recentCapacitySamples;
+
     private int _actualChannels = 1;
 
     private readonly List<float> _ch0 = new();
     private readonly List<float> _ch1 = new();
+
+    private int _debugTickCounter;
 
     public AndroidAudioEngine(AudioEngineConfig cfg)
     {
@@ -38,20 +46,56 @@ public sealed class AndroidAudioEngine : IAudioEngine
         _windowSamples = (int)Math.Round(_targetRate * cfg.WindowSeconds);
         _hopSamples = (int)Math.Round(_windowSamples * (1.0 - cfg.Overlap));
         if (_hopSamples <= 0) _hopSamples = _windowSamples;
+        _recentCapacitySamples = _targetRate * Math.Max(cfg.RequestedChannels, 1) * 12;
 
         // Conservative initial capabilities; we’ll refine at runtime
         Capabilities = new AudioEngineCapabilities(
             SupportsCapture: true,
-            SupportsTwoChannelCapture: true, // “attemptable”; reality decided at Start
+            SupportsTwoChannelCapture: true, // attemptable; runtime decides reality
             ChannelReality: ChannelReality.Unknown,
             SupportedSampleRatesHz: new[] { _targetRate, 48000 },
             SupportsDoa: false,
-            SupportsLocalPreview: false
-        );
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 100
+);
     }
 
     public Task<PreviewClip?> GetLatestPreviewAsync(CancellationToken ct = default)
         => Task.FromResult<PreviewClip?>(null);
+
+    public Task<RawCapturedAudioSample> CaptureRecentAudioAsync(TimeSpan duration, CancellationToken ct = default)
+    {
+        int channels = Math.Max(_actualChannels, 1);
+        int targetFrames = (int)Math.Round(_targetRate * duration.TotalSeconds);
+        int targetSamples = targetFrames * channels;
+
+        short[] pcm16;
+        lock (_captureLock)
+        {
+            if (_recentPcm16.Count == 0)
+                throw new InvalidOperationException("No recent PCM audio is available yet.");
+
+            int takeSamples = Math.Min(targetSamples, _recentPcm16.Count);
+            pcm16 = _recentPcm16.GetRange(_recentPcm16.Count - takeSamples, takeSamples).ToArray();
+        }
+
+        float[] floats = new float[pcm16.Length];
+        for (int i = 0; i < pcm16.Length; i++)
+            floats[i] = pcm16[i] / 32768f;
+
+        int actualFrames = floats.Length / channels;
+        var actualDuration = TimeSpan.FromSeconds((double)actualFrames / _targetRate);
+
+        return Task.FromResult(new RawCapturedAudioSample(
+            InterleavedPcm: floats,
+            SampleRate: _targetRate,
+            ChannelCount: channels,
+            BitsPerSample: 16,
+            Duration: actualDuration,
+            SourceProvider: nameof(AndroidAudioEngine)
+        ));
+    }
 
     public async Task StartAsync(CancellationToken ct = default)
     {
@@ -176,11 +220,20 @@ public sealed class AndroidAudioEngine : IAudioEngine
                 continue;
             }
 
+            AppendRecentPcm16(shortBuf, n);
             AppendPcm16(shortBuf, n, channels);
+
+            short[] pcmFrame = new short[n];
+            Array.Copy(shortBuf, pcmFrame, n);
+
+            _debugTickCounter++;
+            if (_debugTickCounter % 20 == 0)
+                Debug.WriteLine($"AndroidAudioEngine PCM frame: {pcmFrame.Length} samples, channels={channels}, rate={_targetRate}");
+            // 2be replaced by logging.
 
             while (_ch0.Count >= _windowSamples && (channels == 1 || _ch1.Count >= _windowSamples))
             {
-                EmitOneTick(sw, channels);
+                EmitOneTick(sw, channels, minBytes, pcmFrame);
                 ConsumeHop(channels);
             }
         }
@@ -214,7 +267,7 @@ public sealed class AndroidAudioEngine : IAudioEngine
         if (channels == 2 && _ch1.Count >= _hopSamples) _ch1.RemoveRange(0, _hopSamples);
     }
 
-    private void EmitOneTick(Stopwatch sw, int channels)
+    private void EmitOneTick(Stopwatch sw, int channels, int minBytes, short[] pcmFrame) //Leave stopwatch for stability, its not been used any longer.
     {
         // RMS + Peak (proof-of-life)
         double rms = Rms(_ch0, _windowSamples);
@@ -231,19 +284,29 @@ public sealed class AndroidAudioEngine : IAudioEngine
         Capabilities = Capabilities with { ChannelReality = reality };
 
         var diag = new AudioDiagnostics(
+            ProviderName: nameof(AndroidAudioEngine),
+            RequestedSampleRateHz: Config.TargetSampleRateHz,
+            RequestedChannels: Config.RequestedChannels,
             ActualSampleRateHz: _targetRate,
             ActualChannels: channels,
+            WindowSamples: _windowSamples,
+            HopSamples: _hopSamples,
+            PlatformBufferFrames: minBytes / (2 * channels), // bytes -> 16-bit samples -> frames
             ChannelReality: reality,
             ProcessingMs: 0,
-            Rms: rms,
-            Peak: peak
-        );
+            RmsLinear: rms,
+            PeakLinear: peak,
+            RmsDbfs: AudioMath.LinearToDbfs(rms),
+            PeakDbfs: AudioMath.LinearToDbfs(peak),
+            IsFallbackMode: false
+);
 
         var tick = new InferenceTick(
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             Doa: null,
             Features: new[] { (float)rms, (float)peak },
-            Diagnostics: diag
+            Diagnostics: diag,
+            Pcm16: pcmFrame
         );
 
         Tick?.Invoke(this, tick);
@@ -279,6 +342,19 @@ public sealed class AndroidAudioEngine : IAudioEngine
             acc += d * d;
         }
         return Math.Sqrt(acc / Math.Max(1, count));
+    }
+
+    private void AppendRecentPcm16(short[] buf, int countShorts)
+    {
+        lock (_captureLock)
+        {
+            for (int i = 0; i < countShorts; i++)
+                _recentPcm16.Add(buf[i]);
+
+            int overflow = _recentPcm16.Count - _recentCapacitySamples;
+            if (overflow > 0)
+                _recentPcm16.RemoveRange(0, overflow);
+        }
     }
 }
 #endif

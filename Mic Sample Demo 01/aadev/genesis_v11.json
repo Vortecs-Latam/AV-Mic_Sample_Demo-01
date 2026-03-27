@@ -1,0 +1,149 @@
+{
+  "genesis_chain": {
+    "sequence": 11,
+    "version_label": "genesis_v11.json",
+    "timestamp_local": "2026-03-23",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v10.json",
+    "current": "genesis_v11.json",
+    "EOF": "genesis_v11.json",
+    "chain_note": "Iteration 11 focuses on achieving successful compilation after integrating pipeline + backend upload + capture bridging. System is now ready for runtime validation."
+  },
+
+  "build_status": {
+    "compiles": true,
+    "platforms_tested": [ "Windows" ],
+    "blocking_errors_resolved": [
+      "Namespace conflicts in backend DTOs",
+      "Duplicate IAudioUploadService definitions",
+      "Missing constructor in AudioSamplePipelineService",
+      "Missing interfaces: IAvecionDiscoveryService, IAvecionInferenceClient",
+      "Missing AudioPipelineRunResult type",
+      "CapturedAudioSample constructor mismatch",
+      "Missing CaptureSampleAsync in AudioSessionService",
+      "InferenceTick constructor mismatch after adding Pcm16",
+      "Incorrect property usage between raw vs normalized audio models"
+    ]
+  },
+
+  "current_architecture_snapshot": {
+    "pipeline_flow": [
+      "AudioEngine (platform-specific)",
+      "AudioSessionService (session + tick stream)",
+      "AudioSampleCaptureService (bounded capture)",
+      "IAudioFilteringService (masking / preprocessing)",
+      "AudioSamplePipelineService (orchestration)",
+      "AudioUploadService (backend inference)"
+    ],
+
+    "core_types": {
+      "InferenceTick": {
+        "fields": [
+          "TimestampMs",
+          "Doa",
+          "Features",
+          "Diagnostics",
+          "Pcm16 (nullable, currently null in Windows engine)"
+        ],
+        "note": "Extended to support waveform extraction; currently not populated by Windows engine."
+      },
+
+      "CapturedAudioSample": {
+        "type": "record",
+        "fields": [
+          "SampleId",
+          "TimestampUtc",
+          "SampleRate",
+          "ChannelCount",
+          "BitsPerSample",
+          "InterleavedPcm",
+          "Duration",
+          "SourceProvider"
+        ],
+        "role": "Normalized pipeline sample (post-capture)"
+      },
+
+      "AudioPipelineRunResult": {
+        "fields": [
+          "Sample",
+          "Reason",
+          "HasOutput"
+        ],
+        "role": "Pipeline execution wrapper"
+      }
+    }
+  },
+
+  "key_adaptations_made": [
+    {
+      "area": "Capture layer",
+      "change": "AudioSessionService now exposes CaptureSampleAsync(TimeSpan)",
+      "note": "Uses Engine.Tick aggregation instead of direct PCM stream"
+    },
+    {
+      "area": "Tick model",
+      "change": "InferenceTick extended with Pcm16",
+      "note": "Required for waveform-based processing"
+    },
+    {
+      "area": "Model alignment",
+      "change": "AudioSampleCaptureService aligned to CapturedAudioSample fields",
+      "fixes": [
+        "PcmFloat → InterleavedPcm",
+        "ProviderName → SourceProvider"
+      ]
+    },
+    {
+      "area": "Pipeline contract",
+      "change": "Removed invalid constructor usage for AudioPipelineRunResult",
+      "note": "Now uses object initializer"
+    }
+  ],
+
+  "known_runtime_limitations": [
+    {
+      "issue": "No real PCM data in WindowsAudioEngine",
+      "impact": "Captured samples will likely be empty or near-zero",
+      "current_behavior": "InferenceTick.Pcm16 = null",
+      "next_step": "Inject real PCM frames into InferenceTick"
+    },
+    {
+      "issue": "Capture depends on Engine already running",
+      "impact": "CaptureSampleAsync will throw if StartAsync not called",
+      "status": "Accepted for now"
+    }
+  ],
+
+  "testing_objective_next_phase": {
+    "goal": "Validate full pipeline execution end-to-end",
+    "steps": [
+      "Start AudioSessionService",
+      "Invoke CaptureAsync(duration)",
+      "Verify CapturedAudioSample.InterleavedPcm length",
+      "Run filtering stage",
+      "Send to backend via AudioUploadService"
+    ],
+    "expected_outcome": {
+      "short_term": "Pipeline executes without crashes",
+      "likely_issue": "Empty waveform due to missing PCM injection"
+    }
+  },
+
+  "do_not_change_yet": [
+    "Architecture layering",
+    "Service boundaries",
+    "DTO contracts",
+    "Backend integration endpoints"
+  ],
+
+  "next_iteration_focus": [
+    "Inject real PCM data into InferenceTick (Windows engine)",
+    "Validate waveform length > 0",
+    "Confirm filtering produces non-empty masked waveform",
+    "Verify backend accepts payload",
+    "Add minimal logging for sample size and duration"
+  ],
+
+  "handoff_note": "System compiles and is structurally wired. Next iteration should focus exclusively on runtime validation and PCM propagation, not structural refactoring."
+}

@@ -6,8 +6,17 @@ using Mic_Sample_Demo_01.Pages;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Mic_Sample_Demo_01.Services.Backend;
+
+
+
+
+
 #if ANDROID
-using Mic_Sample_Demo_01.Platforms.Android.Audio;
+using Mic_Sample_Demo_01.Android.Audio;
+
 #endif
 #if WINDOWS
 using Mic_Sample_Demo_01.Platforms.Windows.Audio;
@@ -21,6 +30,8 @@ namespace Mic_Sample_Demo_01
     {
         public static MauiApp CreateMauiApp()
         {
+            
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -59,6 +70,8 @@ namespace Mic_Sample_Demo_01
             // Providers (Fall back to mock if none platform detected)
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
+            builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
+            builder.Services.AddSingleton<IAudioPlaybackService, AndroidAudioPlaybackService>();
 #endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
@@ -68,6 +81,16 @@ namespace Mic_Sample_Demo_01
             // Factory + session service
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
+            builder.Services.AddSingleton<IAudioSampleCaptureService, AudioSampleCaptureService>();
+            builder.Services.AddSingleton<IAudioFilteringService, AudioFilteringService>();
+            builder.Services.AddSingleton<IAudioSamplePipelineService, AudioSamplePipelineService>();
+            builder.Services.AddSingleton<IAvecionDiscoveryService, AvecionDiscoveryService>();
+            builder.Services.AddSingleton<IAvecionInferenceClient, AvecionInferenceClient>();
+            builder.Services.AddSingleton<IAudioReplayBufferService, AudioReplayBufferService>();
+            builder.Services.AddSingleton<IWavExportService, WavExportService>();
+            builder.Services.AddSingleton(new HttpClient());
+            builder.Services.AddSingleton<AudioUploadService>();
+            
 
             // Pages
             builder.Services.AddSingleton<MainPage>();

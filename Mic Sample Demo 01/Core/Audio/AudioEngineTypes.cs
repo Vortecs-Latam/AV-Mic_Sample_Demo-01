@@ -35,35 +35,29 @@ public sealed record AudioEngineConfig(
     ProcessingLevel Level = ProcessingLevel.GccPhatDoa
     );
 
-public sealed record AudioEngineCapabilities(
-    bool SupportsCapture,
-    bool SupportsTwoChannelCapture,
-    ChannelReality ChannelReality,
-    int[] SupportedSampleRatesHz,
-    bool SupportsDoa,
-    bool SupportsLocalPreview
-);
-
 public sealed record DoaEstimate(
     double AzimuthDeg,
     double Uncertainty
 );
 
 public sealed record AudioDiagnostics(
+    string ProviderName,
+    int RequestedSampleRateHz,
+    int RequestedChannels,
     int ActualSampleRateHz,
     int ActualChannels,
+    int WindowSamples,
+    int HopSamples,
+    int PlatformBufferFrames,
     ChannelReality ChannelReality,
     double ProcessingMs,
-    double Rms,
-    double Peak
+    double RmsLinear,
+    double PeakLinear,
+    double RmsDbfs,
+    double PeakDbfs,
+    bool IsFallbackMode
 );
 
-public sealed record InferenceTick(
-    long TimestampMs,
-    DoaEstimate? Doa,
-    float[] Features,
-    AudioDiagnostics Diagnostics
-);
 
 public sealed record PreviewClip(
     string FilePath,

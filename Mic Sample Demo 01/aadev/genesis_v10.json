@@ -1,0 +1,196 @@
+{
+  "genesis_chain": {
+    "sequence": 11,
+    "version_label": "genesis_v11.json",
+    "timestamp_local": "2026-03-22",
+    "timezone": "America/Panama",
+    "BOF": "genesis_v01.json",
+    "previous": "genesis_v09.json",
+    "current": "genesis_v10.json",
+    "EOF": "genesis_v10.json",
+    "chain_note": "Architecture expanded for modular backend discovery/inference and sample pipeline review. Next chat must review included code, detect missing types/classes/interfaces, and propose exact corrections."
+  },
+  "project": {
+    "name": "Avecion Edge DOA Demo",
+    "type": "dotnet_maui_native_app",
+    "priority_shift": "Review and stabilize modular sample pipeline code before further feature expansion"
+  },
+  "current_state": {
+    "build_status": "Unknown after introduction of new pipeline/backend abstractions; review required",
+    "ui_status": "Working baseline should be preserved",
+    "audio_status": "Live session path exists; bounded sample pipeline is being introduced",
+    "integration_status": "Backend discovery/inference model defined, but codebase likely has unresolved references, missing DTOs, or missing service/interface registrations"
+  },
+  "confirmed_constraints": {
+    "backend_contract": {
+      "node_manager_base_url": "http://47.25.199.104:8000",
+      "discovery_path": "/info",
+      "health_path_template": "/aim/{slot}/health",
+      "infer_path_template": "/aim/{slot}/infer",
+      "slot_resolution_rule": "Resolve dynamically from /info by matching image_name",
+      "current_target_image_name": "yamnet-classifier",
+      "infer_is_only_payload_submission": true
+    },
+    "waveform_requirements": {
+      "sample_rate": 16000,
+      "channels": 1,
+      "value_range": "[-1.0, +1.0]",
+      "speech_policy": "Speech content must be zeroed on-device before sending",
+      "payload_field": "masked_waveform"
+    },
+    "architecture_rules": {
+      "preserve_working_startup_flow": true,
+      "preserve_working_ui_state_system": true,
+      "prefer_modular_services": true,
+      "do_not_collapse_pipeline_into_page_codebehind": true,
+      "do_not_hardcode_slot": true,
+      "prefer_backend_provider_abstraction_over_model_specific_naming": true
+    }
+  },
+  "approved_module_direction": {
+    "audio_pipeline_area": "Core/Audio/Pipeline",
+    "backend_area": "Services/Backend",
+    "session_owner": "AudioSessionService remains the live session controller",
+    "new_or_updated_modules": [
+      {
+        "name": "AudioSampleCaptureService",
+        "role": "Capture bounded sample data from active session"
+      },
+      {
+        "name": "AudioFilteringService",
+        "role": "Prepare masked waveform; initial stub allowed if explicitly marked non-production"
+      },
+      {
+        "name": "AudioPlaybackService",
+        "role": "Optional local playback of filtered sample"
+      },
+      {
+        "name": "AudioSamplePipelineService",
+        "role": "Coordinate capture -> filter -> discovery -> infer -> optional replay"
+      },
+      {
+        "name": "IAvecionDiscoveryService",
+        "role": "Backend discovery contract for resolving AIM endpoint details"
+      },
+      {
+        "name": "AvecionDiscoveryService",
+        "role": "Resolve current AIM endpoint dynamically from Node Manager"
+      },
+      {
+        "name": "IAvecionInferenceClient",
+        "role": "Backend inference contract"
+      },
+      {
+        "name": "AvecionInferenceClient",
+        "role": "Perform health check and infer POST against resolved AIM endpoint"
+      }
+    ]
+  },
+  "preferred_folder_map": {
+    "core_audio_pipeline": [
+      "Core/Audio/Pipeline/AudioSampleCaptureService.cs",
+      "Core/Audio/Pipeline/AudioFilteringService.cs",
+      "Core/Audio/Pipeline/AudioPlaybackService.cs",
+      "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+      "Core/Audio/Pipeline/AudioResampleHelpers.cs"
+    ],
+    "core_audio_pipeline_models": [
+      "Core/Audio/Pipeline/Models/CapturedAudioSample.cs",
+      "Core/Audio/Pipeline/Models/FilteredAudioSample.cs",
+      "Core/Audio/Pipeline/Models/AudioPipelineDiagnostics.cs",
+      "Core/Audio/Pipeline/Models/AudioPipelineRunResult.cs",
+      "Core/Audio/Pipeline/Models/RawCapturedBuffer.cs"
+    ],
+    "services_backend": [
+      "Services/Backend/IAvecionDiscoveryService.cs",
+      "Services/Backend/AvecionDiscoveryService.cs",
+      "Services/Backend/IAvecionInferenceClient.cs",
+      "Services/Backend/AvecionInferenceClient.cs"
+    ],
+    "services_backend_models": [
+      "Services/Backend/Models/AvecionAimEndpoint.cs",
+      "Services/Backend/Models/AvecionInfoResponse.cs",
+      "Services/Backend/Models/AvecionHealthResponse.cs",
+      "Services/Backend/Models/AvecionInferRequest.cs",
+      "Services/Backend/Models/InferenceResultEnvelope.cs"
+    ]
+  },
+  "expected_missing_or_risky_items_to_review": {
+    "likely_missing_types": [
+      "AvecionAimEndpoint",
+      "AvecionInfoResponse",
+      "AvecionHealthResponse",
+      "AvecionInferRequest",
+      "InferenceResultEnvelope",
+      "CapturedAudioSample",
+      "FilteredAudioSample",
+      "AudioPipelineDiagnostics",
+      "AudioPipelineRunResult",
+      "RawCapturedBuffer"
+    ],
+    "likely_missing_interfaces": [
+      "IAvecionDiscoveryService",
+      "IAvecionInferenceClient",
+      "IAudioSampleCaptureService",
+      "IAudioFilteringService",
+      "IAudioSamplePipelineService"
+    ],
+    "likely_missing_methods": [
+      "AudioSessionService.CaptureSampleAsync(TimeSpan, CancellationToken)",
+      "AudioResampleHelpers.ToMono16Khz(float[], int, int)"
+    ],
+    "likely_missing_registrations": [
+      "DI registration for pipeline services",
+      "DI registration for backend services",
+      "HttpClient registration for backend base address"
+    ],
+    "likely_mismatch_categories": [
+      "Namespace mismatches",
+      "Folder-to-namespace mismatches",
+      "DTO naming drift between YAMNet-specific and Avecion-generic naming",
+      "Page code referring to services not yet registered",
+      "Use of classes before file creation",
+      "Old AudioUploadService references after rename"
+    ]
+  },
+  "next_chat_primary_task": {
+    "type": "code_review_and_repair_planning",
+    "goal": "Review all newly included code and identify exact compile blockers, unresolved references, missing types, missing classes, missing interfaces, and incorrect registrations",
+    "expected_output": [
+      "List of missing files/types/interfaces",
+      "List of incorrect namespaces/usings",
+      "List of DI issues",
+      "List of method signature mismatches",
+      "Corrected class map",
+      "Exact code corrections in minimal-change order"
+    ],
+    "instruction": "Do not continue feature expansion until missing types/classes/interfaces and integration mismatches are mapped and corrected"
+  },
+  "review_order": [
+    "1. Inspect folder structure and namespaces",
+    "2. Inspect interface declarations",
+    "3. Inspect model/DTO availability",
+    "4. Inspect service constructors and dependencies",
+    "5. Inspect AudioSessionService extension points",
+    "6. Inspect DI registrations in MauiProgram.cs",
+    "7. Inspect page/code-behind references to new services",
+    "8. Detect stale names from earlier design iterations",
+    "9. Propose minimal correction sequence",
+    "10. Only after stabilization, continue implementation"
+  ],
+  "working_rules": {
+    "preserve": [
+      "CreateWindow -> SplashIntroPage -> AppShell startup flow",
+      "SetSessionUiState(bool isRunning) as the central UI state method",
+      "Start/Stop live session behavior unless a compile fix requires touching it"
+    ],
+    "avoid": [
+      "Do not redesign UI during code review",
+      "Do not hardcode AIM slot",
+      "Do not move backend contracts into Core/Audio",
+      "Do not bury pipeline logic in page code-behind",
+      "Do not rename stable modules unless required to resolve an architecture mismatch"
+    ]
+  },
+  "handoff_instruction": "Start next session by reviewing the current included code against this architecture. First detect every missing type, class, interface, DTO, method, namespace mismatch, and DI registration gap. Then propose the smallest correct set of fixes in dependency order."
+}

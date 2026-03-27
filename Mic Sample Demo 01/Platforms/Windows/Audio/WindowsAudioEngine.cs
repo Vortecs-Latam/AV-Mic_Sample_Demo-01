@@ -1,16 +1,18 @@
 ﻿#if WINDOWS
+using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Models;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Windows.Media.MediaProperties;
 using WinRT;
-using Mic_Sample_Demo_01.Core.Audio;
+using WinAudio = global::Windows.Media.Audio;
 using WinMedia = global::Windows.Media;
 using WinRender = global::Windows.Media.Render;
-using WinAudio = global::Windows.Media.Audio;
-using Windows.Media.MediaProperties;
 
 
 namespace Mic_Sample_Demo_01.Platforms.Windows.Audio;
@@ -56,7 +58,9 @@ public sealed class WindowsAudioEngine : IAudioEngine
             ChannelReality: ChannelReality.Unknown,
             SupportedSampleRatesHz: new[] { _targetRate, 48000 },
             SupportsDoa: false,
-            SupportsLocalPreview: false
+            SupportsLocalPreview: false,
+            IsFallback: false,
+            Priority: 100
         );
     }
 
@@ -128,6 +132,11 @@ public sealed class WindowsAudioEngine : IAudioEngine
         _cts?.Dispose();
         _cts = null;
         _pumpTask = null;
+    }
+
+    public Task<RawCapturedAudioSample> CaptureRecentAudioAsync(TimeSpan duration, CancellationToken ct = default)
+    {
+        throw new NotSupportedException("CaptureRecentAudioAsync is not implemented for this engine yet.");
     }
 
     public async ValueTask DisposeAsync()
@@ -226,19 +235,29 @@ public sealed class WindowsAudioEngine : IAudioEngine
         Capabilities = Capabilities with { ChannelReality = reality };
 
         var diag = new AudioDiagnostics(
+            ProviderName: nameof(WindowsAudioEngine),
+            RequestedSampleRateHz: Config.TargetSampleRateHz,
+            RequestedChannels: Config.RequestedChannels,
             ActualSampleRateHz: _targetRate,
             ActualChannels: _requestedChannels,
+            WindowSamples: _windowSamples,
+            HopSamples: _hopSamples,
+            PlatformBufferFrames: 0,
             ChannelReality: reality,
             ProcessingMs: 0,  // we’re not doing FFT/DOA yet
-            Rms: rms,
-            Peak: peak
-        );
-
+            RmsLinear: rms,
+            PeakLinear: peak,
+            RmsDbfs: AudioMath.LinearToDbfs(rms),
+            PeakDbfs: AudioMath.LinearToDbfs(peak),
+            IsFallbackMode: false
+            );
+        
         var tick = new InferenceTick(
             TimestampMs: DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             Doa: null,
             Features: new[] { (float)rms, (float)peak },
-            Diagnostics: diag
+            Diagnostics: diag,
+            Pcm16: null
         );
 
         Tick?.Invoke(this, tick);
