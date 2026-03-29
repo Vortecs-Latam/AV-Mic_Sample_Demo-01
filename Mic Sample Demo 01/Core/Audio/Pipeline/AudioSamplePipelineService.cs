@@ -116,7 +116,8 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return new AudioPipelineRunResult
             {
                 Sample = filtered,
-                Reason = null
+                Reason = null,
+                ResponsePayload = response
             };
         }
 
@@ -237,7 +238,8 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return new AudioPipelineRunResult
             {
                 Sample = directSample,
-                Reason = "direct_submit_ok"
+                Reason = "direct_submit_ok",
+                ResponsePayload = response
             };
         }
         private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)

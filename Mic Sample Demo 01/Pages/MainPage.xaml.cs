@@ -208,10 +208,13 @@ public partial class MainPage : ContentPage
             {
                 BackendDiagLbl.Text =
                     $"Backend diagnostics: direct submit finished without output ({result.Reason ?? "no reason"})";
-                UpdateReplayUiState();
-                return;
+                    UpdateReplayUiState();
+                    return;
             }
-            await DisplayAlert("Infer Response", result ?? "<null>", "OK");
+            await DisplayAlertAsync(
+                    "Infer Response",
+                    string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
+                    "OK");
 
             var clip = _replayBuffer.GetLatestProcessed();
 

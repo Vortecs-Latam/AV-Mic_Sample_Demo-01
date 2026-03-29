@@ -10,5 +10,8 @@
 
         // Optional diagnostics (can be null)
         public string? Reason { get; init; }
+
+        // Raw backend response body
+        public string? ResponsePayload { get; init; }
     }
 }
