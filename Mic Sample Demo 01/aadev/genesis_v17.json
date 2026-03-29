@@ -1,0 +1,103 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 18,
+  "version_label": "genesis_v017",
+  "timestamp_local": "2026-03-29T22:00:00",
+  "previous": "genesis_v018",
+  "current": {
+    "focus": "Response payload diagnostics stabilization",
+
+    "end_to_end_flow": [
+      "UI: DirectSubmitBtn clicked",
+      "MainPage.OnDirectSubmitClicked",
+      "AudioSamplePipelineService.RunDirectSubmitAsync",
+      "IAvecionDiscoveryService -> resolve endpoint",
+      "IAvecionInferenceClient.InferAsync (POST)",
+      "response:string returned",
+      "AudioPipelineRunResult.ResponsePayload assigned",
+      "MainPage.DisplayAlert shows payload"
+    ],
+
+    "state_summary": {
+      "capture": "working",
+      "filtering": "working (masked_waveform generated)",
+      "discovery": "working (slot resolved)",
+      "health_check": "GET working",
+      "infer_post": "confirmed working",
+      "response_visibility": "FULL (UI popup)"
+    },
+
+    "response_payload_path": {
+      "origin": "AvecionInferenceClient.InferAsync",
+      "type": "string (raw HTTP response body)",
+      "transport": [
+        "InferAsync -> AudioSamplePipelineService",
+        "AudioSamplePipelineService -> AudioPipelineRunResult.ResponsePayload",
+        "AudioPipelineRunResult -> MainPage"
+      ],
+      "final_display": "DisplayAlert popup"
+    },
+
+    "implemented_changes": [
+      "Added ResponsePayload:string? to AudioPipelineRunResult",
+      "Propagated InferAsync response through pipeline",
+      "Connected UI popup to ResponsePayload",
+      "No renaming, no contract-breaking changes"
+    ],
+
+    "diagnostic_observations": [
+      "GET /health visible in logs",
+      "GET /infer visible in logs",
+      "POST /infer previously missing -> now confirmed working",
+      "Response body previously not visible -> now fully exposed",
+      "Classification not yet extracted (raw JSON only)"
+    ],
+
+    "constraints": [
+      "DO NOT rename classes",
+      "DO NOT change interfaces unless strictly required",
+      "ONLY extend existing flow",
+      "KEEP pipeline linear and traceable",
+      "MAINTAIN backend abstraction (discovery + inference)"
+    ],
+
+    "known_gaps": [
+      "No JSON parsing yet",
+      "No classification mapping",
+      "No HTTP status surfaced to UI",
+      "No slot/endpoint shown in diagnostics",
+      "Popup not scroll-friendly for large payloads"
+    ],
+
+    "next_steps": [
+      "Parse ResponsePayload JSON",
+      "Extract detected_events / class_name",
+      "Display classification in UI (not raw JSON)",
+      "Expose HTTP status code from InferAsync",
+      "Add slot + endpoint info to diagnostics label",
+      "Optional: replace DisplayAlert with scrollable modal"
+    ],
+
+    "stability": {
+      "compile": "OK",
+      "runtime": "OK",
+      "pipeline_integrity": "preserved",
+      "regression_risk": "low"
+    }
+  },
+  "EOF": {
+    "ready_for": "Response parsing + diagnostics enrichment",
+    "critical_note": "System now exposes real backend payload. Do not guess schema anymore."
+  },
+  "chain_note": "v018 locks response visibility. Next phase is interpretation, not transport."
+}
