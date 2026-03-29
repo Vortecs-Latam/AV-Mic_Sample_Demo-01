@@ -99,19 +99,22 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
         if (!Uri.TryCreate(inferUrl, UriKind.Absolute, out var inferUri))
             throw new InvalidOperationException($"Infer URL is not absolute: {inferUrl}");
 
-        Report($"Health check from infer URL: {inferUrl}");
-        
+        string[] segments = inferUri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        string slotText = segments.Length >= 2 ? segments[1] : "?";
+
+        Report($"Health check slot={slotText} from infer URL: {inferUrl}");
+
         string healthUrl = inferUrl.Replace("/infer", "/health", StringComparison.OrdinalIgnoreCase);
 
-        Report($"GET {healthUrl}");
-                
+        Report($"GET /health [slot={slotText}] -> {healthUrl}");
+
         using var response = await _http.GetAsync(healthUrl, ct);
         if (!response.IsSuccessStatusCode)
         {
-            Report("Health endpoint returned non-success status");
+            Report($"GET /health [slot={slotText}] -> {(int)response.StatusCode} {response.ReasonPhrase}");
             return false;
         }
-        Report($"GET /health -> {(int)response.StatusCode} {response.ReasonPhrase}");
+        Report($"GET /health [slot={slotText}] -> {(int)response.StatusCode} {response.ReasonPhrase}");
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
@@ -120,7 +123,7 @@ public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
             doc.RootElement.TryGetProperty("model_ready", out var readyEl) &&
             readyEl.ValueKind == JsonValueKind.True;
 
-        Report($"model_ready={modelReady}");
+        Report($"slot={slotText} model_ready={modelReady}");
 
         return modelReady;
     }

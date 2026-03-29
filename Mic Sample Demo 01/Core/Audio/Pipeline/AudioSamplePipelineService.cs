@@ -204,7 +204,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             //  health check before infer
             Report("GET /health ...");
-            if (!await _discovery.CheckHealthAsync(endpoint,null, ct))
+            if (!await _discovery.CheckHealthAsync(endpoint,report, ct))
                 throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
 
             _log.LogInformation(
@@ -230,7 +230,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 request.MaskedWaveform?.Length ?? 0);
 
             Report("POST /infer ...");
-            var response = await _inferenceClient.InferAsync(endpoint, request, null,ct);
+            var response = await _inferenceClient.InferAsync(endpoint, request, report,ct);
 
             _log.LogInformation("Direct-submit pipeline completed successfully.");
 

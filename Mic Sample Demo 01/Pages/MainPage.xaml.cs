@@ -211,6 +211,7 @@ public partial class MainPage : ContentPage
                 UpdateReplayUiState();
                 return;
             }
+            await DisplayAlert("Infer Response", result ?? "<null>", "OK");
 
             var clip = _replayBuffer.GetLatestProcessed();
 
