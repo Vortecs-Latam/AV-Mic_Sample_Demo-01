@@ -85,20 +85,26 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 "Discovery resolved endpoint. Endpoint={Endpoint}",
                 endpoint);
 
-            ValidateBackendWaveform(
+            float[] backendWaveform = NormalizeForBackend(
                 filtered.MaskedWaveform,
                 filtered.SampleRate,
                 filtered.ChannelCount,
+                filtered.Duration.TotalSeconds);
+
+            ValidateBackendWaveform(
+                backendWaveform,
+                16000,
+                1,
                 filtered.Duration.TotalSeconds);
 
             var request = new YAMNetInferRequest
             {
                 DeviceId = deviceId,
                 Timestamp = filtered.TimestampUtc.UtcDateTime.ToString("O"),
-                SampleRate = filtered.SampleRate,
-                Channels = filtered.ChannelCount,
+                SampleRate = 16000,
+                Channels = 1,
                 DurationSec = filtered.Duration.TotalSeconds,
-                MaskedWaveform = filtered.MaskedWaveform
+                MaskedWaveform = backendWaveform
             };
 
             _log.LogInformation(
@@ -113,9 +119,21 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             _log.LogInformation("Pipeline run completed successfully.");
 
+            var backendSample = new FilteredAudioSample(
+                SampleId: filtered.SampleId,
+                TimestampUtc: filtered.TimestampUtc,
+                SampleRate: 16000,
+                ChannelCount: 1,
+                Duration: filtered.Duration,
+                MaskedWaveform: backendWaveform,
+                ProcessingMode: filtered.ProcessingMode,
+                SourceProvider: filtered.SourceProvider,
+                DoaDeg: filtered.DoaDeg
+            );
+
             return new AudioPipelineRunResult
             {
-                Sample = filtered,
+                Sample = backendSample,
                 Reason = null,
                 ResponsePayload = response
             };
@@ -155,7 +173,8 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             float[] directWaveform = NormalizeForBackend(
                 captured.InterleavedPcm,
                 captured.SampleRate,
-                captured.ChannelCount);
+                captured.ChannelCount,
+                duration.TotalSeconds);
 
             _log.LogInformation(
                 "Direct-submit normalization completed. OutputSamples={OutputSamples}, OutputRate={OutputRate}, OutputChannels={OutputChannels}",
@@ -242,7 +261,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ResponsePayload = response
             };
         }
-        private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount)
+        private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount, double durationSec)
         {
             if (interleavedPcm is null || interleavedPcm.Length == 0)
                 return Array.Empty<float>();
@@ -257,8 +276,24 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 
             for (int i = 0; i < mono16k.Length; i++)
             {
-                if (mono16k[i] > 1f) mono16k[i] = 1f;
-                else if (mono16k[i] < -1f) mono16k[i] = -1f;
+                float v = mono16k[i];
+
+                if (v > 1f) v = 1f;
+                else if (v < -1f) v = -1f;
+
+                v = (float)Math.Round(v, 6, MidpointRounding.AwayFromZero);
+
+                if (v > 1f) v = 1f;
+                else if (v < -1f) v = -1f;
+
+                mono16k[i] = v;
+            }
+
+            int expectedSamples = (int)Math.Round(16000d * durationSec, MidpointRounding.AwayFromZero);
+
+            if (expectedSamples > 0 && mono16k.Length != expectedSamples)
+            {
+                Array.Resize(ref mono16k, expectedSamples);
             }
 
             return mono16k;
@@ -290,6 +325,12 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             {
                 throw new InvalidOperationException(
                     $"Waveform length mismatch. Got {waveform.Length}, expected about {expected:F0} for duration {durationSec:F3}s.");
+            }
+
+            if (Math.Abs(durationSec - 10.0) < 0.001 && waveform.Length != 160000)
+            {
+                throw new InvalidOperationException(
+                    $"10-second demo requires exactly 160000 samples, got {waveform.Length}.");
             }
         }
     }
