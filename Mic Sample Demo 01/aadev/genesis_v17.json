@@ -10,10 +10,10 @@
       "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
     }
   },
-  "sequence": 18,
+  "sequence": 17,
   "version_label": "genesis_v017",
   "timestamp_local": "2026-03-29T22:00:00",
-  "previous": "genesis_v018",
+  "previous": "genesis_v017",
   "current": {
     "focus": "Response payload diagnostics stabilization",
 
@@ -99,5 +99,5 @@
     "ready_for": "Response parsing + diagnostics enrichment",
     "critical_note": "System now exposes real backend payload. Do not guess schema anymore."
   },
-  "chain_note": "v018 locks response visibility. Next phase is interpretation, not transport."
+  "chain_note": "v017 locks response visibility. Next phase is interpretation, not transport."
 }
