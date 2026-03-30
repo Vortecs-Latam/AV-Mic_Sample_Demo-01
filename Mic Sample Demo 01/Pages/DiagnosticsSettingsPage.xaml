@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Mic_Sample_Demo_01.Pages.DiagnosticsSettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Diagnostics View"
+    BackgroundColor="#F8FAFA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label
+                Text="Diagnostics Visibility"
+                FontSize="24"
+                FontAttributes="Bold"
+                TextColor="#1A1A1A" />
+
+            <Label
+                Text="Choose which diagnostics cards remain visible on the main screen."
+                FontSize="14"
+                TextColor="#6B7280" />
+
+            <Border
+                BackgroundColor="#FFFFFF"
+                Stroke="#E5E7EB"
+                StrokeThickness="1"
+                Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="14">
+
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="ShowSessionDiagnosticsCheckBox"
+                            CheckedChanged="OnShowSessionDiagnosticsCheckedChanged" />
+                        <Label
+                            Text="Show session diagnostics card"
+                            VerticalOptions="Center"
+                            TextColor="#1A1A1A" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="ShowPipelineDiagnosticsCheckBox"
+                            CheckedChanged="OnShowPipelineDiagnosticsCheckedChanged" />
+                        <Label
+                            Text="Show pipeline diagnostics card"
+                            VerticalOptions="Center"
+                            TextColor="#1A1A1A" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="ShowBackendDiagnosticsCheckBox"
+                            CheckedChanged="OnShowBackendDiagnosticsCheckedChanged" />
+                        <Label
+                            Text="Show backend diagnostics card"
+                            VerticalOptions="Center"
+                            TextColor="#1A1A1A" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="ShowBackendLogCheckBox"
+                            CheckedChanged="OnShowBackendLogCheckedChanged" />
+                        <Label
+                            Text="Show backend log card"
+                            VerticalOptions="Center"
+                            TextColor="#1A1A1A" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

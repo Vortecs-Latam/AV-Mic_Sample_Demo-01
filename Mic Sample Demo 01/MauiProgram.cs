@@ -9,20 +9,14 @@ using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
-
-
-
-
+using Mic_Sample_Demo_01.Services.Ui;
 
 #if ANDROID
 using Mic_Sample_Demo_01.Android.Audio;
-
 #endif
 #if WINDOWS
 using Mic_Sample_Demo_01.Platforms.Windows.Audio;
 #endif
-
-
 
 namespace Mic_Sample_Demo_01
 {
@@ -30,8 +24,6 @@ namespace Mic_Sample_Demo_01
     {
         public static MauiApp CreateMauiApp()
         {
-            
-
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -40,18 +32,18 @@ namespace Mic_Sample_Demo_01
                 .ConfigureMauiHandlers(handlers =>
                 {
 #if WINDOWS
-    				//Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping("KeyboardAccessibleCollectionView", (handler, view) =>
-    				//{
-    				//	handler.PlatformView.SingleSelectionFollowsFocus = false;
-    				//});
+                    //Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping("KeyboardAccessibleCollectionView", (handler, view) =>
+                    //{
+                    //    handler.PlatformView.SingleSelectionFollowsFocus = false;
+                    //});
 
-    				//Microsoft.Maui.Handlers.ContentViewHandler.Mapper.AppendToMapping(nameof(Pages.Controls.CategoryChart), (handler, view) =>
-    				//{
-    				//	if (view is Pages.Controls.CategoryChart && handler.PlatformView is Microsoft.Maui.Platform.ContentPanel contentPanel)
-    				//	{
-    				//		contentPanel.IsTabStop = true;
-    				//	}
-    				//});
+                    //Microsoft.Maui.Handlers.ContentViewHandler.Mapper.AppendToMapping(nameof(Pages.Controls.CategoryChart), (handler, view) =>
+                    //{
+                    //    if (view is Pages.Controls.CategoryChart && handler.PlatformView is Microsoft.Maui.Platform.ContentPanel contentPanel)
+                    //    {
+                    //        contentPanel.IsTabStop = true;
+                    //    }
+                    //});
 #endif
                 })
                 .ConfigureFonts(fonts =>
@@ -59,7 +51,6 @@ namespace Mic_Sample_Demo_01
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                     fonts.AddFont("SegoeUI-Semibold.ttf", "SegoeSemibold");
-                    //fonts.AddFont("FluentSystemIcons-Regular.ttf", FluentUI.FontFamily);
                 });
 
 #if DEBUG
@@ -67,7 +58,6 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddLogging(configure => configure.AddDebug());
 #endif
 
-            // Providers (Fall back to mock if none platform detected)
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
             builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
@@ -78,7 +68,6 @@ namespace Mic_Sample_Demo_01
 #endif
             builder.Services.AddSingleton<IAudioEngineProvider, MockAudioEngineProvider>();
 
-            // Factory + session service
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
             builder.Services.AddSingleton<IAudioSampleCaptureService, AudioSampleCaptureService>();
@@ -90,11 +79,10 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
-            
+            builder.Services.AddSingleton<DiagnosticsVisibilityService>();
 
-            // Pages
             builder.Services.AddSingleton<MainPage>();
-
+            builder.Services.AddSingleton<DiagnosticsSettingsPage>();
 
             return builder.Build();
         }

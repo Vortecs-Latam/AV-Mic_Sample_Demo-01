@@ -2,60 +2,75 @@ using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
+using Mic_Sample_Demo_01.Services.Ui;
 using System.Diagnostics;
 using Microsoft.Maui.Devices;
-
-
 
 namespace Mic_Sample_Demo_01.Pages;
 
 public partial class MainPage : ContentPage
 {
     private readonly AudioSessionService _audio;
-    private readonly IAudioSamplePipelineService _pipeline;    
+    private readonly IAudioSamplePipelineService _pipeline;
     private readonly IAudioReplayBufferService _replayBuffer;
     private readonly IWavExportService _wavExport;
     private readonly IAudioPlaybackService _playback;
+    private readonly DiagnosticsVisibilityService _visibility;
+
     private readonly List<string> _diagnosticLines = new();
+    private readonly List<string> _backendLogLines = new();
     private Stopwatch? _diagnosticStopwatch;
 
     public MainPage(
-                    AudioSessionService audio,
-                    IAudioSamplePipelineService pipeline,
-                    IAudioReplayBufferService replayBuffer,
-                    IWavExportService wavExport,
-                    IAudioPlaybackService playback)
+        AudioSessionService audio,
+        IAudioSamplePipelineService pipeline,
+        IAudioReplayBufferService replayBuffer,
+        IWavExportService wavExport,
+        IAudioPlaybackService playback,
+        DiagnosticsVisibilityService visibility)
     {
         InitializeComponent();
+
         _audio = audio;
         _pipeline = pipeline;
         _replayBuffer = replayBuffer;
         _wavExport = wavExport;
         _playback = playback;
+        _visibility = visibility;
 
         SetSessionUiState(false);
         UpdateReplayUiState();
+        ApplyDiagnosticsVisibility();
     }
 
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        _visibility.Changed -= OnVisibilityChanged;
+        _visibility.Changed += OnVisibilityChanged;
+        ApplyDiagnosticsVisibility();
+    }
 
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        _visibility.Changed -= OnVisibilityChanged;
+        base.OnNavigatedFrom(args);
+    }
 
     private void SetSessionUiState(bool isRunning)
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            // Buttons
             StartBtn.IsEnabled = !isRunning;
             StopBtn.IsEnabled = isRunning;
             ProcessBtn.IsEnabled = isRunning;
             DirectSubmitBtn.IsEnabled = isRunning;
 
-            // Status text
             StatusLbl.Text = isRunning ? "Running" : "Idle";
             StatusLbl.TextColor = isRunning
                 ? Color.FromArgb("#3F6F68")
                 : Color.FromArgb("#6B7280");
 
-            // Status dot
             StatusDot.Color = isRunning
                 ? Color.FromArgb("#5F8F88")
                 : Color.FromArgb("#9CA3AF");
@@ -64,7 +79,6 @@ public partial class MainPage : ContentPage
 
     private async void OnStartClicked(object sender, EventArgs e)
     {
-                
         SetSessionUiState(false);
 
         try
@@ -157,15 +171,14 @@ public partial class MainPage : ContentPage
 
             if (!result.HasOutput || result.Sample is null)
             {
-                PipelineDiagLbl.Text = $"Pipeline diagnostics: running capture/filter pipeline...\";\r\n: pipeline finished without output ({result.Reason ?? "no reason"})";
+                PipelineDiagLbl.Text =
+                    $"Pipeline diagnostics: pipeline finished without output ({result.Reason ?? "no reason"})";
                 UpdateReplayUiState();
                 return;
             }
 
-            var clip = _replayBuffer.GetLatestProcessed();
-
             PipelineDiagLbl.Text =
-                $"Pipeline diagnostics: running capture/filter pipeline...\";\r\n: pipeline ok - processed {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"Pipeline diagnostics: pipeline ok - processed {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch";
 
             UpdateReplayUiState();
@@ -209,13 +222,14 @@ public partial class MainPage : ContentPage
             {
                 BackendDiagLbl.Text =
                     $"Backend diagnostics: direct submit finished without output ({result.Reason ?? "no reason"})";
-                    UpdateReplayUiState();
-                    return;
+                UpdateReplayUiState();
+                return;
             }
+
             await DisplayAlertAsync(
-                    "Infer Response",
-                    string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
-                    "OK");
+                "Infer Response",
+                string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
+                "OK");
 
             var clip = _replayBuffer.GetLatestProcessed();
 
@@ -243,51 +257,51 @@ public partial class MainPage : ContentPage
     }
 
     private async void OnTestWaveformSubmitClicked(object sender, EventArgs e)
-{
-    try
     {
-        TestWaveformSubmitBtn.IsEnabled = false;
+        try
+        {
+            TestWaveformSubmitBtn.IsEnabled = false;
 
-        _backendLogLines.Clear();
-        DiagnosticsLogLbl.Text = string.Empty;
+            _backendLogLines.Clear();
+            DiagnosticsLogLbl.Text = string.Empty;
 
-        BackendDiagLbl.Text = "Backend diagnostics: running synthetic test waveform submit...";
+            BackendDiagLbl.Text = "Backend diagnostics: running synthetic test waveform submit...";
 
-        var result = await _pipeline.RunTestWaveformSubmitAsync(
-            deviceId: DeviceInfo.Name,
-            report: AppendBackendLog,
-            ct: CancellationToken.None);
+            var result = await _pipeline.RunTestWaveformSubmitAsync(
+                deviceId: DeviceInfo.Name,
+                report: AppendBackendLog,
+                ct: CancellationToken.None);
 
-        await DisplayAlertAsync(
-            "Infer Response",
-            string.IsNullOrWhiteSpace(result.ResponsePayload)
-                ? "<null>"
-                : result.ResponsePayload,
-            "OK");
+            await DisplayAlertAsync(
+                "Infer Response",
+                string.IsNullOrWhiteSpace(result.ResponsePayload)
+                    ? "<null>"
+                    : result.ResponsePayload,
+                "OK");
 
-        var clip = _replayBuffer.GetLatestProcessed();
+            var clip = _replayBuffer.GetLatestProcessed();
 
-        BackendDiagLbl.Text =
-            $"Backend diagnostics: synthetic submit ok - " +
-            $"{result.Sample?.Duration.TotalMilliseconds:F0} ms, " +
-            $"{result.Sample?.SampleRate} Hz, " +
-            $"{result.Sample?.ChannelCount} ch, " +
-            $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
+            BackendDiagLbl.Text =
+                $"Backend diagnostics: synthetic submit ok - " +
+                $"{result.Sample?.Duration.TotalMilliseconds:F0} ms, " +
+                $"{result.Sample?.SampleRate} Hz, " +
+                $"{result.Sample?.ChannelCount} ch, " +
+                $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
 
-        UpdateReplayUiState();
+            UpdateReplayUiState();
+        }
+        catch (Exception ex)
+        {
+            BackendDiagLbl.Text = $"Backend diagnostics: synthetic submit failed - {ex.Message}";
+            UpdateReplayUiState();
+        }
+        finally
+        {
+            TestWaveformSubmitBtn.IsEnabled = true;
+        }
     }
-    catch (Exception ex)
-    {
-        BackendDiagLbl.Text = $"Backend diagnostics: synthetic submit failed - {ex.Message}";
-        UpdateReplayUiState();
-    }
-    finally
-    {
-        TestWaveformSubmitBtn.IsEnabled = true;
-    }
-}
 
-private async void OnReplayProcessedClicked(object sender, EventArgs e)
+    private async void OnReplayProcessedClicked(object sender, EventArgs e)
     {
         try
         {
@@ -313,12 +327,16 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
         }
     }
 
-    private readonly List<string> _backendLogLines = new();
     private void AppendBackendLog(string message)
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
             _backendLogLines.Add(message);
+
+            const int maxLines = 20;
+            if (_backendLogLines.Count > maxLines)
+                _backendLogLines.RemoveAt(0);
+
             DiagnosticsLogLbl.Text = string.Join(Environment.NewLine, _backendLogLines);
         });
     }
@@ -355,5 +373,18 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
             _diagnosticLines.Add(line);
             DiagnosticsLogLbl.Text = string.Join(Environment.NewLine, _diagnosticLines);
         });
+    }
+
+    private void OnVisibilityChanged()
+    {
+        MainThread.BeginInvokeOnMainThread(ApplyDiagnosticsVisibility);
+    }
+
+    private void ApplyDiagnosticsVisibility()
+    {
+        SessionDiagnosticsCard.IsVisible = _visibility.Current.ShowSessionDiagnostics;
+        PipelineDiagnosticsCard.IsVisible = _visibility.Current.ShowPipelineDiagnostics;
+        BackendDiagnosticsCard.IsVisible = _visibility.Current.ShowBackendDiagnostics;
+        BackendLogCard.IsVisible = _visibility.Current.ShowBackendLog;
     }
 }
