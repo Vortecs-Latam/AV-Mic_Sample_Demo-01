@@ -1,0 +1,212 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter/mask -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet via IAvecionDiscoveryService + IAvecionInferenceClient"
+    },
+    "ui_rule": {
+      "principle": "extend existing UI, do not redesign architecture",
+      "preference": "native MAUI/XAML only",
+      "goal": "make runtime behavior obvious without breaking current flow"
+    }
+  },
+  "sequence": 19,
+  "version_label": "genesis_v019",
+  "timestamp_local": "2026-03-30T00:00:00",
+  "previous": "genesis_v018",
+  "current": {
+    "focus": "Synthetic test waveform pipeline added, direct replay validated, next step is VAD/voice filtering stabilization plus diagnostics/UI simplification",
+    "confirmed_working_state": {
+      "synthetic_test_waveform_submit": {
+        "status": "working",
+        "summary": [
+          "Synthetic waveform submit compiles",
+          "Synthetic waveform reaches backend",
+          "Synthetic waveform becomes replay perfectly",
+          "Response payload popup path works"
+        ]
+      },
+      "direct_no_vad_pipeline": {
+        "status": "working",
+        "summary": [
+          "After repeated tests, direct pipeline replay is behaving as intended",
+          "Main issue is UX clarity, not transport or replay mechanism",
+          "Direct submit path is already storing replay from the same waveform submitted to backend"
+        ]
+      },
+      "backend_path": {
+        "status": "working",
+        "summary": [
+          "Discovery/info path working",
+          "Health path working",
+          "Infer submit path working",
+          "Response payload display path working"
+        ]
+      }
+    },
+    "latest_changes": {
+      "new_files_or_extensions": [
+        {
+          "file": "Core/Audio/Pipeline/WaveformGenerator.cs",
+          "purpose": "Generates synthetic 10s / 16kHz / mono waveform with silence window and event burst for backend testing"
+        }
+      ],
+      "pipeline_interface_update": {
+        "file": "Core/Audio/Pipeline/IAudioSamplePipelineService.cs",
+        "added_method": "RunTestWaveformSubmitAsync(string deviceId, Action<string>? report = null, CancellationToken ct = default)"
+      },
+      "pipeline_service_update": {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "added_behavior": [
+          "Generate synthetic waveform",
+          "Normalize/validate waveform for backend payload rules",
+          "Store waveform into replay buffer",
+          "Run discovery",
+          "Run health check",
+          "Submit infer request",
+          "Return AudioPipelineRunResult with ResponsePayload"
+        ]
+      },
+      "ui_integration_state": {
+        "status": "manual integration by user",
+        "implemented_guidance": [
+          "Button XAML snippet provided",
+          "MainPage click handler provided",
+          "Response payload popup handler provided"
+        ]
+      }
+    },
+    "direct_pipeline_replay_analysis": {
+      "result": "confirmed structurally correct and now observed working in practice",
+      "why_it_works": [
+        "RunDirectSubmitAsync captures recent real audio",
+        "NormalizeForBackend produces mono 16k backend-ready waveform",
+        "Replay clip is built from the same directSample.MaskedWaveform that is submitted to backend",
+        "Replay clip is stored through _replayBuffer.StoreLatestProcessed(...)",
+        "Replay UI already reads latest processed clip regardless of origin"
+      ],
+      "important_note": "The earlier concern was not missing replay plumbing but lack of visibility about what window had been captured"
+    },
+    "ux_findings": {
+      "current_problem": "The user cannot easily tell what exact audio window has been captured and submitted until the replay becomes available afterward",
+      "conclusion": "Mechanism works; UX feedback is what needs improvement"
+    },
+    "recommended_ui_improvements_next": {
+      "capture_window_readiness_bar": {
+        "priority": "high",
+        "status": "recommended, not yet integrated",
+        "concept": [
+          "Bar starts empty on Start",
+          "Bar grows for 10 seconds while recent audio buffer fills",
+          "Bar stays red before 10 seconds",
+          "Bar becomes green and fully extended at 10 seconds",
+          "Bar remains green/full while rolling buffer is ready",
+          "Reset on Stop"
+        ],
+        "meaning": "Represents readiness of the last-10-seconds rolling capture window for direct submit"
+      },
+      "diagnostics_visibility_controls": {
+        "priority": "high",
+        "status": "next target",
+        "concept": [
+          "Provide a menu/hamburger or expandable options panel",
+          "User can toggle which diagnostic categories are visible",
+          "Unchecked categories do not render to the main diagnostics area",
+          "This simplifies presentation without removing underlying logging"
+        ],
+        "suggested_categories": [
+          "Capture",
+          "Filtering/VAD",
+          "Replay",
+          "Discovery",
+          "Health",
+          "Infer",
+          "Response Payload",
+          "Timing",
+          "Errors Only"
+        ]
+      }
+    },
+    "vad_and_filtering_state": {
+      "current_status": "not yet the main stabilized path",
+      "known_direction": [
+        "Synthetic test path bypasses microphone/VAD uncertainty",
+        "Direct no-VAD path is now useful as a clean backend validation path",
+        "Next engineering focus should return to voice filtering/VAD quality and correctness"
+      ],
+      "next_goal": "Fix or stabilize VAD/voice filtering so captured microphone audio produces correct masked_waveform behavior and reliable backend submission"
+    },
+    "important_behavioral_distinction": {
+      "test_waveform_button": "Validates backend path using a known-good synthetic waveform",
+      "direct_no_vad_button": "Validates real capture plus backend path using recent device audio",
+      "filtered_vad_path": "Should become the production-like path once filtering/masking is reliable"
+    },
+    "next_chat_priorities": [
+      {
+        "priority": 1,
+        "topic": "VAD or voice filtering correction",
+        "details": [
+          "Inspect current filter/mask flow file by file",
+          "Verify captured sample -> filtering service -> masked_waveform path",
+          "Confirm replay and backend payload represent the intended filtered result",
+          "Keep names and current structures unless clearly broken"
+        ]
+      },
+      {
+        "priority": 2,
+        "topic": "Diagnostics UI simplification",
+        "details": [
+          "Add diagnostics category toggles",
+          "Hide unchecked categories from rendered diagnostics output",
+          "Preserve full internal logging capability",
+          "Aim for investor/demo-friendly cleaner screen"
+        ]
+      },
+      {
+        "priority": 3,
+        "topic": "Capture readiness visual bar",
+        "details": [
+          "Integrate a red-to-green readiness bar tied to the rolling 10-second buffer",
+          "Prefer minimal MainPage/XAML changes",
+          "Do not alter engine architecture unless needed"
+        ]
+      }
+    ],
+    "constraints_and_preferences": {
+      "code_style": [
+        "Do not invent new names unnecessarily",
+        "Prefer extending existing files/classes/methods over replacing them",
+        "Keep repo-aligned naming and dependency structure",
+        "Give precise, implementation-oriented guidance"
+      ],
+      "ui_style": [
+        "Native MAUI/XAML only",
+        "Keep UI understandable and demo-friendly",
+        "Favor clarity over visual clutter"
+      ]
+    }
+  },
+  "EOF": {
+    "latest_verified_outcome": [
+      "Synthetic test waveform path is working end-to-end",
+      "Synthetic waveform replay is perfect",
+      "Direct pipeline replay is also working as intended after repeated tests",
+      "Core issue now is UX and next-step VAD/filter correctness"
+    ],
+    "handoff_note": "In the next chat, treat backend transport and replay plumbing as basically working. Focus on VAD/voice filtering correctness and on a UI layer that can selectively show/hide diagnostics sections through a menu/options model."
+  },
+  "chain_note": {
+    "how_to_continue": [
+      "Keep BOF stable unless project fundamentals change",
+      "Increment sequence and version_label on each new genesis",
+      "Move current version into previous on next iteration",
+      "Preserve the confirmed-working-state section because backend and replay are now validated",
+      "Use the next chat to inspect current repo files for VAD/filtering path and implement diagnostics visibility toggles with minimal UI disruption"
+    ]
+  }
+}

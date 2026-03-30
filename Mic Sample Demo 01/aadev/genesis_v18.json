@@ -1,0 +1,155 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 18,
+  "version_label": "genesis_v018",
+  "timestamp_local": "2026-03-29T22:20:00",
+  "previous": "genesis_v017",
+  "current": {
+    "focus": "Backend waveform enforcement unification across both pipelines",
+
+    "objective": "Extend existing pipeline code so both RunAsync and RunDirectSubmitAsync pass through the same backend-shaping logic without renaming classes, methods, or contracts unnecessarily.",
+
+    "confirmed_backend_requirements": {
+      "masked_waveform_shape": "flat JSON array of decimal numbers",
+      "channels": 1,
+      "sample_rate": 16000,
+      "value_range": "every sample in [-1.0, +1.0]",
+      "length_rule": "sample_rate * duration_sec, backend tolerance ±2%",
+      "demo_10s_target": 160000,
+      "speech_masking_rule": "speech frames zeroed only in the filtered pipeline, not in direct diagnostic submit",
+      "serialization_rule": "standard JSON numbers, not base64/binary/compression",
+      "rounding_recommendation": "round to 6 decimals before serialization"
+    },
+
+    "repo_verification_summary": {
+      "request_model": "YAMNetInferRequest already uses float[] MaskedWaveform, so payload is a flat JSON number array",
+      "direct_submit_status": "already downmixes to mono, resamples to 16k, clamps to [-1,1], validates before POST",
+      "filtered_submit_status": "already validates and submits filtered.MaskedWaveform, but does not yet pass through the same final enforcement shaping as direct submit",
+      "gap_identified": "backend transport format is close but not yet unified and not yet hard-enforced for exact 10s demo shape"
+    },
+
+    "agreed_implementation_strategy": {
+      "keep_existing_name": "NormalizeForBackend",
+      "extend_instead_of_replace": true,
+      "shared_enforcement_point": "NormalizeForBackend(...) becomes the common backend-shaping function called from both pipelines",
+      "final_gate": "ValidateBackendWaveform(...) remains the last validation before request build",
+      "no_new_service_names": true,
+      "no_contract_breaking_changes": true
+    },
+
+    "planned_code_changes": [
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "NormalizeForBackend(...)",
+        "change": "Extend signature to accept durationSec and enforce backend output shape."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "NormalizeForBackend(...)",
+        "change": "Keep current downmix/resample flow, then clamp to [-1,1], round to 6 decimals, and resize to exact expectedSamples = round(16000 * durationSec)."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "RunDirectSubmitAsync(...)",
+        "change": "Replace current NormalizeForBackend call with the extended version passing duration.TotalSeconds."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "RunAsync(...)",
+        "change": "Pass filtered.MaskedWaveform through NormalizeForBackend(...) before ValidateBackendWaveform(...) and before creating YAMNetInferRequest."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "RunAsync(...) request build",
+        "change": "Set request SampleRate=16000, Channels=1, MaskedWaveform=backendWaveform after normalization."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "RunAsync(...) return path",
+        "change": "Optionally rebuild returned FilteredAudioSample so returned sample matches exact backend waveform sent."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "ValidateBackendWaveform(...)",
+        "change": "Keep general backend ±2% validation, but add exact 160000 check when durationSec is effectively 10.0."
+      },
+      {
+        "file": "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "area": "Replay clip creation",
+        "change": "Optional cleanup: replay backendWaveform instead of pre-normalized waveform so replay matches the exact payload."
+      }
+    ],
+
+    "target_behavior_after_patch": {
+      "RunDirectSubmitAsync": [
+        "capture requested duration",
+        "normalize to backend-ready waveform through shared NormalizeForBackend(...)",
+        "validate",
+        "build request with 16k mono waveform",
+        "submit",
+        "show backend payload"
+      ],
+      "RunAsync": [
+        "capture",
+        "filter/mask speech on-device",
+        "pass filtered waveform through shared NormalizeForBackend(...)",
+        "validate",
+        "build request with backend-ready waveform",
+        "submit",
+        "return sample aligned to payload if optional return-path cleanup is applied"
+      ]
+    },
+
+    "important_semantic_note": {
+      "direct_submit": "diagnostic identity path; does not perform VAD zeroing by design",
+      "filtered_pipeline": "production-relevant path where speech masking happens before final backend shaping",
+      "shared_function_role": "transport/shape enforcement only, not speech detection or masking"
+    },
+
+    "constraints": [
+      "DO NOT rename classes",
+      "DO NOT introduce parallel abstractions when existing methods can be extended",
+      "DO NOT break discovery/inference modularity",
+      "DO NOT change the privacy rule",
+      "KEEP both pipelines traceable and comparable"
+    ],
+
+    "known_remaining_gaps_after_this_design": [
+      "ResponsePayload is still raw JSON only; no parsing yet",
+      "HTTP status code is still not surfaced to UI",
+      "slot/endpoint are still not exposed in diagnostics",
+      "DisplayAlert is still not ideal for large payloads",
+      "filtered path may still need replay/sample return alignment cleanup depending on final patch choice"
+    ],
+
+    "next_steps": [
+      "Apply the shared NormalizeForBackend(...) extension in AudioSamplePipelineService.cs",
+      "Patch both pipeline paths to call it",
+      "Tighten ValidateBackendWaveform(...) with exact 10s demo enforcement",
+      "Retest POST /infer payload against backend",
+      "Then move to response parsing and diagnostics enrichment"
+    ],
+
+    "stability": {
+      "design_status": "clear",
+      "change_scope": "localized to AudioSamplePipelineService.cs",
+      "regression_risk": "low to moderate",
+      "reason": "logic is centralized rather than duplicated, but both pipeline paths will be touched"
+    }
+  },
+  "EOF": {
+    "ready_for": "Shared backend waveform enforcement patch",
+    "critical_note": "Do not create new abstractions for this step. Extend NormalizeForBackend(...) and reuse it from both pipelines."
+  },
+  "chain_note": "v018 locks the implementation strategy: one shared backend-shaping function, two callers, one validator."
+}
