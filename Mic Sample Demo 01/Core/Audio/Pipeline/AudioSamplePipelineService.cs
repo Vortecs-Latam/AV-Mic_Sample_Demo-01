@@ -261,6 +261,96 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ResponsePayload = response
             };
         }
+        public async Task<AudioPipelineRunResult> RunTestWaveformSubmitAsync(
+            string deviceId,
+            Action<string>? report = null,
+            CancellationToken ct = default)
+        {
+            _log.LogInformation(
+                "Test-waveform submit started. DeviceId={DeviceId}",
+                deviceId);
+
+            void Report(string message)
+            {
+                _log.LogInformation(message);
+                report?.Invoke(message);
+            }
+
+            Report("Generating synthetic test waveform...");
+
+            var generated = WaveformGenerator.GenerateWaveform();
+            var waveform = generated.ConvertAll(static x => (float)x).ToArray();
+            const int sampleRate = 16000;
+            const int channels = 1;
+            const double durationSec = 10.0;
+
+            ValidateBackendWaveform(
+                waveform,
+                sampleRate,
+                channels,
+                durationSec);
+
+            var sample = new FilteredAudioSample(
+                SampleId: $"test_waveform_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}",
+                TimestampUtc: DateTimeOffset.UtcNow,
+                SampleRate: sampleRate,
+                ChannelCount: channels,
+                Duration: TimeSpan.FromSeconds(durationSec),
+                MaskedWaveform: waveform,
+                ProcessingMode: "direct_test_waveform",
+                SourceProvider: nameof(WaveformGenerator),
+                DoaDeg: null
+            );
+
+            var replayClip = new ReplayAudioClip
+            {
+                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(sample.MaskedWaveform),
+                SampleRate = sample.SampleRate,
+                Channels = sample.ChannelCount,
+                Duration = sample.Duration,
+                Kind = "test_waveform"
+            };
+
+            _replayBuffer.StoreLatestProcessed(replayClip);
+
+            _log.LogInformation(
+                "Test-waveform replay clip stored. Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, Kind={Kind}",
+                replayClip.Pcm16Bytes?.Length ?? 0,
+                replayClip.SampleRate,
+                replayClip.Channels,
+                replayClip.Kind);
+
+            Report("GET /info ...");
+            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
+
+            Report("GET /health ...");
+            if (!await _discovery.CheckHealthAsync(endpoint, report, ct))
+                throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
+
+            var request = new YAMNetInferRequest
+            {
+                DeviceId = deviceId,
+                Timestamp = sample.TimestampUtc.UtcDateTime.ToString("O"),
+                SampleRate = sample.SampleRate,
+                Channels = sample.ChannelCount,
+                DurationSec = sample.Duration.TotalSeconds,
+                MaskedWaveform = sample.MaskedWaveform
+            };
+
+            Report($"Synthetic waveform ready: {request.MaskedWaveform.Length} samples @ {request.SampleRate} Hz");
+
+            var response = await _inferenceClient.InferAsync(endpoint, request, report, ct);
+
+            _log.LogInformation("Test-waveform submit completed successfully.");
+
+            return new AudioPipelineRunResult
+            {
+                Sample = sample,
+                Reason = null,
+                ResponsePayload = response
+            };
+        }
+
         private static float[] NormalizeForBackend(float[] interleavedPcm, int sampleRate, int channelCount, double durationSec)
         {
             if (interleavedPcm is null || interleavedPcm.Length == 0)

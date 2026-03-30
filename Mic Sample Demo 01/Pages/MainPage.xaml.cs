@@ -3,6 +3,7 @@ using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
 using System.Diagnostics;
+using Microsoft.Maui.Devices;
 
 
 
@@ -241,7 +242,52 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private async void OnReplayProcessedClicked(object sender, EventArgs e)
+    private async void OnTestWaveformSubmitClicked(object sender, EventArgs e)
+{
+    try
+    {
+        TestWaveformSubmitBtn.IsEnabled = false;
+
+        _backendLogLines.Clear();
+        DiagnosticsLogLbl.Text = string.Empty;
+
+        BackendDiagLbl.Text = "Backend diagnostics: running synthetic test waveform submit...";
+
+        var result = await _pipeline.RunTestWaveformSubmitAsync(
+            deviceId: DeviceInfo.Name,
+            report: AppendBackendLog,
+            ct: CancellationToken.None);
+
+        await DisplayAlertAsync(
+            "Infer Response",
+            string.IsNullOrWhiteSpace(result.ResponsePayload)
+                ? "<null>"
+                : result.ResponsePayload,
+            "OK");
+
+        var clip = _replayBuffer.GetLatestProcessed();
+
+        BackendDiagLbl.Text =
+            $"Backend diagnostics: synthetic submit ok - " +
+            $"{result.Sample?.Duration.TotalMilliseconds:F0} ms, " +
+            $"{result.Sample?.SampleRate} Hz, " +
+            $"{result.Sample?.ChannelCount} ch, " +
+            $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
+
+        UpdateReplayUiState();
+    }
+    catch (Exception ex)
+    {
+        BackendDiagLbl.Text = $"Backend diagnostics: synthetic submit failed - {ex.Message}";
+        UpdateReplayUiState();
+    }
+    finally
+    {
+        TestWaveformSubmitBtn.IsEnabled = true;
+    }
+}
+
+private async void OnReplayProcessedClicked(object sender, EventArgs e)
     {
         try
         {

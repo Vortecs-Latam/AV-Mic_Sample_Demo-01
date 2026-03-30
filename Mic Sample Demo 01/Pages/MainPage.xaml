@@ -202,7 +202,14 @@
                             Clicked="OnDirectSubmitClicked"
                             IsEnabled="False" />
                     </Grid>
-                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <Grid ColumnDefinitions="*" ColumnSpacing="12">
+                        <Button
+                            x:Name="TestWaveformSubmitBtn"
+                            Text="Test Waveform Submit"
+                            Clicked="OnTestWaveformSubmitClicked" />
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
                     <BoxView
                         x:Name="StatusDot"
                         WidthRequest="10"
