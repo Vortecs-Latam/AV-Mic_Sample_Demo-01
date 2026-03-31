@@ -1,5 +1,4 @@
-﻿using Mic_Sample_Demo_01.Core.Audio;
-using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
+using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Services.Backend;
 using Microsoft.Extensions.Logging;
 
@@ -30,128 +29,64 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             _log = log;
         }
 
-        public async Task<AudioPipelineRunResult> RunAsync(TimeSpan duration, string deviceId, CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunAsync(
+            TimeSpan duration,
+            string deviceId,
+            Action<string>? report = null,
+            CancellationToken ct = default)
         {
             _log.LogInformation(
-               "Pipeline run started. DurationMs={DurationMs}, DeviceId={DeviceId}",
-               duration.TotalMilliseconds,
-               deviceId);
+                "Filtered-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
+                duration.TotalMilliseconds,
+                deviceId);
 
             var captured = await _capture.CaptureAsync(duration, ct);
 
+            if (captured.Duration < TimeSpan.FromSeconds(duration.TotalSeconds * 0.98))
+            {
+                throw new InvalidOperationException(
+                    $"Captured duration too short. Requested {duration.TotalSeconds:F2}s, got {captured.Duration.TotalSeconds:F2}s.");
+            }
+
             _log.LogInformation(
-               "Capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
-               captured.SampleId,
-               captured.SampleRate,
-               captured.ChannelCount,
-               captured.Duration.TotalMilliseconds,
-               captured.InterleavedPcm?.Length ?? 0);
+                "Filtered-submit capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
+                captured.SampleId,
+                captured.SampleRate,
+                captured.ChannelCount,
+                captured.Duration.TotalMilliseconds,
+                captured.InterleavedPcm?.Length ?? 0);
 
             var filtered = await _filtering.FilterAsync(captured, ct);
 
             _log.LogInformation(
-                "Filtering completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, MaskedSamples={MaskedSamples}",
+                "Filtered-submit filtering completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, MaskedSamples={MaskedSamples}, Mode={Mode}, Source={SourceProvider}",
                 filtered.SampleId,
                 filtered.SampleRate,
                 filtered.ChannelCount,
                 filtered.Duration.TotalMilliseconds,
-                filtered.MaskedWaveform?.Length ?? 0);
+                filtered.MaskedWaveform?.Length ?? 0,
+                filtered.ProcessingMode,
+                filtered.SourceProvider);
 
-            var replayClip = new ReplayAudioClip
-            {
-                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(filtered.MaskedWaveform),
-                SampleRate = filtered.SampleRate,
-                Channels = filtered.ChannelCount,
-                Duration = filtered.Duration,
-                Kind = "processed"
-            };
-
-            _replayBuffer.StoreLatestProcessed(replayClip);
-
-            _log.LogInformation(
-                "Replay clip stored. Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Kind={Kind}",
-                replayClip.Pcm16Bytes?.Length ?? 0,
-                replayClip.SampleRate,
-                replayClip.Channels,
-                replayClip.Duration.TotalMilliseconds,
-                replayClip.Kind);
-
-            var endpoint = await _discovery.ResolveAsync("yamnet-classifier",null, ct); //null report since we already log discovery steps
-
-            if (!await _discovery.CheckHealthAsync(endpoint, null,ct))
-                throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
-
-            _log.LogInformation(
-                "Discovery resolved endpoint. Endpoint={Endpoint}",
-                endpoint);
-
-            float[] backendWaveform = NormalizeForBackend(
-                filtered.MaskedWaveform,
-                filtered.SampleRate,
-                filtered.ChannelCount,
-                filtered.Duration.TotalSeconds);
-
-            ValidateBackendWaveform(
-                backendWaveform,
-                16000,
-                1,
-                filtered.Duration.TotalSeconds);
-
-            var request = new YAMNetInferRequest
-            {
-                DeviceId = deviceId,
-                Timestamp = filtered.TimestampUtc.UtcDateTime.ToString("O"),
-                SampleRate = 16000,
-                Channels = 1,
-                DurationSec = filtered.Duration.TotalSeconds,
-                MaskedWaveform = backendWaveform
-            };
-
-            _log.LogInformation(
-              "Sending inference request. DeviceId={DeviceId}, SampleRate={SampleRate}, Channels={Channels}, DurationSec={DurationSec}, WaveformSamples={WaveformSamples}",
-              request.DeviceId,
-              request.SampleRate,
-              request.Channels,
-              request.DurationSec,
-              request.MaskedWaveform?.Length ?? 0);
-
-            var response = await _inferenceClient.InferAsync(endpoint, request,null, ct);
-
-            _log.LogInformation("Pipeline run completed successfully.");
-
-            var backendSample = new FilteredAudioSample(
-                SampleId: filtered.SampleId,
-                TimestampUtc: filtered.TimestampUtc,
-                SampleRate: 16000,
-                ChannelCount: 1,
-                Duration: filtered.Duration,
-                MaskedWaveform: backendWaveform,
-                ProcessingMode: filtered.ProcessingMode,
-                SourceProvider: filtered.SourceProvider,
-                DoaDeg: filtered.DoaDeg
-            );
-
-            return new AudioPipelineRunResult
-            {
-                Sample = backendSample,
-                Reason = null,
-                ResponsePayload = response
-            };
+            return await SubmitNormalizedSampleAsync(
+                filtered,
+                deviceId,
+                replayKind: "filtered",
+                successReason: "filtered_submit_ok",
+                report,
+                ct);
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId, 
-                                                                       Action<string>? report = null, CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
+            TimeSpan duration,
+            string deviceId,
+            Action<string>? report = null,
+            CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Direct-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
                 duration.TotalMilliseconds,
                 deviceId);
-            
-            void Report(string message)
-            {
-                _log.LogInformation(message);
-                report?.Invoke(message);
-            }
 
             var captured = await _capture.CaptureAsync(duration, ct);
 
@@ -169,18 +104,11 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 captured.Duration.TotalMilliseconds,
                 captured.InterleavedPcm?.Length ?? 0);
 
-            // Normalize captured audio directly to backend-ready mono 16k float waveform
             float[] directWaveform = NormalizeForBackend(
                 captured.InterleavedPcm,
                 captured.SampleRate,
                 captured.ChannelCount,
                 duration.TotalSeconds);
-
-            _log.LogInformation(
-                "Direct-submit normalization completed. OutputSamples={OutputSamples}, OutputRate={OutputRate}, OutputChannels={OutputChannels}",
-                directWaveform.Length,
-                16000,
-                1);
 
             var directSample = new FilteredAudioSample(
                 SampleId: captured.SampleId,
@@ -191,76 +119,17 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 MaskedWaveform: directWaveform,
                 ProcessingMode: "direct_identity_mask_no_vad",
                 SourceProvider: captured.SourceProvider,
-                DoaDeg: null
-            );
+                DoaDeg: null);
 
-            //  validate backend contract before request build
-            ValidateBackendWaveform(
-                directSample.MaskedWaveform,
-                directSample.SampleRate,
-                directSample.ChannelCount,
-                directSample.Duration.TotalSeconds);
-
-            var replayClip = new ReplayAudioClip
-            {
-                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(directSample.MaskedWaveform),
-                SampleRate = directSample.SampleRate,
-                Channels = directSample.ChannelCount,
-                Duration = directSample.Duration,
-                Kind = "direct"
-            };
-
-            _replayBuffer.StoreLatestProcessed(replayClip);
-
-            _log.LogInformation(
-                "Direct-submit replay clip stored. Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, Kind={Kind}",
-                replayClip.Pcm16Bytes?.Length ?? 0,
-                replayClip.SampleRate,
-                replayClip.Channels,
-                replayClip.Kind);
-
-            Report("GET /info ...");
-            var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
-
-            //  health check before infer
-            Report("GET /health ...");
-            if (!await _discovery.CheckHealthAsync(endpoint,report, ct))
-                throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");
-
-            _log.LogInformation(
-                "Direct-submit discovery resolved endpoint. Endpoint={Endpoint}",
-                endpoint);
-
-            var request = new YAMNetInferRequest
-            {
-                DeviceId = deviceId,
-                Timestamp = directSample.TimestampUtc.UtcDateTime.ToString("O"),
-                SampleRate = directSample.SampleRate,
-                Channels = directSample.ChannelCount,
-                DurationSec = directSample.Duration.TotalSeconds,
-                MaskedWaveform = directSample.MaskedWaveform
-            };
-
-            _log.LogInformation(
-                "Direct-submit sending inference request. DeviceId={DeviceId}, SampleRate={SampleRate}, Channels={Channels}, DurationSec={DurationSec}, WaveformSamples={WaveformSamples}",
-                request.DeviceId,
-                request.SampleRate,
-                request.Channels,
-                request.DurationSec,
-                request.MaskedWaveform?.Length ?? 0);
-
-            Report("POST /infer ...");
-            var response = await _inferenceClient.InferAsync(endpoint, request, report,ct);
-
-            _log.LogInformation("Direct-submit pipeline completed successfully.");
-
-            return new AudioPipelineRunResult
-            {
-                Sample = directSample,
-                Reason = "direct_submit_ok",
-                ResponsePayload = response
-            };
+            return await SubmitNormalizedSampleAsync(
+                directSample,
+                deviceId,
+                replayKind: "direct",
+                successReason: "direct_submit_ok",
+                report,
+                ct);
         }
+
         public async Task<AudioPipelineRunResult> RunTestWaveformSubmitAsync(
             string deviceId,
             Action<string>? report = null,
@@ -284,11 +153,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             const int channels = 1;
             const double durationSec = 10.0;
 
-            ValidateBackendWaveform(
-                waveform,
-                sampleRate,
-                channels,
-                durationSec);
+            ValidateBackendWaveform(waveform, sampleRate, channels, durationSec);
 
             var sample = new FilteredAudioSample(
                 SampleId: $"test_waveform_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}",
@@ -299,8 +164,38 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 MaskedWaveform: waveform,
                 ProcessingMode: "direct_test_waveform",
                 SourceProvider: nameof(WaveformGenerator),
-                DoaDeg: null
-            );
+                DoaDeg: null);
+
+            Report($"Synthetic waveform ready: {sample.MaskedWaveform.Length} samples @ {sample.SampleRate} Hz");
+
+            return await SubmitNormalizedSampleAsync(
+                sample,
+                deviceId,
+                replayKind: "test_waveform",
+                successReason: "test_waveform_ok",
+                report,
+                ct);
+        }
+
+        private async Task<AudioPipelineRunResult> SubmitNormalizedSampleAsync(
+            FilteredAudioSample sample,
+            string deviceId,
+            string replayKind,
+            string successReason,
+            Action<string>? report,
+            CancellationToken ct)
+        {
+            void Report(string message)
+            {
+                _log.LogInformation(message);
+                report?.Invoke(message);
+            }
+
+            ValidateBackendWaveform(
+                sample.MaskedWaveform,
+                sample.SampleRate,
+                sample.ChannelCount,
+                sample.Duration.TotalSeconds);
 
             var replayClip = new ReplayAudioClip
             {
@@ -308,17 +203,18 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 SampleRate = sample.SampleRate,
                 Channels = sample.ChannelCount,
                 Duration = sample.Duration,
-                Kind = "test_waveform"
+                Kind = replayKind
             };
 
             _replayBuffer.StoreLatestProcessed(replayClip);
 
             _log.LogInformation(
-                "Test-waveform replay clip stored. Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, Kind={Kind}",
+                "Replay clip stored. Kind={Kind}, Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}",
+                replayClip.Kind,
                 replayClip.Pcm16Bytes?.Length ?? 0,
                 replayClip.SampleRate,
                 replayClip.Channels,
-                replayClip.Kind);
+                replayClip.Duration.TotalMilliseconds);
 
             Report("GET /info ...");
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
@@ -337,16 +233,20 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 MaskedWaveform = sample.MaskedWaveform
             };
 
-            Report($"Synthetic waveform ready: {request.MaskedWaveform.Length} samples @ {request.SampleRate} Hz");
-
+            Report($"Waveform ready: {request.MaskedWaveform.Length} samples @ {request.SampleRate} Hz, mode={sample.ProcessingMode}");
+            Report("POST /infer ...");
             var response = await _inferenceClient.InferAsync(endpoint, request, report, ct);
 
-            _log.LogInformation("Test-waveform submit completed successfully.");
+            _log.LogInformation(
+                "Submit completed successfully. Kind={Kind}, ProcessingMode={ProcessingMode}, SourceProvider={SourceProvider}",
+                replayKind,
+                sample.ProcessingMode,
+                sample.SourceProvider);
 
             return new AudioPipelineRunResult
             {
                 Sample = sample,
-                Reason = null,
+                Reason = successReason,
                 ResponsePayload = response
             };
         }
@@ -367,24 +267,17 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             for (int i = 0; i < mono16k.Length; i++)
             {
                 float v = mono16k[i];
-
                 if (v > 1f) v = 1f;
                 else if (v < -1f) v = -1f;
-
                 v = (float)Math.Round(v, 6, MidpointRounding.AwayFromZero);
-
                 if (v > 1f) v = 1f;
                 else if (v < -1f) v = -1f;
-
                 mono16k[i] = v;
             }
 
             int expectedSamples = (int)Math.Round(16000d * durationSec, MidpointRounding.AwayFromZero);
-
             if (expectedSamples > 0 && mono16k.Length != expectedSamples)
-            {
                 Array.Resize(ref mono16k, expectedSamples);
-            }
 
             return mono16k;
         }
@@ -424,5 +317,4 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             }
         }
     }
-           
 }

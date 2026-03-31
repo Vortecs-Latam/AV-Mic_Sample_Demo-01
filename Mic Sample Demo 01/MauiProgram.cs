@@ -1,4 +1,4 @@
-﻿using Mic_Sample_Demo_01;
+using Mic_Sample_Demo_01;
 using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.PlatformsShared.Audio;
 using Mic_Sample_Demo_01.Services;
@@ -9,7 +9,6 @@ using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
-using Mic_Sample_Demo_01.Services.Ui;
 
 #if ANDROID
 using Mic_Sample_Demo_01.Android.Audio;
@@ -32,18 +31,6 @@ namespace Mic_Sample_Demo_01
                 .ConfigureMauiHandlers(handlers =>
                 {
 #if WINDOWS
-                    //Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping("KeyboardAccessibleCollectionView", (handler, view) =>
-                    //{
-                    //    handler.PlatformView.SingleSelectionFollowsFocus = false;
-                    //});
-
-                    //Microsoft.Maui.Handlers.ContentViewHandler.Mapper.AppendToMapping(nameof(Pages.Controls.CategoryChart), (handler, view) =>
-                    //{
-                    //    if (view is Pages.Controls.CategoryChart && handler.PlatformView is Microsoft.Maui.Platform.ContentPanel contentPanel)
-                    //    {
-                    //        contentPanel.IsTabStop = true;
-                    //    }
-                    //});
 #endif
                 })
                 .ConfigureFonts(fonts =>
@@ -61,12 +48,19 @@ namespace Mic_Sample_Demo_01
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
             builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
+            builder.Services.AddSingleton<IVoiceFilterProvider, AndroidNativeVoiceFilterProvider>();
             builder.Services.AddSingleton<IAudioPlaybackService, AndroidAudioPlaybackService>();
 #endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
 #endif
             builder.Services.AddSingleton<IAudioEngineProvider, MockAudioEngineProvider>();
+
+            builder.Services.AddSingleton<IVoiceFilterSelectionService, VoiceFilterSelectionService>();
+            builder.Services.AddSingleton<IVoiceFilterProvider, PassthroughVoiceFilterProvider>();
+            builder.Services.AddSingleton<IVoiceFilterProvider, SoftwareAlgo1VoiceFilterProvider>();
+            builder.Services.AddSingleton<IVoiceFilterProvider, SoftwareAlgo2VoiceFilterProvider>();
+            builder.Services.AddSingleton<VoiceFilterProviderFactory>();
 
             builder.Services.AddSingleton<AudioEngineFactory>();
             builder.Services.AddSingleton<AudioSessionService>();
@@ -79,10 +73,8 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
-            builder.Services.AddSingleton<DiagnosticsVisibilityService>();
 
             builder.Services.AddSingleton<MainPage>();
-            builder.Services.AddSingleton<DiagnosticsSettingsPage>();
 
             return builder.Build();
         }

@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 
 namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
@@ -9,6 +6,11 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
     {
         Task<FilteredAudioSample> FilterAsync(
             CapturedAudioSample input,
+            CancellationToken ct = default);
+
+        Task<FilteredAudioSample> FilterAsync(
+            CapturedAudioSample input,
+            VoiceFilterProviderKind? providerKind,
             CancellationToken ct = default);
     }
 }

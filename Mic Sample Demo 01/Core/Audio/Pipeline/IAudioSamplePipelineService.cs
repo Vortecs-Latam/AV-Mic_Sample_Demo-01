@@ -1,7 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
 {
     public interface IAudioSamplePipelineService
@@ -9,6 +5,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
         Task<AudioPipelineRunResult> RunAsync(
             TimeSpan duration,
             string deviceId,
+            Action<string>? report = null,
             CancellationToken ct = default);
 
         Task<AudioPipelineRunResult> RunDirectSubmitAsync(
