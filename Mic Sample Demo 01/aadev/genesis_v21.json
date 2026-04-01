@@ -1,0 +1,213 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter/mask -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet via IAvecionDiscoveryService + IAvecionInferenceClient"
+    },
+    "ui_rule": {
+      "principle": "extend existing UI, do not redesign architecture",
+      "preference": "native MAUI/XAML only",
+      "goal": "make runtime behavior obvious without breaking current flow"
+    }
+  },
+  "sequence": 21,
+  "version_label": "genesis_v021",
+  "timestamp_local": "2026-03-31T15:15:00",
+  "previous": "genesis_v020",
+  "current": {
+    "focus": "Voice filtering pipeline stabilization and migration toward a filter provider model while preserving direct-pipeline behavior",
+    "new_deliverable": {
+      "artifact": "AV-Mic_Sample_Demo-01-voice_filter_provider_patch_SMALL.zip",
+      "status": "delivered",
+      "purpose": "Introduce software voice filtering plus a provider-model foundation so filtered and direct submit flows behave the same except for the filter step"
+    },
+    "design_intent": {
+      "primary_requirement": "Add software-based voice filtering before masked waveform submission without depending only on native VAD",
+      "secondary_requirement": "Keep direct pipeline and filtered pipeline behaviorally aligned",
+      "architectural_upgrade": "Prepare voice filtering to be swappable by provider, similar in spirit to the audio engine provider model"
+    },
+    "target_pipeline_behavior": {
+      "direct_pipeline": "capture -> shared submit flow -> replay from submitted waveform -> response payload display",
+      "filtered_pipeline": "capture -> selected voice filter provider -> masked waveform creation -> shared submit flow -> replay from submitted waveform -> response payload display",
+      "required_invariant": "Both pipelines must use the same backend/replay/reporting path; only the filter step may differ"
+    },
+    "implemented_filtering_direction": {
+      "status": "patched at code level",
+      "summary": [
+        "Software-based voice filtering path introduced",
+        "Provider-model foundation added for future platform/native/software filter selection",
+        "Filtered submit path aligned with direct submit flow",
+        "Replay intended to come from the exact waveform submitted to backend",
+        "Response payload / infer reporting path kept shared"
+      ],
+      "provider_strategy": {
+        "selection_modes": [
+          "None",
+          "SoftwareAlgo1",
+          "SoftwareAlgo2",
+          "NativePreferred"
+        ],
+        "intent": "Allow future resolution to Android native, iOS native, Windows native, macOS native, or software providers without contaminating pipeline code"
+      }
+    },
+    "files_in_patch": [
+      "Mic Sample Demo 01/Core/Audio/Pipeline/AudioFilteringService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/IAudioFilteringService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/IAudioSamplePipelineService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/IVoiceFilterProvider.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/IVoiceFilterSelectionService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/PassthroughVoiceFilterProvider.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/SoftwareAlgo1VoiceFilterProvider.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/SoftwareAlgo2VoiceFilterProvider.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/VoiceFilterMasking.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/VoiceFilterProviderFactory.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/VoiceFilterProviderTypes.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/VoiceFilterSelectionService.cs",
+      "Mic Sample Demo 01/MauiProgram.cs",
+      "Mic Sample Demo 01/Pages/MainPage.xaml.cs",
+      "Mic Sample Demo 01/Platforms/Android/Audio/AndroidNativeVoiceFilterProvider.cs"
+    ],
+    "working_assumptions": {
+      "compile_status": "not container-verified",
+      "note": "Patch was produced as a repo-level code modification package. MAUI build/runtime verification still has to be done by the user in the real environment. Treat this iteration as implementation handoff, not confirmed runtime success."
+    },
+    "expected_runtime_checks": [
+      {
+        "priority": 1,
+        "check": "Compile/build validation",
+        "details": [
+          "Confirm new provider types/services register cleanly in MauiProgram",
+          "Confirm no interface mismatches in filtering/pipeline services",
+          "Confirm Android-specific provider file only affects Android target as intended"
+        ]
+      },
+      {
+        "priority": 2,
+        "check": "Behavioral parity between submit paths",
+        "details": [
+          "Direct submit still captures and submits normally",
+          "Filtered submit now follows same backend path",
+          "Diagnostics wording remains consistent across both paths",
+          "Replay corresponds to the waveform actually submitted in each path"
+        ]
+      },
+      {
+        "priority": 3,
+        "check": "Filtering effect validation",
+        "details": [
+          "Filtered path should audibly differ from direct path when speech is present",
+          "Masked/suppressed speech should be reflected in replay and backend payload behavior",
+          "If effect is too weak or too aggressive, thresholds/heuristics likely need tuning"
+        ]
+      },
+      {
+        "priority": 4,
+        "check": "Provider model extensibility",
+        "details": [
+          "Verify provider selection can be changed without rewriting pipeline logic",
+          "Confirm fallback behavior is sensible when native provider is unavailable",
+          "Keep the direct path independent from provider complexity except where filter step is intentionally inserted"
+        ]
+      }
+    ],
+    "known_risks": {
+      "software_filter_quality": [
+        "Signal-based software filtering will not match full native/WebRTC VAD quality",
+        "False positives may suppress non-speech loud sounds",
+        "False negatives may leave low-energy speech unmasked"
+      ],
+      "integration_risk": [
+        "Because build was not verified in-container, DI registration or interface signature mismatches remain possible",
+        "MainPage event wiring may need minor adjustment depending on current repo state",
+        "Platform-conditional inclusion may need confirmation on non-Android targets"
+      ]
+    },
+    "relationship_to_previous_work": {
+      "preserved_from_v020": [
+        "Backend discovery/health/infer path considered basically working",
+        "Replay plumbing considered basically working",
+        "Response payload display path considered basically working",
+        "UI visibility/menu work remains a separate track and is not the focus of this iteration"
+      ],
+      "advanced_in_v021": [
+        "Voice filtering moved from a single hard-wired direction toward a provider model",
+        "Filtered path was intentionally reshaped to mirror direct submit flow",
+        "Software-only fallback filtering now exists as an architectural option"
+      ]
+    },
+    "next_chat_priorities": [
+      {
+        "priority": 1,
+        "topic": "Compile and runtime verification of the provider patch",
+        "details": [
+          "Build the repo with the patched files",
+          "Fix any compile mismatches using existing repo names and structures",
+          "Do not redesign the architecture unless something is clearly broken"
+        ]
+      },
+      {
+        "priority": 2,
+        "topic": "File-by-file correction if compile/runtime errors appear",
+        "details": [
+          "Use exact file/class/method names from the repo",
+          "Prefer extending over replacing",
+          "Keep provider model intact while resolving integration issues"
+        ]
+      },
+      {
+        "priority": 3,
+        "topic": "Tune software filter heuristics",
+        "details": [
+          "Adjust thresholds/windowing if speech suppression is too weak or too aggressive",
+          "Keep output contract stable so backend/replay path remains unchanged"
+        ]
+      },
+      {
+        "priority": 4,
+        "topic": "Expand native provider coverage later",
+        "details": [
+          "Android wrapper is the first native-oriented slot",
+          "Equivalent providers can later be added for Windows, macOS, and iOS",
+          "NativePreferred should stay a selection policy, not pipeline logic"
+        ]
+      }
+    ],
+    "constraints_and_preferences": {
+      "code_style": [
+        "Do not invent new names unnecessarily",
+        "Prefer extending existing files/classes/methods over replacing them",
+        "Keep repo-aligned naming and dependency structure",
+        "Preserve behavioral parity between direct and filtered submit paths"
+      ],
+      "architecture_style": [
+        "Provider model is acceptable when it isolates variability cleanly",
+        "Do not let provider complexity leak into backend submission code",
+        "Keep replay/reporting/backend flow shared"
+      ]
+    }
+  },
+  "EOF": {
+    "latest_verified_outcome": [
+      "A code-level patch package for provider-based voice filtering has been delivered",
+      "The intended architecture now supports software and future native filter providers",
+      "The intended behavioral rule is clear: direct and filtered pipelines should be the same except for filtering before masked-wave submission",
+      "Actual compile/runtime verification still remains to be done in the user environment"
+    ],
+    "handoff_note": "In the next chat, assume this genesis represents a patch handoff, not a proven build. Start by compiling the repo with the patch, fix any exact integration errors using existing names, then validate that direct and filtered submit paths now behave identically except for the filtering step."
+  },
+  "chain_note": {
+    "how_to_continue": [
+      "Keep BOF stable unless project fundamentals change",
+      "Increment sequence and version_label on each new genesis",
+      "Move current version into previous on next iteration",
+      "Preserve the distinction between intended architecture and actually verified runtime state",
+      "Treat v021 as the provider-model voice-filtering handoff iteration"
+    ]
+  }
+}

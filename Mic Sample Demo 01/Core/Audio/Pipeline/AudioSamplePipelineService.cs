@@ -1,4 +1,4 @@
-using Mic_Sample_Demo_01.Core.Audio;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Services.Backend;
 using Microsoft.Extensions.Logging;
 
@@ -29,11 +29,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             _log = log;
         }
 
-        public async Task<AudioPipelineRunResult> RunAsync(
-            TimeSpan duration,
-            string deviceId,
-            Action<string>? report = null,
-            CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunAsync(TimeSpan duration, string deviceId, Action<string>? report = null,CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Filtered-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
@@ -56,7 +52,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 captured.Duration.TotalMilliseconds,
                 captured.InterleavedPcm?.Length ?? 0);
 
-            var filtered = await _filtering.FilterAsync(captured, ct);
+            var filtered = await _filtering.FilterAsync(captured, VoiceFilterProviderKind.NativePreferred, ct);
 
             _log.LogInformation(
                 "Filtered-submit filtering completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, MaskedSamples={MaskedSamples}, Mode={Mode}, Source={SourceProvider}",
@@ -77,11 +73,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ct);
         }
 
-        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(
-            TimeSpan duration,
-            string deviceId,
-            Action<string>? report = null,
-            CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(TimeSpan duration, string deviceId, Action<string>? report = null, CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Direct-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
@@ -130,10 +122,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ct);
         }
 
-        public async Task<AudioPipelineRunResult> RunTestWaveformSubmitAsync(
-            string deviceId,
-            Action<string>? report = null,
-            CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunTestWaveformSubmitAsync(string deviceId, Action<string>? report = null, CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Test-waveform submit started. DeviceId={DeviceId}",
@@ -177,13 +166,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ct);
         }
 
-        private async Task<AudioPipelineRunResult> SubmitNormalizedSampleAsync(
-            FilteredAudioSample sample,
-            string deviceId,
-            string replayKind,
-            string successReason,
-            Action<string>? report,
-            CancellationToken ct)
+        private async Task<AudioPipelineRunResult> SubmitNormalizedSampleAsync(FilteredAudioSample sample, string deviceId, string replayKind, string successReason, Action<string>? report, CancellationToken ct)
         {
             void Report(string message)
             {

@@ -1,0 +1,116 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline_family": [
+        "direct submit pipeline",
+        "voice-filtered submit pipeline"
+      ],
+      "goal": "Keep both submit pipelines behaviorally identical except for the voice-filtering stage inserted before masked waveform creation in the filtered path."
+    }
+  },
+  "sequence": 22,
+  "version_label": "genesis_v022",
+  "timestamp_local": "2026-03-31T15:10:00-05:00",
+  "previous": "genesis_v021",
+  "current": {
+    "focus": "Stabilize native voice filtering first; software algorithm remains fallback only.",
+    "status_summary": [
+      "A provider-model direction for voice filtering was prepared conceptually and partially patched.",
+      "Current repo state appears behind the assumed patch state; some dependencies and methods were missing in the working copy.",
+      "Compile-time issues observed include missing IAudioReplayBufferService and missing or not-landed SubmitFilteredAsync integration.",
+      "User wants to prioritize fixing native voice filtering before considering fallback to software filtering."
+    ],
+    "working_assumption": {
+      "native_first": true,
+      "software_fallback_only": true,
+      "primary_target_now": "Android native voice filtering path",
+      "secondary_targets_later": [
+        "Windows native voice filtering path",
+        "iOS native voice filtering path",
+        "macOS native voice filtering path",
+        "SoftwareAlgo1",
+        "SoftwareAlgo2"
+      ]
+    },
+    "required_behavior": {
+      "direct_pipeline": [
+        "capture fixed-duration sample",
+        "prepare waveform",
+        "validate backend payload shape",
+        "submit to backend",
+        "store exact submitted waveform for replay",
+        "show diagnostics and response payload"
+      ],
+      "filtered_pipeline": [
+        "capture fixed-duration sample",
+        "apply native voice filtering",
+        "create masked waveform",
+        "validate backend payload shape",
+        "submit to backend using same shared flow as direct pipeline",
+        "store exact submitted waveform for replay",
+        "show diagnostics and response payload"
+      ],
+      "parity_rule": "Direct and filtered pipelines must behave the same except that filtered inserts voice filtering before masked waveform creation."
+    },
+    "known_compile_integration_gaps": [
+      {
+        "issue": "IAudioReplayBufferService not found",
+        "meaning": "Patch assumed replay-buffer abstractions already existed in repo snapshot.",
+        "action": "Verify or restore IAudioReplayBufferService, AudioReplayBufferService, ReplayAudioClip, corresponding namespace/usings, and DI registration."
+      },
+      {
+        "issue": "SubmitFilteredAsync not found",
+        "meaning": "Filtered submit method is either missing from AudioSamplePipelineService or the patch did not land correctly.",
+        "action": "Add or restore SubmitFilteredAsync in AudioSamplePipelineService and wire the filtered UI button to it."
+      }
+    ],
+    "native_voice_filtering_track": {
+      "priority": 1,
+      "target": "Get existing native Android filtering/VAD path working end-to-end before introducing software fallback in actual runtime flow.",
+      "verify": [
+        "Filtered submit button invokes filtered pipeline, not direct pipeline.",
+        "Native provider is selected and resolved on Android.",
+        "Native filtering output changes replay relative to direct submit.",
+        "Backend submission still uses same infer flow as direct path.",
+        "Diagnostics identify provider and slot/health/infer outcomes."
+      ],
+      "do_not_do_yet": [
+        "Do not switch runtime default to software algorithm yet.",
+        "Do not expand provider matrix to all platforms until Android native path is stable.",
+        "Do not refactor unrelated pipeline names or interfaces."
+      ]
+    },
+    "likely_files_to_inspect_first": [
+      "Mic Sample Demo 01/Pages/MainPage.xaml.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/AudioFilteringService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/IAudioFilteringService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/Models/IAudioReplayBufferService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/AudioReplayBufferService.cs",
+      "Mic Sample Demo 01/Core/Audio/Pipeline/Models/ReplayAudioClip.cs",
+      "Mic Sample Demo 01/MauiProgram.cs",
+      "Mic Sample Demo 01/Platforms/Android/Audio/AndroidNativeVoiceFilterProvider.cs"
+    ],
+    "next_debug_order": [
+      "Compile and resolve missing types/interfaces/usings first.",
+      "Confirm filtered button handler exists and points to filtered pipeline method.",
+      "Confirm SubmitFilteredAsync exists and compiles.",
+      "Confirm DI registrations for replay service and filtering/native provider services.",
+      "Run Android test comparing direct replay vs filtered replay.",
+      "Only after native path is stable, revisit software algorithm as explicit fallback."
+    ]
+  },
+  "EOF": {
+    "artifact_history": [
+      "AV-Mic_Sample_Demo-01-voice_filter_provider_patch_SMALL.zip",
+      "genesis_v021.json"
+    ],
+    "handoff_note": "Next chat should continue from native voice filtering stabilization, not from software-first fallback. Preserve existing names where possible; extend rather than replace."
+  },
+  "chain_note": "For next genesis: increment sequence/version_label, preserve BOF, set previous to genesis_v022, summarize exact compile errors fixed, and record whether Android native voice filtering became stable before enabling any software fallback."
+}

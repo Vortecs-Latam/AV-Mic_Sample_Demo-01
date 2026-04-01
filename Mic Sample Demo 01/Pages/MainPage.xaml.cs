@@ -3,9 +3,6 @@ using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
 using System.Diagnostics;
-using Microsoft.Maui.Devices;
-
-
 
 namespace Mic_Sample_Demo_01.Pages;
 
