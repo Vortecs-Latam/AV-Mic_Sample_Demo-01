@@ -9,6 +9,7 @@ using Syncfusion.Maui.Toolkit.Hosting;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
+using Mic_Sample_Demo_01.Services.Ui;
 
 #if ANDROID
 using Mic_Sample_Demo_01.Android.Audio;
@@ -73,6 +74,9 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
+            builder.Services.AddSingleton<DiagnosticsVisibilityService>();
+            builder.Services.AddSingleton<DiagnosticsSettingsPage>();
+            builder.Services.AddSingleton<AppShell>();
 
             builder.Services.AddSingleton<MainPage>();
 

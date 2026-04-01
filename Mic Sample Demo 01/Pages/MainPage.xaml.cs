@@ -2,6 +2,7 @@ using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
+using Mic_Sample_Demo_01.Services.Ui;
 using System.Diagnostics;
 
 namespace Mic_Sample_Demo_01.Pages;
@@ -15,13 +16,15 @@ public partial class MainPage : ContentPage
     private readonly IAudioPlaybackService _playback;
     private readonly List<string> _diagnosticLines = new();
     private Stopwatch? _diagnosticStopwatch;
+    private readonly DiagnosticsVisibilityService _diagnosticsUI;
 
     public MainPage(
                     AudioSessionService audio,
                     IAudioSamplePipelineService pipeline,
                     IAudioReplayBufferService replayBuffer,
                     IWavExportService wavExport,
-                    IAudioPlaybackService playback)
+                    IAudioPlaybackService playback,
+                    DiagnosticsVisibilityService diagnosticsUI)
     {
         InitializeComponent();
         _audio = audio;
@@ -29,12 +32,15 @@ public partial class MainPage : ContentPage
         _replayBuffer = replayBuffer;
         _wavExport = wavExport;
         _playback = playback;
+        _diagnosticsUI = diagnosticsUI;
+        _diagnosticsUI.Changed += OnDiagnosticsUIChanged; 
+        ApplyDiagnosticsUI();
 
         SetSessionUiState(false);
         UpdateReplayUiState();
     }
 
-
+    
 
     private void SetSessionUiState(bool isRunning)
     {
@@ -364,5 +370,36 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
             _diagnosticLines.Add(line);
             DiagnosticsLogLbl.Text = string.Join(Environment.NewLine, _diagnosticLines);
         });
+    }
+
+    private void OnDiagnosticsUIChanged()
+    {
+        ApplyDiagnosticsUI();
+    }
+
+    private void ApplyDiagnosticsUI()
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            var options = _diagnosticsUI.Current;
+
+            SessionDiagnosticsCard.IsVisible = options.ShowSessionDiagnostics;
+            PipelineDiagnosticsCard.IsVisible = options.ShowPipelineDiagnostics;
+            BackendDiagnosticsCard.IsVisible = options.ShowBackendDiagnostics;
+            BackendLogCard.IsVisible = options.ShowBackendLog;
+        });
+    }
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _diagnosticsUI.Changed -= OnDiagnosticsUIChanged;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _diagnosticsUI.Changed -= OnDiagnosticsUIChanged;
+        _diagnosticsUI.Changed += OnDiagnosticsUIChanged;
+        ApplyDiagnosticsUI();
     }
 }
