@@ -198,17 +198,29 @@
                         <Button
                             x:Name="StopBtn"
                             Grid.Column="1"
-                            Text="Stop"
+                            Text="Cancel"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Clicked="OnStopClicked"
                             IsEnabled="False" />
                     </Grid>
 
+                    <Label
+                        x:Name="RecordProgressLbl"
+                        Text="Record sample: ready"
+                        Style="{StaticResource MutedLabelStyle}" />
+
+                    <ProgressBar
+                        x:Name="RecordProgressBar"
+                        Progress="0"
+                        ProgressColor="#22C55E"
+                        HeightRequest="8" />
+
+
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
-                            Text="Process Sample"
+                            Text="Voice Filter Submit"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
 
@@ -248,7 +260,7 @@
                     <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
                     <Button
                         x:Name="ReplayProcessedBtn"
-                        Text="Replay Processed"
+                        Text="Replay"
                         Clicked="OnReplayProcessedClicked"
                         IsEnabled="False" />
                 </VerticalStackLayout>

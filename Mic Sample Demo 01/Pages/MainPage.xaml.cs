@@ -9,22 +9,30 @@ namespace Mic_Sample_Demo_01.Pages;
 
 public partial class MainPage : ContentPage
 {
+    private static readonly TimeSpan SampleDuration = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ProgressTick = TimeSpan.FromMilliseconds(100);
+
     private readonly AudioSessionService _audio;
-    private readonly IAudioSamplePipelineService _pipeline;    
+    private readonly IAudioSamplePipelineService _pipeline;
     private readonly IAudioReplayBufferService _replayBuffer;
     private readonly IWavExportService _wavExport;
     private readonly IAudioPlaybackService _playback;
     private readonly List<string> _diagnosticLines = new();
-    private Stopwatch? _diagnosticStopwatch;
     private readonly DiagnosticsVisibilityService _diagnosticsUI;
+    private readonly List<string> _backendLogLines = new();
+
+    private Stopwatch? _diagnosticStopwatch;
+    private CancellationTokenSource? _recordCts;
+    private CapturedAudioSample? _recordedSample;
+    private bool _isRecording;
 
     public MainPage(
-                    AudioSessionService audio,
-                    IAudioSamplePipelineService pipeline,
-                    IAudioReplayBufferService replayBuffer,
-                    IWavExportService wavExport,
-                    IAudioPlaybackService playback,
-                    DiagnosticsVisibilityService diagnosticsUI)
+        AudioSessionService audio,
+        IAudioSamplePipelineService pipeline,
+        IAudioReplayBufferService replayBuffer,
+        IWavExportService wavExport,
+        IAudioPlaybackService playback,
+        DiagnosticsVisibilityService diagnosticsUI)
     {
         InitializeComponent();
         _audio = audio;
@@ -33,42 +41,52 @@ public partial class MainPage : ContentPage
         _wavExport = wavExport;
         _playback = playback;
         _diagnosticsUI = diagnosticsUI;
-        _diagnosticsUI.Changed += OnDiagnosticsUIChanged; 
+        _diagnosticsUI.Changed += OnDiagnosticsUIChanged;
         ApplyDiagnosticsUI();
 
         SetSessionUiState(false);
+        ResetRecordingUiState();
         UpdateReplayUiState();
     }
-
-    
 
     private void SetSessionUiState(bool isRunning)
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            // Buttons
             StartBtn.IsEnabled = !isRunning;
             StopBtn.IsEnabled = isRunning;
-            ProcessBtn.IsEnabled = isRunning;
-            DirectSubmitBtn.IsEnabled = isRunning;
+            ProcessBtn.IsEnabled = !isRunning && _recordedSample is not null;
+            DirectSubmitBtn.IsEnabled = !isRunning && _recordedSample is not null;
 
-            // Status text
-            StatusLbl.Text = isRunning ? "Running" : "Idle";
+            StatusLbl.Text = isRunning ? "Recording" : "Idle";
             StatusLbl.TextColor = isRunning
                 ? Color.FromArgb("#3F6F68")
                 : Color.FromArgb("#6B7280");
 
-            // Status dot
             StatusDot.Color = isRunning
-                ? Color.FromArgb("#5F8F88")
+                ? Color.FromArgb("#22C55E")
                 : Color.FromArgb("#9CA3AF");
         });
     }
 
     private async void OnStartClicked(object sender, EventArgs e)
     {
-                
-        SetSessionUiState(false);
+        if (_isRecording)
+            return;
+
+        ResetRecordedSampleState();
+        ResetDiagnostics();
+        AppendDiagnostic("Record sample requested.");
+        PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first, then voice filter if desired";
+        BackendDiagLbl.Text = "Backend diagnostics: record sample first, then submit if desired";
+
+        SetSessionUiState(true);
+        SetRecordingProgress(0d, "Record sample: starting 10-second capture...");
+
+        _recordCts?.Cancel();
+        _recordCts?.Dispose();
+        _recordCts = new CancellationTokenSource();
+        _isRecording = true;
 
         try
         {
@@ -112,32 +130,104 @@ public partial class MainPage : ContentPage
                         $"Diagnostics: SR={tick.Diagnostics.ActualSampleRateHz}, CH={tick.Diagnostics.ActualChannels}, " +
                         $"Proc={tick.Diagnostics.ProcessingMs:F1}ms, RMS={tick.Diagnostics.RmsLinear:F3}, Peak={tick.Diagnostics.PeakLinear:F3}";
                 });
-            });
+            }, _recordCts.Token);
 
-            SetSessionUiState(true);
+            await RunRecordingWorkflowAsync(_recordCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            await SafeStopAudioAsync();
+            ResetRecordedSampleState();
+            SetSessionUiState(false);
+            SetRecordingProgress(0d, "Record sample: canceled and reset");
+            DiagLbl.Text = "Diagnostics: canceled";
         }
         catch (Exception ex)
         {
+            await SafeStopAudioAsync();
+            ResetRecordedSampleState();
             SetSessionUiState(false);
+            SetRecordingProgress(0d, "Record sample: failed");
             DiagLbl.Text = $"Diagnostics: start failed - {ex.Message}";
         }
+        finally
+        {
+            _isRecording = false;
+        }
+    }
+
+    private async Task RunRecordingWorkflowAsync(CancellationToken ct)
+    {
+        var startedAt = Stopwatch.StartNew();
+
+        while (startedAt.Elapsed < SampleDuration)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            double progress = startedAt.Elapsed.TotalMilliseconds / SampleDuration.TotalMilliseconds;
+            if (progress > 1d)
+                progress = 1d;
+
+            SetRecordingProgress(progress, $"Record sample: {startedAt.Elapsed.TotalSeconds:F1}s / {SampleDuration.TotalSeconds:F0}s");
+            await Task.Delay(ProgressTick, ct);
+        }
+
+        SetRecordingProgress(1d, "Record sample: capturing recent 10-second sample...");
+        AppendDiagnostic("Record window completed. Capturing recent audio sample.");
+
+        var raw = await _audio.CaptureSampleAsync(SampleDuration, ct);
+
+        _recordedSample = new CapturedAudioSample(
+            SampleId: Guid.NewGuid().ToString("N"),
+            TimestampUtc: DateTimeOffset.UtcNow,
+            SampleRate: raw.SampleRate,
+            ChannelCount: raw.ChannelCount,
+            BitsPerSample: raw.BitsPerSample,
+            InterleavedPcm: raw.InterleavedPcm,
+            Duration: raw.Duration,
+            SourceProvider: string.IsNullOrWhiteSpace(raw.SourceProvider) ? "unknown" : raw.SourceProvider);
+
+        var replayClip = new ReplayAudioClip
+        {
+            Pcm16Bytes = AudioMath.FloatToPcm16Bytes(_recordedSample.InterleavedPcm),
+            SampleRate = _recordedSample.SampleRate,
+            Channels = _recordedSample.ChannelCount,
+            Duration = _recordedSample.Duration,
+            Kind = "record"
+        };
+
+        _replayBuffer.StoreLatestRecorded(replayClip);
+
+        await SafeStopAudioAsync();
+        SetSessionUiState(false);
+        SetRecordingProgress(1d, "Record sample: 10-second sample ready");
+        PipelineDiagLbl.Text =
+            $"Pipeline diagnostics: record ready - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
+            $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch";
+        AppendDiagnostic("Record sample completed and stored for replay / pipeline use.");
+        UpdateReplayUiState();
     }
 
     private async void OnStopClicked(object sender, EventArgs e)
     {
         StopBtn.IsEnabled = false;
-        UpdateReplayUiState();
 
         try
         {
-            await _audio.StopAsync();
+            _recordCts?.Cancel();
+            await SafeStopAudioAsync();
+            ResetRecordedSampleState();
             SetSessionUiState(false);
-            DiagLbl.Text = "Diagnostics: stopped";
+            SetRecordingProgress(0d, "Record sample: canceled and reset");
+            PipelineDiagLbl.Text = "Pipeline diagnostics: canceled and reset";
+            BackendDiagLbl.Text = "Backend diagnostics: canceled and reset";
+            DiagLbl.Text = "Diagnostics: canceled";
+            UpdateReplayUiState();
         }
         catch (Exception ex)
         {
-            SetSessionUiState(true);
-            DiagLbl.Text = $"Diagnostics: stop failed - {ex.Message}";
+            SetSessionUiState(_isRecording);
+            DiagLbl.Text = $"Diagnostics: cancel failed - {ex.Message}";
         }
     }
 
@@ -145,9 +235,9 @@ public partial class MainPage : ContentPage
     {
         try
         {
-            if (_audio.Engine is null)
+            if (_recordedSample is null)
             {
-                PipelineDiagLbl.Text = "Pipeline diagnostics: start session first before processing sample";
+                PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first before voice filtering";
                 return;
             }
 
@@ -155,10 +245,10 @@ public partial class MainPage : ContentPage
             DiagnosticsLogLbl.Text = string.Empty;
 
             ReplayProcessedBtn.IsEnabled = false;
-            PipelineDiagLbl.Text = "Pipeline diagnostics: running capture/filter pipeline...";
+            PipelineDiagLbl.Text = "Pipeline diagnostics: running voice filter pipeline on recorded sample...";
 
             var result = await _pipeline.RunAsync(
-                TimeSpan.FromSeconds(10),
+                _recordedSample,
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog,
                 ct: CancellationToken.None);
@@ -166,7 +256,7 @@ public partial class MainPage : ContentPage
             if (!result.HasOutput || result.Sample is null)
             {
                 PipelineDiagLbl.Text =
-                    $"Pipeline diagnostics: filtered submit finished without output ({result.Reason ?? "no reason"})";
+                    $"Pipeline diagnostics: voice filter finished without output ({result.Reason ?? "no reason"})";
                 UpdateReplayUiState();
                 return;
             }
@@ -179,7 +269,7 @@ public partial class MainPage : ContentPage
             var clip = _replayBuffer.GetLatestProcessed();
 
             PipelineDiagLbl.Text =
-                $"Pipeline diagnostics: filtered submit ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"Pipeline diagnostics: voice filter ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch, " +
                 $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
 
@@ -195,8 +285,8 @@ public partial class MainPage : ContentPage
                              clip.Pcm16Bytes.Length > 0;
 
             PipelineDiagLbl.Text = hasReplay
-                ? $"Pipeline diagnostics: filtered submit failed after replay became available - {ex.Message}"
-                : $"Pipeline diagnostics: filtered submit failed before replay was available - {ex.Message}";
+                ? $"Pipeline diagnostics: voice filter failed after replay became available - {ex.Message}"
+                : $"Pipeline diagnostics: voice filter failed before replay was available - {ex.Message}";
         }
     }
 
@@ -204,19 +294,19 @@ public partial class MainPage : ContentPage
     {
         try
         {
-            if (_audio.Engine is null)
+            if (_recordedSample is null)
             {
-                DiagnosticsLogLbl.Text = "Backend diagnostics: start session first before direct submit";
+                DiagnosticsLogLbl.Text = "Backend diagnostics: record sample first before direct submit";
                 return;
             }
 
             _backendLogLines.Clear();
             DiagnosticsLogLbl.Text = string.Empty;
 
-            BackendDiagLbl.Text = "Backend diagnostics: running direct submit (no VAD)...";
+            BackendDiagLbl.Text = "Backend diagnostics: running direct submit on recorded sample...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
-                TimeSpan.FromSeconds(10),
+                _recordedSample,
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog);
 
@@ -224,13 +314,14 @@ public partial class MainPage : ContentPage
             {
                 BackendDiagLbl.Text =
                     $"Backend diagnostics: direct submit finished without output ({result.Reason ?? "no reason"})";
-                    UpdateReplayUiState();
-                    return;
+                UpdateReplayUiState();
+                return;
             }
+
             await DisplayAlertAsync(
-                    "Infer Response",
-                    string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
-                    "OK");
+                "Infer Response",
+                string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
+                "OK");
 
             var clip = _replayBuffer.GetLatestProcessed();
 
@@ -258,69 +349,69 @@ public partial class MainPage : ContentPage
     }
 
     private async void OnTestWaveformSubmitClicked(object sender, EventArgs e)
-{
-    try
-    {
-        TestWaveformSubmitBtn.IsEnabled = false;
-
-        _backendLogLines.Clear();
-        DiagnosticsLogLbl.Text = string.Empty;
-
-        BackendDiagLbl.Text = "Backend diagnostics: running synthetic test waveform submit...";
-
-        var result = await _pipeline.RunTestWaveformSubmitAsync(
-            deviceId: DeviceInfo.Name,
-            report: AppendBackendLog,
-            ct: CancellationToken.None);
-
-        await DisplayAlertAsync(
-            "Infer Response",
-            string.IsNullOrWhiteSpace(result.ResponsePayload)
-                ? "<null>"
-                : result.ResponsePayload,
-            "OK");
-
-        var clip = _replayBuffer.GetLatestProcessed();
-
-        BackendDiagLbl.Text =
-            $"Backend diagnostics: synthetic submit ok - " +
-            $"{result.Sample?.Duration.TotalMilliseconds:F0} ms, " +
-            $"{result.Sample?.SampleRate} Hz, " +
-            $"{result.Sample?.ChannelCount} ch, " +
-            $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
-
-        UpdateReplayUiState();
-    }
-    catch (Exception ex)
-    {
-        BackendDiagLbl.Text = $"Backend diagnostics: synthetic submit failed - {ex.Message}";
-        UpdateReplayUiState();
-    }
-    finally
-    {
-        TestWaveformSubmitBtn.IsEnabled = true;
-    }
-}
-
-private async void OnReplayProcessedClicked(object sender, EventArgs e)
     {
         try
         {
+            TestWaveformSubmitBtn.IsEnabled = false;
+
+            _backendLogLines.Clear();
+            DiagnosticsLogLbl.Text = string.Empty;
+
+            BackendDiagLbl.Text = "Backend diagnostics: running synthetic test waveform submit...";
+
+            var result = await _pipeline.RunTestWaveformSubmitAsync(
+                deviceId: DeviceInfo.Name,
+                report: AppendBackendLog,
+                ct: CancellationToken.None);
+
+            await DisplayAlertAsync(
+                "Infer Response",
+                string.IsNullOrWhiteSpace(result.ResponsePayload)
+                    ? "<null>"
+                    : result.ResponsePayload,
+                "OK");
+
             var clip = _replayBuffer.GetLatestProcessed();
+
+            BackendDiagLbl.Text =
+                $"Backend diagnostics: synthetic submit ok - " +
+                $"{result.Sample?.Duration.TotalMilliseconds:F0} ms, " +
+                $"{result.Sample?.SampleRate} Hz, " +
+                $"{result.Sample?.ChannelCount} ch, " +
+                $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
+
+            UpdateReplayUiState();
+        }
+        catch (Exception ex)
+        {
+            BackendDiagLbl.Text = $"Backend diagnostics: synthetic submit failed - {ex.Message}";
+            UpdateReplayUiState();
+        }
+        finally
+        {
+            TestWaveformSubmitBtn.IsEnabled = true;
+        }
+    }
+
+    private async void OnReplayProcessedClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var clip = _replayBuffer.GetLatestAvailable();
             if (clip is null || clip.Pcm16Bytes is null || clip.Pcm16Bytes.Length == 0)
             {
-                PipelineDiagLbl.Text = "Diagnostics: no processed clip available";
+                PipelineDiagLbl.Text = "Diagnostics: no replay clip available";
                 UpdateReplayUiState();
                 return;
             }
 
             string filePath = await _wavExport.ExportAsync(
                 clip,
-                $"processed_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}.wav");
+                $"{clip.Kind}_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}.wav");
 
             await _playback.PlayFileAsync(filePath);
 
-            PipelineDiagLbl.Text = $"Diagnostics: replaying processed clip ({clip.SampleRate} Hz, {clip.Channels} ch)";
+            PipelineDiagLbl.Text = $"Diagnostics: replaying {clip.Kind} clip ({clip.SampleRate} Hz, {clip.Channels} ch)";
         }
         catch (Exception ex)
         {
@@ -328,7 +419,6 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
         }
     }
 
-    private readonly List<string> _backendLogLines = new();
     private void AppendBackendLog(string message)
     {
         MainThread.BeginInvokeOnMainThread(() =>
@@ -340,14 +430,65 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
 
     private void UpdateReplayUiState()
     {
-        var processed = _replayBuffer.GetLatestProcessed();
+        var clip = _replayBuffer.GetLatestAvailable();
 
         bool hasReplay =
-            processed is not null &&
-            processed.Pcm16Bytes is not null &&
-            processed.Pcm16Bytes.Length > 0;
+            clip is not null &&
+            clip.Pcm16Bytes is not null &&
+            clip.Pcm16Bytes.Length > 0;
 
         ReplayProcessedBtn.IsEnabled = hasReplay;
+        ReplayProcessedBtn.Text = hasReplay
+            ? $"Replay {GetReplayTitle(clip.Kind)}"
+            : "Replay";
+
+        ProcessBtn.IsEnabled = !_isRecording && _recordedSample is not null;
+        DirectSubmitBtn.IsEnabled = !_isRecording && _recordedSample is not null;
+    }
+
+    private static string GetReplayTitle(string? kind)
+    {
+        return kind switch
+        {
+            "record" => "Record",
+            "voice_filtered" => "Voice Filtered",
+            "direct_submit" => "Direct Submit",
+            "test_waveform_submit" => "Test Waveform",
+            _ => "Sample"
+        };
+    }
+
+    private void ResetRecordedSampleState()
+    {
+        _recordedSample = null;
+        _replayBuffer.Clear();
+        UpdateReplayUiState();
+    }
+
+    private void ResetRecordingUiState()
+    {
+        RecordProgressBar.Progress = 0;
+        RecordProgressLbl.Text = "Record sample: ready";
+    }
+
+    private void SetRecordingProgress(double progress, string statusText)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            RecordProgressBar.Progress = progress;
+            RecordProgressLbl.Text = statusText;
+        });
+    }
+
+    private async Task SafeStopAudioAsync()
+    {
+        try
+        {
+            await _audio.StopAsync();
+        }
+        catch
+        {
+        }
     }
 
     private void ResetDiagnostics()
@@ -389,6 +530,7 @@ private async void OnReplayProcessedClicked(object sender, EventArgs e)
             BackendLogCard.IsVisible = options.ShowBackendLog;
         });
     }
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();

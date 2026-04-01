@@ -1,4 +1,5 @@
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
+using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
 using Microsoft.Extensions.Logging;
 
@@ -29,7 +30,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             _log = log;
         }
 
-        public async Task<AudioPipelineRunResult> RunAsync(TimeSpan duration, string deviceId, Action<string>? report = null,CancellationToken ct = default)
+        public async Task<AudioPipelineRunResult> RunAsync(TimeSpan duration, string deviceId, Action<string>? report = null, CancellationToken ct = default)
         {
             _log.LogInformation(
                 "Filtered-submit pipeline started. DurationMs={DurationMs}, DeviceId={DeviceId}",
@@ -37,15 +38,16 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 deviceId);
 
             var captured = await _capture.CaptureAsync(duration, ct);
+            return await RunAsync(captured, deviceId, report, ct);
+        }
 
-            if (captured.Duration < TimeSpan.FromSeconds(duration.TotalSeconds * 0.98))
-            {
-                throw new InvalidOperationException(
-                    $"Captured duration too short. Requested {duration.TotalSeconds:F2}s, got {captured.Duration.TotalSeconds:F2}s.");
-            }
+        public async Task<AudioPipelineRunResult> RunAsync(CapturedAudioSample captured, string deviceId, Action<string>? report = null, CancellationToken ct = default)
+        {
+            if (captured.InterleavedPcm is null || captured.InterleavedPcm.Length == 0)
+                throw new InvalidOperationException("Captured sample contains no PCM data.");
 
             _log.LogInformation(
-                "Filtered-submit capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
+                "Filtered-submit capture ready. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
                 captured.SampleId,
                 captured.SampleRate,
                 captured.ChannelCount,
@@ -67,7 +69,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return await SubmitNormalizedSampleAsync(
                 filtered,
                 deviceId,
-                replayKind: "filtered",
+                replayKind: "voice_filtered",
                 successReason: "filtered_submit_ok",
                 report,
                 ct);
@@ -81,15 +83,13 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 deviceId);
 
             var captured = await _capture.CaptureAsync(duration, ct);
+            return await RunDirectSubmitAsync(captured, deviceId, report, ct);
+        }
 
-            if (captured.Duration < TimeSpan.FromSeconds(duration.TotalSeconds * 0.98))
-            {
-                throw new InvalidOperationException(
-                    $"Captured duration too short. Requested {duration.TotalSeconds:F2}s, got {captured.Duration.TotalSeconds:F2}s.");
-            }
-
+        public async Task<AudioPipelineRunResult> RunDirectSubmitAsync(CapturedAudioSample captured, string deviceId, Action<string>? report = null, CancellationToken ct = default)
+        {
             _log.LogInformation(
-                "Direct-submit capture completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
+                "Direct-submit capture ready. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
                 captured.SampleId,
                 captured.SampleRate,
                 captured.ChannelCount,
@@ -100,7 +100,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 captured.InterleavedPcm,
                 captured.SampleRate,
                 captured.ChannelCount,
-                duration.TotalSeconds);
+                captured.Duration.TotalSeconds);
 
             var directSample = new FilteredAudioSample(
                 SampleId: captured.SampleId,
@@ -116,7 +116,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return await SubmitNormalizedSampleAsync(
                 directSample,
                 deviceId,
-                replayKind: "direct",
+                replayKind: "direct_submit",
                 successReason: "direct_submit_ok",
                 report,
                 ct);
@@ -160,7 +160,7 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             return await SubmitNormalizedSampleAsync(
                 sample,
                 deviceId,
-                replayKind: "test_waveform",
+                replayKind: "test_waveform_submit",
                 successReason: "test_waveform_ok",
                 report,
                 ct);
