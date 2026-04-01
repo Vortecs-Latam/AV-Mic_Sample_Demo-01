@@ -1,0 +1,137 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "record -> replay -> (filter | direct) -> submit",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 25,
+  "version_label": "genesis_v025",
+  "timestamp_local": "2026-04-01T15:40:00",
+  "previous": "genesis_v024",
+  "current": {
+    "focus": "Voice filtering stabilization (native-first) + pipeline correctness + investor-flow alignment",
+
+    "status_summary": {
+      "record_flow": "STABLE (10s capture + progress bar + replay)",
+      "replay_record": "WORKING",
+      "voice_filter_local": "IMPLEMENTED (decoupled from backend)",
+      "voice_filter_native": "UNSTABLE / UNDER VALIDATION",
+      "direct_submit": "WORKING (uses last available sample)",
+      "pipeline_decoupling": "COMPLETED (filter no longer triggers submit)",
+      "ui_behavior": "UPDATED (record-first, buttons enabled correctly)"
+    },
+
+    "current_pipeline_behavior": {
+      "record": "Captures 10s sample and stores as _recordedSample",
+      "replay": "Uses replay buffer (record | voice_filtered | direct_submit)",
+      "voice_filter": "Runs locally via IAudioFilteringService.FilterAsync(...)",
+      "filter_output": "Replaces _recordedSample ONLY on success",
+      "filter_failure": "Preserves previous sample for submit",
+      "submit": "RunDirectSubmitAsync(_recordedSample) always uses last valid sample",
+      "submit_replay": "Stored ONLY after successful backend response"
+    },
+
+    "confirmed_fixed_issues": [
+      "Voice filtering decoupled from backend submission",
+      "Replay buffer correctly reflects pipeline stage",
+      "Submit uses last available sample (raw or filtered)",
+      "Buttons correctly enabled after recording (fixed _isRecording timing)",
+      "Submit replay only stored after successful backend call"
+    ],
+
+    "known_remaining_risks": [
+      "Native voice filtering provider may fail silently or return empty waveform",
+      "Provider selection (NativePreferred) may not resolve expected implementation",
+      "FilteredAudioSample model inconsistencies across files",
+      "Potential mismatch between filtering output and backend expectations",
+      "Lack of clear diagnostics for native filtering failure root cause"
+    ],
+
+    "critical_priority": {
+      "name": "Voice Filtering MUST WORK",
+      "reason": "Investor-critical component (privacy + local processing claim)",
+      "requirement": "Reliable local filtering with replay proof and backend compatibility"
+    },
+
+    "next_debug_targets": [
+      {
+        "area": "Provider Selection",
+        "check": "Ensure NativePreferred actually selects native provider",
+        "risk": "Fallback provider being used unintentionally"
+      },
+      {
+        "area": "Filtering Input",
+        "check": "Validate captured.InterleavedPcm, sample rate, channels before filtering",
+        "risk": "Invalid input causing native failure"
+      },
+      {
+        "area": "Native Provider Execution",
+        "check": "Confirm native layer is invoked and returns data",
+        "risk": "Silent failure or empty output"
+      },
+      {
+        "area": "Filtering Output",
+        "check": "Ensure MaskedWaveform is non-null and non-empty",
+        "risk": "Pipeline continues with invalid data"
+      },
+      {
+        "area": "Replay Validation",
+        "check": "Replay filtered sample to confirm transformation",
+        "risk": "False positives (filter did nothing)"
+      },
+      {
+        "area": "Diagnostics",
+        "check": "Capture detailed logs from filtering stage",
+        "risk": "Inability to isolate native failure"
+      }
+    ],
+
+    "fallback_strategy": {
+      "goal": "Guarantee working voice filtering for demo",
+      "approach": [
+        "Keep native provider as preferred",
+        "Introduce software filtering provider (algorithm-based)",
+        "Allow provider selection via configuration",
+        "Optional: auto fallback if native fails"
+      ],
+      "constraint": "No change to pipeline contract or UI behavior"
+    },
+
+    "ui_direction": {
+      "current_mode": "debug-oriented (manual control)",
+      "target_mode": "investor mode (start/stop, continuous pipeline)",
+      "planned_changes": [
+        "Remove manual filter and submit buttons",
+        "Continuous filtering + submission during recording",
+        "Single replay (latest sample)",
+        "Optional diagnostics panel (hidden by default)",
+        "Add pipeline stage indicator"
+      ]
+    },
+
+    "constraints": [
+      "NO renaming of existing classes/interfaces",
+      "ONLY extend existing code",
+      "Preserve provider model",
+      "Preserve diagnostics logging",
+      "Keep pipeline stages decoupled",
+      "Maintain replay buffer as single source of playback truth"
+    ]
+  },
+  "EOF": {
+    "next_focus": [
+      "Stabilize native voice filtering (provider, input, output validation)",
+      "Add deep diagnostics to filtering stage",
+      "Validate filtered waveform correctness via replay",
+      "Implement software fallback filtering provider (if needed)",
+      "Ensure backend compatibility with filtered output",
+      "Prepare transition to continuous pipeline (start/stop model)"
+    ]
+  }
+}

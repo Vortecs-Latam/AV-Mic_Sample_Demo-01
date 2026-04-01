@@ -39,7 +39,7 @@ namespace Mic_Sample_Demo_01.Android.Audio
             int samplesPerFrame = sampleRate * frameDurationMs / 1000;
             int bytesPerFrame = samplesPerFrame * bytesPerSample;
 
-            if (WebRtcVadNative.ValidRateAndFrameLength(sampleRate, samplesPerFrame) != 1)
+            if (WebRtcVadNative.ValidRateAndFrameLength(sampleRate, samplesPerFrame) != 0)
                 throw new InvalidOperationException($"Invalid VAD format: rate={sampleRate}, frameSamples={samplesPerFrame}");
 
             int totalFrames = pcm16Mono16Khz.Length / bytesPerFrame;
