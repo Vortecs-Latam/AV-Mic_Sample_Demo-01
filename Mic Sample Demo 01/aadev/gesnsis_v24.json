@@ -1,0 +1,117 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "record -> replay -> (filter | direct) -> submit",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 24,
+  "version_label": "genesis_v024",
+  "timestamp_local": "2026-03-31T16:10:00",
+  "previous": "genesis_v023",
+  "current": {
+    "focus": "Start/Cancel refactor + record-first pipeline + offline debugging",
+
+    "status_summary": {
+      "record_flow": "IMPLEMENTED (10s capture with progress bar)",
+      "replay_record": "EXPECTED WORKING",
+      "voice_filter": "PARTIALLY WORKING (suspected backend coupling issue)",
+      "direct_submit": "FAILING (EXPECTED due to backend offline)",
+      "ui_behavior": "UPDATED (Start → record, Cancel → reset)"
+    },
+
+    "new_behavior_contract": {
+      "start": "records fixed 10-second sample",
+      "cancel": "stops and resets full session state",
+      "replay": "available after recording, before any processing",
+      "voice_filter": "should operate locally on recorded sample",
+      "direct_submit": "uses recorded sample, backend-dependent"
+    },
+
+    "intended_pipeline": [
+      "Start pressed",
+      "10s capture begins",
+      "UI green progress bar grows (0 → 100%)",
+      "recorded sample stored in memory",
+      "Replay enabled (stage: record)",
+      "User can:",
+      "- replay recorded sample",
+      "- apply voice filtering",
+      "- submit directly (will fail if backend offline)"
+    ],
+
+    "expected_replay_stages": [
+      "Replay Record",
+      "Replay Voice Filtered",
+      "Replay Direct Submit"
+    ],
+
+    "confirmed_post_patch_issues": [
+      "Voice filtering submit failing even before expected backend failure",
+      "Direct submit failing (expected due to backend offline)",
+      "Potential coupling between filtering and backend submission",
+      "Possible missing separation between processing stages",
+      "Unclear if recorded sample is reused correctly across actions"
+    ],
+
+    "debug_targets_next_chat": [
+      {
+        "area": "Recorded Sample",
+        "check": "Ensure recorded.InterleavedPcm is populated and reused",
+        "risk": "Null or empty sample breaks all downstream steps"
+      },
+      {
+        "area": "Voice Filtering",
+        "check": "Ensure CreateMaskedWaveformAsync does NOT call backend",
+        "risk": "Filtering path incorrectly chained to SubmitNormalizedSampleAsync"
+      },
+      {
+        "area": "Pipeline Separation",
+        "check": "Verify filter, normalize, and submit are independent steps",
+        "risk": "RunAsync / RunDirectSubmitAsync still tightly coupled"
+      },
+      {
+        "area": "Replay Buffer",
+        "check": "Ensure replay is updated after record and after filter",
+        "risk": "Replay failure misinterpreted as pipeline failure"
+      },
+      {
+        "area": "UI Handlers",
+        "check": "Ensure buttons reuse stored sample, not re-capture",
+        "risk": "Old flow still active (capture on each action)"
+      },
+      {
+        "area": "Diagnostics",
+        "check": "Capture exact exception messages in UI",
+        "risk": "Silent failures hiding root cause"
+      }
+    ],
+
+    "likely_root_cause": [
+      "Voice filtering path still ends in backend submission",
+      "Pipeline methods not fully decoupled after patch",
+      "Recorded sample not consistently reused across actions"
+    ],
+
+    "constraints": [
+      "NO renaming of existing classes/interfaces",
+      "ONLY extensions allowed",
+      "Maintain provider model integrity",
+      "Preserve diagnostics logging"
+    ]
+  },
+  "EOF": {
+    "next_focus": [
+      "Decouple voice filtering from backend submission",
+      "Stabilize record → replay → filter → replay flow",
+      "Ensure recorded sample reuse across all actions",
+      "Keep backend submission optional and isolated",
+      "Verify replay buffer correctness per stage"
+    ]
+  }
+}
