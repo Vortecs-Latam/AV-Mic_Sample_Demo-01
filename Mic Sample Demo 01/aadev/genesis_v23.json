@@ -1,0 +1,119 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 23,
+  "version_label": "genesis_v023",
+  "timestamp_local": "2026-03-31T15:30:00",
+  "previous": "genesis_v022",
+  "current": {
+    "focus": "Diagnostics visibility + navigation stabilization",
+
+    "status_summary": {
+      "audio_pipeline": "WORKING (capture, replay, masked waveform, submit)",
+      "backend_integration": "WORKING (health, infer, diagnostics visible)",
+      "ui_navigation": "PARTIALLY WORKING (Shell + settings page exist, DI issues detected)",
+      "diagnostics_visibility": "PARTIALLY IMPLEMENTED (service exists, MainPage binding completed in this iteration)"
+    },
+
+    "implemented_now": [
+      "DiagnosticsVisibilityService analyzed and confirmed using Action event pattern",
+      "MainPage.xaml contains 4 diagnostics cards with correct x:Name bindings",
+      "MainPage.xaml.cs updated to:",
+      "- inject DiagnosticsVisibilityService",
+      "- store service in private field",
+      "- subscribe to Changed event (Action delegate)",
+      "- apply visibility on startup",
+      "- map service flags to UI cards",
+      "Correct handler signature enforced: void OnDiagnosticsUIChanged()"
+    ],
+
+    "visibility_mapping": {
+      "ShowSessionDiagnostics": "SessionDiagnosticsCard.IsVisible",
+      "ShowPipelineDiagnostics": "PipelineDiagnosticsCard.IsVisible",
+      "ShowBackendDiagnostics": "BackendDiagnosticsCard.IsVisible",
+      "ShowBackendLog": "BackendLogCard.IsVisible"
+    },
+
+    "service_contract": {
+      "event_type": "Action",
+      "event_name": "Changed",
+      "current_property": "DiagnosticsVisibilityOptions Current",
+      "trigger": "Changed?.Invoke() on any setter"
+    },
+
+    "confirmed_working_logic": [
+      "Service persists values via Preferences",
+      "Service raises Changed event on update",
+      "MainPage reacts and updates UI visibility"
+    ],
+
+    "remaining_issues": [
+      "DiagnosticsSettingsPage navigation may fail due to missing DI registrations",
+      "AppShell instantiated manually in SplashIntroPage (bypasses DI)",
+      "DiagnosticsSettingsPage may fail if service not injected via DI",
+      "MainPage event lifecycle not fully safe (constructor subscription vs OnAppearing pattern)",
+      "Backend log and diagnostic log share same label (potential overwrite conflict)"
+    ],
+
+    "required_next_fixes": [
+      {
+        "area": "DI",
+        "actions": [
+          "Register DiagnosticsVisibilityService as Singleton",
+          "Register DiagnosticsSettingsPage",
+          "Register AppShell"
+        ]
+      },
+      {
+        "area": "Navigation",
+        "actions": [
+          "Replace new AppShell() with DI-resolved instance",
+          "Ensure Shell route resolves via DI"
+        ]
+      },
+      {
+        "area": "Lifecycle",
+        "actions": [
+          "Move Changed subscription to OnAppearing",
+          "Unsubscribe in OnDisappearing"
+        ]
+      },
+      {
+        "area": "UI Consistency",
+        "actions": [
+          "Separate backend log vs diagnostic log rendering targets",
+          "Optional: default hidden state for diagnostics cards"
+        ]
+      }
+    ],
+
+    "diagnostics_ui_state": {
+      "cards_present": true,
+      "bindings_active": true,
+      "runtime_toggle": "EXPECTED WORKING after this iteration"
+    },
+
+    "known_risks": [
+      "Android runtime may throw Java exception if DI fails for Settings page",
+      "Manual Shell instantiation breaks service injection chain",
+      "Event leak possible if not unsubscribed"
+    ]
+  },
+  "EOF": {
+    "next_focus": [
+      "Fix DI + navigation crash",
+      "Stabilize Settings page behavior",
+      "Finalize diagnostics toggle UX",
+      "Optional: UI beautification layer integration"
+    ]
+  }
+}
