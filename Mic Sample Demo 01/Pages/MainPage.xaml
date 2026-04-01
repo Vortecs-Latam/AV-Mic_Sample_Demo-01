@@ -161,7 +161,6 @@
         <VerticalStackLayout Padding="20" Spacing="0">
 
             <VerticalStackLayout Spacing="4" Margin="0,0,0,18">
-                
                 <Label Text="Capture, local diagnostics, pipeline processing, and backend submission." Style="{StaticResource SubtitleStyle}" />
             </VerticalStackLayout>
 
@@ -215,19 +214,18 @@
                         ProgressColor="#22C55E"
                         HeightRequest="8" />
 
-
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
-                            Text="Voice Filter Submit"
+                            Text="Voice Filtering"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
 
                         <Button
                             x:Name="DirectSubmitBtn"
                             Grid.Column="1"
-                            Text="Direct Submit"
+                            Text="Submit to Backend"
                             Clicked="OnDirectSubmitClicked"
                             IsEnabled="False" />
                     </Grid>

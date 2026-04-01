@@ -153,6 +153,8 @@ public partial class MainPage : ContentPage
         finally
         {
             _isRecording = false;
+            SetSessionUiState(false);
+            UpdateReplayUiState();
         }
     }
 
@@ -199,8 +201,8 @@ public partial class MainPage : ContentPage
         _replayBuffer.StoreLatestRecorded(replayClip);
 
         await SafeStopAudioAsync();
-        SetSessionUiState(false);
         SetRecordingProgress(1d, "Record sample: 10-second sample ready");
+        
         PipelineDiagLbl.Text =
             $"Pipeline diagnostics: record ready - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
             $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch";
@@ -245,34 +247,31 @@ public partial class MainPage : ContentPage
             DiagnosticsLogLbl.Text = string.Empty;
 
             ReplayProcessedBtn.IsEnabled = false;
-            PipelineDiagLbl.Text = "Pipeline diagnostics: running voice filter pipeline on recorded sample...";
+            PipelineDiagLbl.Text = "Pipeline diagnostics: running voice filtering on recorded sample...";
 
-            var result = await _pipeline.RunAsync(
+            var filtered = await _pipeline.FilterRecordedSampleAsync(
                 _recordedSample,
-                deviceId: DeviceInfo.Name,
                 report: AppendBackendLog,
                 ct: CancellationToken.None);
 
-            if (!result.HasOutput || result.Sample is null)
-            {
-                PipelineDiagLbl.Text =
-                    $"Pipeline diagnostics: voice filter finished without output ({result.Reason ?? "no reason"})";
-                UpdateReplayUiState();
-                return;
-            }
-
-            await DisplayAlertAsync(
-                "Infer Response",
-                string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
-                "OK");
+            _recordedSample = new CapturedAudioSample(
+                SampleId: filtered.SampleId,
+                TimestampUtc: filtered.TimestampUtc,
+                SampleRate: filtered.SampleRate,
+                ChannelCount: filtered.ChannelCount,
+                BitsPerSample: 16,
+                InterleavedPcm: filtered.MaskedWaveform,
+                Duration: filtered.Duration,
+                SourceProvider: string.IsNullOrWhiteSpace(filtered.SourceProvider) ? "voice_filtered" : filtered.SourceProvider);
 
             var clip = _replayBuffer.GetLatestProcessed();
 
             PipelineDiagLbl.Text =
-                $"Pipeline diagnostics: voice filter ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
-                $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch, " +
+                $"Pipeline diagnostics: voice filter ok - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
+                $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch, " +
                 $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
 
+            BackendDiagLbl.Text = "Backend diagnostics: filtered sample ready for submit";
             UpdateReplayUiState();
         }
         catch (Exception ex)
@@ -285,7 +284,7 @@ public partial class MainPage : ContentPage
                              clip.Pcm16Bytes.Length > 0;
 
             PipelineDiagLbl.Text = hasReplay
-                ? $"Pipeline diagnostics: voice filter failed after replay became available - {ex.Message}"
+                ? $"Pipeline diagnostics: voice filter failed, previous sample still available - {ex.Message}"
                 : $"Pipeline diagnostics: voice filter failed before replay was available - {ex.Message}";
         }
     }
@@ -296,14 +295,14 @@ public partial class MainPage : ContentPage
         {
             if (_recordedSample is null)
             {
-                DiagnosticsLogLbl.Text = "Backend diagnostics: record sample first before direct submit";
+                BackendDiagLbl.Text = "Backend diagnostics: record sample first before submit";
                 return;
             }
 
             _backendLogLines.Clear();
             DiagnosticsLogLbl.Text = string.Empty;
 
-            BackendDiagLbl.Text = "Backend diagnostics: running direct submit on recorded sample...";
+            BackendDiagLbl.Text = "Backend diagnostics: submitting last available sample...";
 
             var result = await _pipeline.RunDirectSubmitAsync(
                 _recordedSample,
@@ -313,7 +312,7 @@ public partial class MainPage : ContentPage
             if (!result.HasOutput || result.Sample is null)
             {
                 BackendDiagLbl.Text =
-                    $"Backend diagnostics: direct submit finished without output ({result.Reason ?? "no reason"})";
+                    $"Backend diagnostics: submit finished without output ({result.Reason ?? "no reason"})";
                 UpdateReplayUiState();
                 return;
             }
@@ -326,7 +325,7 @@ public partial class MainPage : ContentPage
             var clip = _replayBuffer.GetLatestProcessed();
 
             BackendDiagLbl.Text =
-                $"Backend diagnostics: direct submit ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
+                $"Backend diagnostics: submit ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch, " +
                 $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
 
@@ -341,8 +340,8 @@ public partial class MainPage : ContentPage
                 clip.Pcm16Bytes.Length > 0;
 
             BackendDiagLbl.Text = hasReplay
-                ? $"Backend diagnostics: direct submit failed after replay became available - {ex.Message}"
-                : $"Backend diagnostics: direct submit failed before replay was available - {ex.Message}";
+                ? $"Backend diagnostics: submit failed, previous replay still available - {ex.Message}"
+                : $"Backend diagnostics: submit failed before replay was available - {ex.Message}";
 
             UpdateReplayUiState();
         }
@@ -452,7 +451,7 @@ public partial class MainPage : ContentPage
         {
             "record" => "Record",
             "voice_filtered" => "Voice Filtered",
-            "direct_submit" => "Direct Submit",
+            "direct_submit" => "Actual Submitted",
             "test_waveform_submit" => "Test Waveform",
             _ => "Sample"
         };

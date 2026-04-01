@@ -32,5 +32,10 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             string deviceId,
             Action<string>? report = null,
             CancellationToken ct = default);
+
+        Task<FilteredAudioSample> FilterRecordedSampleAsync(
+            CapturedAudioSample captured,
+            Action<string>? report = null,
+            CancellationToken ct = default);
     }
 }

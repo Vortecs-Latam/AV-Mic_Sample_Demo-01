@@ -166,6 +166,66 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 ct);
         }
 
+        public async Task<FilteredAudioSample> FilterRecordedSampleAsync(CapturedAudioSample captured, Action<string>? report = null, CancellationToken ct = default)
+        {
+            if (captured.InterleavedPcm is null || captured.InterleavedPcm.Length == 0)
+                throw new InvalidOperationException("Captured sample contains no PCM data.");
+
+            void Report(string message)
+            {
+                _log.LogInformation(message);
+                report?.Invoke(message);
+            }
+
+            _log.LogInformation(
+                "Filter-only pipeline started. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, Samples={Samples}",
+                captured.SampleId,
+                captured.SampleRate,
+                captured.ChannelCount,
+                captured.Duration.TotalMilliseconds,
+                captured.InterleavedPcm?.Length ?? 0);
+
+            Report("Voice filtering started...");
+
+            var filtered = await _filtering.FilterAsync(captured, VoiceFilterProviderKind.NativePreferred, ct);
+
+            _log.LogInformation(
+                "Filter-only pipeline completed. SampleId={SampleId}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}, MaskedSamples={MaskedSamples}, Mode={Mode}, Source={SourceProvider}",
+                filtered.SampleId,
+                filtered.SampleRate,
+                filtered.ChannelCount,
+                filtered.Duration.TotalMilliseconds,
+                filtered.MaskedWaveform?.Length ?? 0,
+                filtered.ProcessingMode,
+                filtered.SourceProvider);
+
+            if (filtered.MaskedWaveform is null || filtered.MaskedWaveform.Length == 0)
+                throw new InvalidOperationException("Voice filtering returned empty waveform.");
+
+            var replayClip = new ReplayAudioClip
+            {
+                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(filtered.MaskedWaveform),
+                SampleRate = filtered.SampleRate,
+                Channels = filtered.ChannelCount,
+                Duration = filtered.Duration,
+                Kind = "voice_filtered"
+            };
+
+            _replayBuffer.StoreLatestProcessed(replayClip);
+
+            _log.LogInformation(
+                "Replay clip stored. Kind={Kind}, Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}",
+                replayClip.Kind,
+                replayClip.Pcm16Bytes?.Length ?? 0,
+                replayClip.SampleRate,
+                replayClip.Channels,
+                replayClip.Duration.TotalMilliseconds);
+
+            Report("Voice filtering OK");
+
+            return filtered;
+        }
+
         private async Task<AudioPipelineRunResult> SubmitNormalizedSampleAsync(FilteredAudioSample sample, string deviceId, string replayKind, string successReason, Action<string>? report, CancellationToken ct)
         {
             void Report(string message)
@@ -179,25 +239,6 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
                 sample.SampleRate,
                 sample.ChannelCount,
                 sample.Duration.TotalSeconds);
-
-            var replayClip = new ReplayAudioClip
-            {
-                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(sample.MaskedWaveform),
-                SampleRate = sample.SampleRate,
-                Channels = sample.ChannelCount,
-                Duration = sample.Duration,
-                Kind = replayKind
-            };
-
-            _replayBuffer.StoreLatestProcessed(replayClip);
-
-            _log.LogInformation(
-                "Replay clip stored. Kind={Kind}, Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}",
-                replayClip.Kind,
-                replayClip.Pcm16Bytes?.Length ?? 0,
-                replayClip.SampleRate,
-                replayClip.Channels,
-                replayClip.Duration.TotalMilliseconds);
 
             Report("GET /info ...");
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
@@ -219,6 +260,25 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             Report($"Waveform ready: {request.MaskedWaveform.Length} samples @ {request.SampleRate} Hz, mode={sample.ProcessingMode}");
             Report("POST /infer ...");
             var response = await _inferenceClient.InferAsync(endpoint, request, report, ct);
+
+            var replayClip = new ReplayAudioClip
+            {
+                Pcm16Bytes = AudioMath.FloatToPcm16Bytes(sample.MaskedWaveform),
+                SampleRate = sample.SampleRate,
+                Channels = sample.ChannelCount,
+                Duration = sample.Duration,
+                Kind = replayKind
+            };
+
+            _replayBuffer.StoreLatestProcessed(replayClip);
+
+            _log.LogInformation(
+                "Replay clip stored. Kind={Kind}, Bytes={Bytes}, SampleRate={SampleRate}, Channels={Channels}, DurationMs={DurationMs}",
+                replayClip.Kind,
+                replayClip.Pcm16Bytes?.Length ?? 0,
+                replayClip.SampleRate,
+                replayClip.Channels,
+                replayClip.Duration.TotalMilliseconds);
 
             _log.LogInformation(
                 "Submit completed successfully. Kind={Kind}, ProcessingMode={ProcessingMode}, SourceProvider={SourceProvider}",
