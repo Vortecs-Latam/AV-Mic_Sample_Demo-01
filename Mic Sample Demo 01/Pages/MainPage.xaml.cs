@@ -285,7 +285,7 @@ public partial class MainPage : ContentPage
 
             PipelineDiagLbl.Text = hasReplay
                 ? $"Pipeline diagnostics: voice filter failed, previous sample still available - {ex.Message}"
-                : $"Pipeline diagnostics: voice filter failed before replay was available - {ex.Message}";
+                : $"Pipeline diagnostics: voice filter failed before replay was available - {ex}";
         }
     }
 
