@@ -2,18 +2,16 @@ import onnx
 from onnx import helper, TensorProto
 
 def main():
-    sample_count = 160000  # 10 seconds @ 16kHz
-
     input_tensor = helper.make_tensor_value_info(
         "input",
         TensorProto.FLOAT,
-        [1, 1, sample_count]
+        [1, 1, "samples"]
     )
 
     output_tensor = helper.make_tensor_value_info(
         "output",
         TensorProto.FLOAT,
-        [1, 1, sample_count]
+        [1, 1, "samples"]
     )
 
     identity_node = helper.make_node(
@@ -31,10 +29,9 @@ def main():
 
     model = helper.make_model(
         graph,
-        producer_name="audio-lab"
+        producer_name="onnx-audio-lab"
     )
 
-    # CRITICAL FIX: add opset (this fixes your error)
     model.opset_import[0].version = 17
 
     onnx.checker.check_model(model)
