@@ -68,6 +68,10 @@
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
+	
+	<ItemGroup>
+	  <MauiAsset Remove="Resources\Raw\voice_filter.onnx" />
+	</ItemGroup>
 
 	<ItemGroup>
 	  <None Remove="Resources\Splash\avecion_splash.png" />
