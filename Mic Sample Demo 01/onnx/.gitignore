@@ -37,7 +37,6 @@ ENV/
 # 🧠 ONNX / Models
 # =========================
 # Ignore large models by default
-*.onnx
 *.ort
 
 # Optional: allow small test models
