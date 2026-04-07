@@ -1,0 +1,172 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "record -> replay -> (filter | direct) -> submit",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 27,
+  "version_label": "genesis_v027",
+  "timestamp_local": "2026-04-07T00:45:00",
+  "previous": "genesis_v026",
+  "current": {
+    "focus": "ONNX voice filter stabilization with dynamic model + Python validation workflow before MAUI deployment",
+
+    "status_summary": {
+      "record_flow": "STABLE (10s capture + progress bar + replay)",
+      "replay_record": "WORKING",
+      "direct_submit": "WORKING",
+      "voice_filter_pipeline": "WIRED (provider invoked, runtime reached)",
+      "onnx_runtime_integration": "WORKING (model load + inference attempted)",
+      "current_blocker": "MODEL SHAPE MISMATCH (fixed-length vs dynamic input)",
+      "privacy_rule": "CONFIRMED: raw audio must never leave device"
+    },
+
+    "root_cause_analysis": {
+      "initial_failure": "Missing opset in ONNX model",
+      "resolved": true,
+      "current_failure": "Invalid input dimension (expected 160000, got variable length)",
+      "cause": "Model fixed shape vs provider dynamic waveform length",
+      "conclusion": "Model must support dynamic dimension [1,1,N]"
+    },
+
+    "decisions": [
+      "Do NOT modify provider code for padding/trimming at this stage",
+      "Fix model to support dynamic input length",
+      "Establish Python-based ONNX validation workflow",
+      "Use identity model only as integration validation step",
+      "Delay real model selection until pipeline is fully validated"
+    ],
+
+    "model_contract": {
+      "input": {
+        "dtype": "float32",
+        "shape": "[1,1,N]",
+        "sample_rate": 16000,
+        "channels": 1
+      },
+      "output": {
+        "dtype": "float32",
+        "shape": "[1,1,N]",
+        "type": "waveform (replay-compatible)"
+      }
+    },
+
+    "python_model_lab": {
+      "purpose": "Validate ONNX models before MAUI integration",
+      "environment": "venv-based isolated Python setup",
+      "scripts": [
+        "create_identity_model.py (dynamic shape)",
+        "inspect_model.py",
+        "test_model_runtime.py",
+        "test_model_wav.py"
+      ],
+      "validation_flow": [
+        "Generate model",
+        "Run ONNX checker",
+        "Inspect inputs/outputs/opset",
+        "Run inference with synthetic waveform",
+        "Run inference with real WAV",
+        "Validate output waveform + audio quality"
+      ]
+    },
+
+    "repo_grounded_plan": {
+      "modify": [
+        "Mic Sample Demo 01.csproj (Android ONNX Runtime package)",
+        "Resources/Raw/ (place ONNX model)",
+        "VoiceFilterProviderTypes.cs (add provider kind)",
+        "Platforms/Android/Audio/ (add ONNX provider)",
+        "MauiProgram.cs (register provider)",
+        "VoiceFilterProviderFactory.cs (prioritize ONNX)"
+      ],
+      "preserve": [
+        "AudioFilteringService",
+        "AudioSamplePipelineService",
+        "MainPage.xaml.cs",
+        "UI flow and pipeline behavior"
+      ]
+    },
+
+    "implementation_strategy": {
+      "phase_1": "Fix ONNX model (dynamic shape) and validate runtime execution",
+      "phase_2": "Achieve successful filter → replay path in MAUI",
+      "phase_3": "Keep native WebRTC VAD as fallback",
+      "phase_4": "Introduce real ONNX denoising model",
+      "phase_5": "Add diagnostics and compare quality vs native baseline"
+    },
+
+    "provider_direction": {
+      "native_webrtc_vad": "Baseline / fallback / diagnostics",
+      "onnx_provider": "Primary candidate for improved filtering",
+      "routing": "NativePreferred tries ONNX first on Android"
+    },
+
+    "model_direction": {
+      "current_model": "Identity (dynamic shape) for validation only",
+      "next_models": [
+        "RNNoise-style",
+        "DeepFilterNet",
+        "Custom PyTorch-exported ONNX"
+      ],
+      "constraints": [
+        "Must run on mid-range Android device",
+        "Must preserve non-speech sounds",
+        "Must outperform brute-force VAD masking"
+      ]
+    },
+
+    "diagnostics_future": {
+      "filter_quality": [
+        "speech_like_percentage",
+        "suppressed_energy",
+        "retained_energy",
+        "input_rms",
+        "output_rms"
+      ],
+      "runtime": [
+        "inference_time_ms",
+        "real_time_factor",
+        "provider_name",
+        "model_name"
+      ]
+    },
+
+    "repo_rules": {
+      "naming": "Do not rename existing classes/interfaces",
+      "changes": "Extend only, do not replace",
+      "architecture": "Preserve MAUI + DI + Provider Model",
+      "privacy": "No raw audio leaves device",
+      "pipeline": "Filtering remains decoupled from backend",
+      "guidance": "Step-by-step, file-by-file"
+    },
+
+    "definition_of_success": {
+      "functional": [
+        "ONNX model runs locally on Android",
+        "Voice filtering completes without errors",
+        "Replay after filtering works",
+        "Pipeline remains unchanged structurally"
+      ],
+      "qualitative": [
+        "Filtering improves over native baseline",
+        "Ambient sounds preserved",
+        "Investor demo quality improved"
+      ]
+    }
+  },
+  "EOF": {
+    "next_focus": [
+      "Regenerate dynamic ONNX identity model",
+      "Validate in Python (inspect + runtime + WAV)",
+      "Replace model in Resources/Raw",
+      "Verify filter → replay works in MAUI",
+      "Proceed to real model selection"
+    ]
+  }
+}
