@@ -20,6 +20,9 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             if (kind == VoiceFilterProviderKind.NativePreferred)
             {
 #if ANDROID
+                if (TryGet(VoiceFilterProviderKind.MLalgo1_ONNX, out var androidOnnx) && androidOnnx.IsAvailable)
+                    return androidOnnx;
+
                 if (TryGet(VoiceFilterProviderKind.NativeAndroid, out var android) && android.IsAvailable)
                     return android;
 #endif

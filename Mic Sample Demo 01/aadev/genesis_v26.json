@@ -1,0 +1,202 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "record -> replay -> (filter | direct) -> submit",
+      "backend_model": "YAMNet (via IAvecionDiscoveryService + IAvecionInferenceClient)"
+    }
+  },
+  "sequence": 26,
+  "version_label": "genesis_v026",
+  "timestamp_local": "2026-04-05T18:00:00",
+  "previous": "genesis_v025",
+  "current": {
+    "focus": "ONNX Runtime Mobile (Android-first) voice filtering upgrade + replace brute-force native VAD masking with better local-only filtering",
+
+    "status_summary": {
+      "record_flow": "STABLE (10s capture + progress bar + replay)",
+      "replay_record": "WORKING",
+      "direct_submit": "WORKING",
+      "voice_filter_local": "IMPLEMENTED",
+      "voice_filter_native_webrtc_vad": "WORKING BUT TOO BRUTE-FORCE / NOT ACCEPTABLE AS FINAL FILTER",
+      "privacy_rule": "CONFIRMED: raw audio must never leave device",
+      "next_platform_target": "ANDROID FIRST (ONNX Runtime Mobile), iOS later"
+    },
+
+    "recent_findings": {
+      "native_vad_bug_fixed": "WebRtcVad_ValidRateAndFrameLength success check was wrong; native path now runs",
+      "current_native_behavior": "Filter removes not only voice but also honk/fan/background in practical tests",
+      "root_problem": "Current native path is speech detection + hard masking, not true voice suppression/separation",
+      "masking_issue": "Detected speech-like regions are too aggressively zeroed or attenuated, causing over-removal of non-voice sounds",
+      "strategic_decision": "Stop treating VAD as the final voice filter; move to ONNX Runtime Mobile on-device model approach"
+    },
+
+    "product_direction": {
+      "goal": "Better local-only voice filtering that preserves environmental sounds while suppressing voice more selectively",
+      "must_keep": [
+        "NO raw audio leaves device",
+        "Preserve provider model",
+        "Preserve existing pipeline contract",
+        "Preserve replay validation flow",
+        "Preserve backend compatibility",
+        "Android first, iOS later if architecture allows"
+      ],
+      "not_acceptable": [
+        "Brute-force hard zeroing of speech frames as final solution",
+        "Cloud/off-device filtering",
+        "Renaming core existing classes/interfaces without necessity"
+      ]
+    },
+
+    "runtime_decision": {
+      "selected_runtime": "ONNX Runtime Mobile",
+      "why": [
+        "Good fit for Android-first local inference",
+        "Cross-platform path exists for later iOS support",
+        "Matches provider-based architecture well",
+        "Allows CPU-first implementation with optional acceleration later",
+        "Keeps all inference on-device"
+      ],
+      "initial_execution_target": "CPU-first",
+      "acceleration_policy": "Treat hardware acceleration as optional later optimization, not foundation",
+      "device_context": {
+        "target_phone": "Xiaomi 23117RA68G",
+        "os": "HyperOS 3.0.5 / Android 16",
+        "expectation": "Compact audio model should be viable locally; start small and benchmark"
+      }
+    },
+
+    "implementation_strategy": {
+      "phase_1": "Integrate ONNX Runtime Mobile into Android project and prove local inference execution",
+      "phase_2": "Add new filtering provider that uses ONNX model output instead of WebRTC binary speech masking",
+      "phase_3": "Keep current native WebRTC VAD provider as baseline/fallback/diagnostics provider",
+      "phase_4": "Add diagnostics metrics for speech-like content, suppression amount, and processing latency",
+      "phase_5": "Compare replay quality between native VAD masking and ONNX-based filtering"
+    },
+
+    "provider_direction": {
+      "keep_existing": [
+        "Current native WebRTC VAD provider remains in repo as baseline",
+        "Current pipeline wiring remains intact"
+      ],
+      "add_next": [
+        "New ONNX-based local voice filtering provider",
+        "Optional runtime/provider selection through existing provider model",
+        "Optional fallback to current native provider if ONNX provider fails"
+      ],
+      "provider_roles": {
+        "native_webrtc_vad": "Baseline / fallback / speech-percentage diagnostics",
+        "onnx_runtime_mobile": "Primary candidate for better final local voice filtering on Android"
+      }
+    },
+
+    "model_direction": {
+      "desired_behavior": "Suppress or estimate speech more selectively while preserving non-speech ambient events",
+      "anti_goal": "Do not just classify frames as speech/non-speech and zero them",
+      "minimum_requirement": "Output must sound clearly better than current native version in replay tests",
+      "practical_rule": "Prefer compact model suitable for mid-range Android device",
+      "benchmark_rule": "Measure on real device before escalating model size/complexity"
+    },
+
+    "diagnostics_to_add": {
+      "filter_quality": [
+        "speech_like_percentage",
+        "suppressed_frame_percentage",
+        "retained_energy_percentage",
+        "suppressed_energy_percentage",
+        "input_rms",
+        "output_rms"
+      ],
+      "runtime_performance": [
+        "runtime_name",
+        "provider_name",
+        "model_name",
+        "average_inference_ms",
+        "max_inference_ms",
+        "total_processing_ms",
+        "real_time_factor"
+      ],
+      "pipeline_validation": [
+        "filter_input_sample_rate",
+        "filter_input_channel_count",
+        "filter_input_duration_ms",
+        "filter_output_non_empty",
+        "replay_stage_name"
+      ],
+      "ui_goal": "Expose enough diagnostics to compare native baseline vs ONNX filtering without cluttering investor mode"
+    },
+
+    "android_first_tasks": [
+      {
+        "priority": 1,
+        "task": "Integrate ONNX Runtime Mobile package(s) into Android path",
+        "success_definition": "App can load local ONNX model and run inference fully on-device"
+      },
+      {
+        "priority": 2,
+        "task": "Create Android ONNX filtering provider using existing provider model",
+        "success_definition": "IAudioFilteringService path can execute ONNX-based filtering locally"
+      },
+      {
+        "priority": 3,
+        "task": "Keep current native VAD provider selectable for A/B comparison",
+        "success_definition": "Can compare old native vs new ONNX replay results"
+      },
+      {
+        "priority": 4,
+        "task": "Add filter diagnostics and timing metrics",
+        "success_definition": "Can inspect quality/performance without guessing"
+      },
+      {
+        "priority": 5,
+        "task": "Validate backend compatibility of ONNX-filtered output",
+        "success_definition": "Filtered sample can still be submitted through existing direct submit/backend path if required"
+      }
+    ],
+
+    "repo_rules": {
+      "naming_rule": "NO unnecessary renaming of existing classes/interfaces",
+      "change_rule": "ONLY extend existing code where possible",
+      "architecture_rule": "Preserve MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "replay_rule": "Maintain replay buffer as single source of playback truth",
+      "pipeline_rule": "Keep filtering decoupled from backend submission"
+    },
+
+    "known_risks": [
+      "ONNX model choice may still be too heavy or too weak for desired quality",
+      "Android integration may work on CPU first but require tuning for acceptable latency",
+      "Filtered output may sound better but still need smoothing/post-processing",
+      "Model input/output format may require careful PCM/STFT conversion pipeline",
+      "A compact model may preserve privacy and run locally but still need several iterations to beat current brute-force behavior"
+    ],
+
+    "definition_of_success": {
+      "functional": [
+        "ONNX-based voice filtering runs fully on Android device",
+        "No raw audio leaves device",
+        "Replay proves output is meaningfully better than current native VAD masking",
+        "Existing pipeline and backend flow remain intact"
+      ],
+      "qualitative": [
+        "Voice suppression is more selective",
+        "Honk/fan/background are not wiped out the way current native version does",
+        "Investor demo quality is clearly improved"
+      ]
+    }
+  },
+  "EOF": {
+    "next_focus": [
+      "Integrate ONNX Runtime Mobile on Android",
+      "Implement a new ONNX-based filtering provider within current provider model",
+      "Keep native WebRTC VAD path as baseline/fallback",
+      "Add diagnostics for filtering quality and runtime latency",
+      "Benchmark replay quality on Xiaomi real device",
+      "Only after Android works well, evaluate iOS path"
+    ]
+  }
+}

@@ -49,6 +49,7 @@ namespace Mic_Sample_Demo_01
 #if ANDROID
             builder.Services.AddSingleton<IAudioEngineProvider, AndroidAudioEngineProvider>();
             builder.Services.AddSingleton<ISpeechDetectionService, AndroidWebRtcSpeechDetectionService>();
+            builder.Services.AddSingleton<IVoiceFilterProvider, AndroidOnnxVoiceFilterProvider>();
             builder.Services.AddSingleton<IVoiceFilterProvider, AndroidNativeVoiceFilterProvider>();
             builder.Services.AddSingleton<IAudioPlaybackService, AndroidAudioPlaybackService>();
 #endif

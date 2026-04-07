@@ -9,7 +9,8 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
         NativeAndroid = 4,
         NativeWindows = 5,
         NativeMac = 6,
-        NativeIos = 7
+        NativeIos = 7,
+        MLalgo1_ONNX = 8,
     }
 
     public sealed record VoiceFilterRequest(
