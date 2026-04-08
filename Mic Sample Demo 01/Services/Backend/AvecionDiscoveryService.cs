@@ -6,7 +6,7 @@ namespace Mic_Sample_Demo_01.Services.Backend;
 
 public sealed class AvecionDiscoveryService : IAvecionDiscoveryService
 {
-    private const string NodeManagerBaseUrl = "http://47.25.199.104:8000";
+    private const string NodeManagerBaseUrl = "https://timeline-fellowship-cheapest-lanes.trycloudflare.com";
 
     private readonly HttpClient _http;
     private readonly ILogger<AvecionDiscoveryService> _log;
