@@ -70,10 +70,6 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-	  <MauiAsset Remove="Resources\Raw\voice_filter.onnx" />
-	</ItemGroup>
-
-	<ItemGroup>
 	  <None Remove="Resources\Splash\avecion_splash.png" />
 	</ItemGroup>
 
