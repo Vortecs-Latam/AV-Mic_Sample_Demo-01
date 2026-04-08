@@ -1,0 +1,231 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "date_local": "2026-04-08",
+    "branch_intent": "Complete Android DTLN ONNX provider integration as the new ONNX voice filtering implementation",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> replay -> backend",
+      "backend_model": "YAMNet via IAvecionDiscoveryService + IAvecionInferenceClient",
+      "filter_boundary_contract": {
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "dtype": "float32",
+        "shape": "[1,1,N] externally at provider boundary",
+        "input_semantics": "mono waveform in memory, not WAV-file dependent",
+        "output_semantics": "filtered mono waveform, replay-compatible, same final logical duration as input"
+      }
+    }
+  },
+  "sequence": 28,
+  "version_label": "genesis_v028",
+  "timestamp_local": "2026-04-08T12:00:00",
+  "previous": "genesis_v027",
+  "current": {
+    "focus": "Replace the internal one-shot Android ONNX filtering logic with a DTLN two-model block/state runtime while preserving existing repo names and pipeline structure.",
+    "objective": "Use DTLN as the implementation behind the existing AndroidOnnxVoiceFilterProvider so the rest of the app still sees a simple waveform-in / waveform-out provider.",
+    "status_summary": {
+      "confirmed": [
+        "DTLN is NOT a single self-contained one-shot ONNX waveform cleaner for this repo shape.",
+        "DTLN ONNX deployment uses TWO model files and repeated inference over blocks with maintained state.",
+        "The user already found the DTLN ONNX artifacts: model_1.onnx and model_2.onnx.",
+        "Those files are to be used directly instead of doing TensorFlow conversion work right now.",
+        "The repo already has an ONNX provider slot and ONNX Runtime package in place.",
+        "The app-level filter contract remains mono 16 kHz float32 waveform input and waveform output."
+      ],
+      "decision": [
+        "Use DTLN as the implementation hidden inside the existing AndroidOnnxVoiceFilterProvider.",
+        "Do NOT create new public provider names.",
+        "Do NOT change existing pipeline names, UI flow, or service naming unless absolutely required for the provider internals.",
+        "Do NOT continue the TensorFlow 2.1 conversion path for now."
+      ],
+      "artifacts_available": [
+        "model_1.onnx",
+        "model_2.onnx"
+      ]
+    },
+    "dtln_runtime_truth": {
+      "deployment_shape": "two ONNX sessions + block processing + recurrent state + overlap/add style output reconstruction",
+      "official_runtime_geometry": {
+        "sample_rate_hz": 16000,
+        "block_len": 512,
+        "block_shift": 128
+      },
+      "provider_responsibility": [
+        "session loading",
+        "state tensor initialization",
+        "per-block inference",
+        "FFT / inverse FFT related block transformations as required by DTLN runtime",
+        "reconstruction of final waveform",
+        "returning a single filtered waveform to the app"
+      ],
+      "app_should_not_need_to_know": [
+        ".h5 weights",
+        "WAV file handling",
+        "DTLN internal states",
+        "block processing details",
+        "two-model execution details"
+      ]
+    },
+    "python_side_resolution": {
+      "state": "deferred",
+      "reason": "prebuilt ONNX model pair has already been found and is preferred for immediate integration",
+      "conversion_note": "TensorFlow 2.1 / keras2onnx path is legacy and not required for the current branch",
+      "future_optional_work": [
+        "inspect model_1.onnx inputs/outputs/shapes",
+        "inspect model_2.onnx inputs/outputs/shapes",
+        "replicate official runtime in Python only if needed for debugging parity"
+      ]
+    },
+    "repo_rules": {
+      "must_keep": [
+        "AudioFilteringService remains the app-level waveform-prep boundary",
+        "AudioSamplePipelineService flow remains intact",
+        "MainPage UI flow remains intact",
+        "existing DI and factory structure remains intact",
+        "provider category remains the existing ONNX provider slot",
+        "filter result continues to produce replayable filtered waveform"
+      ],
+      "must_not_do": [
+        "no new public naming scheme for the ONNX provider",
+        "no unnecessary refactor of unrelated pipeline files",
+        "no new external pipeline concept visible to UI",
+        "no assumptions that DTLN can be called as a single-shot full-waveform ONNX"
+      ]
+    },
+    "file_plan": {
+      "unchanged_files_expected": [
+        "Core/Audio/Pipeline/AudioFilteringService.cs",
+        "Core/Audio/Pipeline/VoiceFilterProviderTypes.cs",
+        "Core/Audio/Pipeline/VoiceFilterProviderFactory.cs",
+        "MauiProgram.cs",
+        "Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "MainPage.xaml",
+        "MainPage.xaml.cs"
+      ],
+      "asset_actions": [
+        {
+          "path": "Resources/Raw/",
+          "action": "add DTLN model assets",
+          "files": [
+            "dtln_model_1.onnx",
+            "dtln_model_2.onnx"
+          ],
+          "source_mapping": {
+            "model_1.onnx": "dtln_model_1.onnx",
+            "model_2.onnx": "dtln_model_2.onnx"
+          }
+        }
+      ],
+      "primary_code_file_to_complete": [
+        "Platforms/Android/Audio/AndroidOnnxVoiceFilterProvider.cs"
+      ]
+    },
+    "primary_implementation_target": {
+      "file": "Platforms/Android/Audio/AndroidOnnxVoiceFilterProvider.cs",
+      "class_name_must_remain": "AndroidOnnxVoiceFilterProvider",
+      "kind_must_remain": "VoiceFilterProviderKind.MLalgo1_ONNX",
+      "internal_replacement_required": "replace current one-shot single-model ONNX inference logic with DTLN runtime loop"
+    },
+    "android_provider_final_requirements": {
+      "model_asset_names": [
+        "dtln_model_1.onnx",
+        "dtln_model_2.onnx"
+      ],
+      "constants": {
+        "RequiredSampleRate": 16000,
+        "RequiredChannels": 1,
+        "BlockLen": 512,
+        "BlockShift": 128
+      },
+      "sessions": [
+        "_session1 for dtln_model_1.onnx",
+        "_session2 for dtln_model_2.onnx"
+      ],
+      "must_handle": [
+        "copy model assets to cache / accessible file path",
+        "create two InferenceSession instances",
+        "read actual input and output names from both models",
+        "read state tensor metadata from model input definitions",
+        "zero-initialize states from metadata instead of hardcoding guesses",
+        "validate request waveform is mono, 16 kHz, float32-compatible",
+        "iterate through waveform in hops of 128 over 512-sample block windows",
+        "pad last partial hop internally",
+        "run DTLN model 1 and model 2 on every block",
+        "carry updated states forward between blocks",
+        "reconstruct final waveform progressively",
+        "trim exact final output length to original input length",
+        "return VoiceFilterResult with filtered waveform"
+      ]
+    },
+    "provider_private_method_expectations": [
+      "EnsureSessionsAsync(CancellationToken ct)",
+      "EnsureModelFileAsync(string modelAssetName, CancellationToken ct)",
+      "CreateSession(string modelPath)",
+      "ProcessWaveform(float[] input, CancellationToken ct)",
+      "RunModel1(...)",
+      "RunModel2(...)",
+      "CreateZeroStateFromInput(...)",
+      "ReadOutputTensor(...)",
+      "GetBlockCount(int sampleCount)"
+    ],
+    "processing_expectations": {
+      "input": "waveform samples already prepared by AudioFilteringService",
+      "internal_flow": [
+        "maintain rolling 512-sample input buffer",
+        "advance by 128 samples per iteration",
+        "compute required block-domain transforms for DTLN stage 1",
+        "run stage 1 ONNX",
+        "reconstruct time-domain estimate for stage 2 input",
+        "run stage 2 ONNX",
+        "accumulate decoded output into reconstruction buffer",
+        "emit progressive filtered waveform until original duration is covered"
+      ],
+      "output": "single float[] masked/filtered waveform, replay-compatible, same logical length as original input"
+    },
+    "diagnostics_requirements": {
+      "must_log": [
+        "provider name",
+        "model asset names",
+        "input sample count",
+        "output sample count",
+        "block count",
+        "processing time ms"
+      ],
+      "nice_to_keep_if_already_supported": [
+        "real_time_factor",
+        "input_rms",
+        "output_rms"
+      ]
+    },
+    "acceptance_criteria": [
+      "AndroidOnnxVoiceFilterProvider loads both DTLN ONNX files successfully on device.",
+      "Filtering call completes without shape mismatch or missing-input/output-name errors.",
+      "Returned waveform is not null, not empty, and replay works.",
+      "Output length matches original logical sample length after final trim.",
+      "Existing filter->replay->submit flow remains operational.",
+      "No raw audio leaves device before filtering.",
+      "No new public provider naming or UI branching is introduced."
+    ],
+    "known_pitfalls": [
+      "Assuming DTLN can be called once on the whole waveform.",
+      "Hardcoding state shapes without reading model metadata.",
+      "Using wrong asset names or failing to copy ONNX assets to an accessible runtime path.",
+      "Breaking external provider contract while implementing internal block processing.",
+      "Confusing app-level waveform contract with DTLN internal runtime geometry."
+    ],
+    "next_chat_instruction": {
+      "task": "Complete the Android DTLN ONNX provider implementation in the repo using the existing provider names and architecture.",
+      "strict_mode": true,
+      "style_requirement": "final code-oriented changes, no exploratory suggestions, no renaming old public code elements unless unavoidable for compilation",
+      "assumptions": [
+        "dtln_model_1.onnx and dtln_model_2.onnx will be placed under Resources/Raw/",
+        "the rest of the pipeline should remain structurally unchanged",
+        "implementation effort is centered on AndroidOnnxVoiceFilterProvider.cs"
+      ]
+    }
+  }
+}
