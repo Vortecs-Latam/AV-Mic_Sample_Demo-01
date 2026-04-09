@@ -1,0 +1,217 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-09",
+  "sequence": 29,
+  "version_label": "genesis_v029",
+  "timestamp_local": "2026-04-09T00:00:00",
+  "previous": "genesis_v028",
+  "branch_intent": "Troubleshoot Android DTLN ONNX filtering until speech suppression reaches a bare-minimum acceptable level without changing the external provider architecture",
+  "architecture": {
+    "pattern": "MAUI + DI + Provider Model",
+    "privacy_rule": "NO raw audio leaves device",
+    "pipeline": "capture -> filter -> masked_waveform -> replay -> backend",
+    "backend_model": "YAMNet via IAvecionDiscoveryService + IAvecionInferenceClient",
+    "filter_boundary_contract": {
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "dtype": "float32",
+      "shape": "[1,1,N] externally at provider boundary",
+      "input_semantics": "mono waveform in memory, not WAV-file dependent",
+      "output_semantics": "filtered mono waveform, replay-compatible, same final logical duration as input"
+    }
+  },
+  "current": {
+    "focus": "DTLN troubleshooting on the actually patched repo being tested, because prior review was performed against an older repo snapshot",
+    "objective": "Find why Android DTLN output behaves like bypass or near-bypass and fix it so speech attenuation becomes clearly audible and minimally acceptable",
+    "status_summary": {
+      "confirmed": [
+        "The repo previously reviewed was an old version, so prior diagnosis against that codebase is not reliable.",
+        "The active next step is no longer first-pass integration; it is troubleshooting the patched DTLN implementation already under test.",
+        "The external architecture must remain the same: existing ONNX provider slot, existing app pipeline, existing UI flow.",
+        "The user's acceptance target is practical, not theoretical: voice should be filtered down to a bare minimum acceptable level."
+      ],
+      "decision": [
+        "Use the patched repo under test as the sole source of truth.",
+        "Prioritize debugging the actual runtime path before proposing architectural changes.",
+        "Keep public provider names and factory wiring stable unless a compilation/runtime necessity proves otherwise.",
+        "Focus on correctness of DTLN execution, not cosmetic refactors."
+      ],
+      "likely_failure_modes_to_verify": [
+        "Provider selection is not using the DTLN provider actually expected.",
+        "Wrong file/class is being compiled or instantiated due to duplicate provider files or stale naming.",
+        "DTLN model outputs are read in the wrong order or wrong tensor names are assumed.",
+        "Model 1 mask is effectively ignored or reconstructed incorrectly.",
+        "Model 2 decoded block is produced but overlap/add emits an almost unmodified signal.",
+        "FFT/iFFT path is numerically or geometrically wrong.",
+        "Input tensor shapes are wrong but still accepted by ONNX Runtime, producing ineffective output.",
+        "State tensors are reset each block or otherwise not preserved correctly.",
+        "The model assets loaded at runtime are not the intended DTLN models.",
+        "The filtered result is produced correctly but a later stage replays or submits the original waveform instead."
+      ]
+    },
+    "repo_rules": {
+      "must_keep": [
+        "AudioFilteringService remains the app-level waveform-prep boundary",
+        "AudioSamplePipelineService flow remains intact",
+        "MainPage UI flow remains intact",
+        "existing DI and factory structure remains intact",
+        "provider category remains the existing ONNX provider slot",
+        "filter result continues to produce replayable filtered waveform"
+      ],
+      "must_not_do": [
+        "no new public naming scheme for the ONNX provider",
+        "no unnecessary refactor of unrelated pipeline files",
+        "no new external pipeline concept visible to UI",
+        "no assumption that a compile-successful DTLN path is therefore behaviorally correct"
+      ]
+    },
+    "assets": {
+      "expected_raw_models": [
+        "dtln_model_1.onnx",
+        "dtln_model_2.onnx"
+      ],
+      "runtime_expectation": "Both models must be copied from app package assets to an accessible runtime path and loaded by the provider actually selected on device"
+    },
+    "primary_debug_targets": [
+      {
+        "path": "Mic Sample Demo 01/Platforms/Android/Audio/AndroidOnnxVoiceFilterProvider.cs",
+        "priority": 1,
+        "reason": "Main DTLN runtime implementation target; verify actual block/state execution and emitted waveform"
+      },
+      {
+        "path": "Mic Sample Demo 01/Core/Audio/Pipeline/VoiceFilterProviderFactory.cs",
+        "priority": 2,
+        "reason": "Confirm the app is selecting the ONNX provider path under test and not falling back to bypass-like alternatives"
+      },
+      {
+        "path": "Mic Sample Demo 01/Core/Audio/Pipeline/AudioFilteringService.cs",
+        "priority": 3,
+        "reason": "Verify request waveform passed into provider and result waveform returned from provider are the same data path later replayed"
+      },
+      {
+        "path": "Mic Sample Demo 01/Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "priority": 4,
+        "reason": "Verify filtered waveform is not replaced downstream by original or alternate pipeline output"
+      }
+    ],
+    "dtln_runtime_truth": {
+      "deployment_shape": "two ONNX sessions + block processing + recurrent state + overlap/add style output reconstruction",
+      "official_runtime_geometry": {
+        "sample_rate_hz": 16000,
+        "block_len": 512,
+        "block_shift": 128,
+        "fft_bins": 257
+      },
+      "provider_responsibility": [
+        "session loading",
+        "state tensor initialization",
+        "per-block inference",
+        "FFT / inverse FFT related block transformations",
+        "mask application from model 1",
+        "time-domain block enhancement from model 2",
+        "correct overlap/add reconstruction",
+        "returning a single filtered waveform to the app"
+      ],
+      "critical_truths": [
+        "If state is not preserved correctly, DTLN behavior can degrade severely or resemble bypass.",
+        "If model 1 or model 2 outputs are swapped, misread, or reshaped incorrectly, filtering may appear ineffective.",
+        "If overlap/add is wrong, the provider may emit a result close to the original signal despite successful inference calls.",
+        "If the final replay path uses the wrong waveform buffer, filtering may be working internally while sounding like bypass externally."
+      ]
+    },
+    "troubleshooting_plan": {
+      "phase_1_runtime_identity": [
+        "Confirm the exact provider class/file being compiled and instantiated on Android.",
+        "Confirm VoiceFilterProviderFactory selects MLalgo1_ONNX for the tested path.",
+        "Log provider Name, Kind, model asset names, resolved cache paths, and session initialization success."
+      ],
+      "phase_2_model_validation": [
+        "Log both ONNX model input names, output names, and shapes at runtime.",
+        "Verify model 1 signal input shape matches 257-bin spectral magnitude expectation.",
+        "Verify model 2 signal input shape matches 512-sample time-domain expectation.",
+        "Verify state input/output shapes are loaded from metadata and preserved between blocks."
+      ],
+      "phase_3_signal_path_validation": [
+        "Log input sample count, output sample count, block count, and processing time.",
+        "Log input RMS and output RMS.",
+        "Log per-block summary samples for first few blocks: average magnitude, average mask value, decoded block RMS.",
+        "Verify model 1 mask values are not trivially all near 1.0 on every block.",
+        "Verify model 2 decoded block differs numerically from the estimated iFFT block."
+      ],
+      "phase_4_reconstruction_validation": [
+        "Verify overlap/add buffer logic is correct for 512/128 geometry.",
+        "Verify the emitted 128-sample hop written to final output is the intended portion of the reconstructed buffer.",
+        "Verify final trim returns exactly original logical input length."
+      ],
+      "phase_5_end_to_end_validation": [
+        "Verify replay uses the provider-returned MaskedWaveform rather than original recorded waveform.",
+        "Verify backend submission path also uses the filtered waveform when expected.",
+        "Use a spoken test sample with obvious speech energy to judge audible attenuation."
+      ]
+    },
+    "diagnostics_requirements": {
+      "must_log": [
+        "selected provider kind and provider name",
+        "actual provider class path under test",
+        "model asset names and resolved runtime file paths",
+        "model 1 input/output names and shapes",
+        "model 2 input/output names and shapes",
+        "input sample count",
+        "output sample count",
+        "block count",
+        "processing time ms",
+        "input RMS",
+        "output RMS",
+        "first-N block diagnostics for mask and decoded block behavior"
+      ],
+      "nice_to_have": [
+        "real_time_factor",
+        "peak amplitude before/after",
+        "difference RMS between input and output",
+        "flag if output is numerically too close to input"
+      ]
+    },
+    "acceptance_criteria": [
+      "The app on Android is confirmed to execute the intended DTLN provider path.",
+      "Both DTLN ONNX models load and run with expected tensor shapes and preserved states.",
+      "The filtered waveform is measurably different from the input waveform.",
+      "Replay uses the filtered waveform, not the original waveform.",
+      "Speech attenuation is clearly audible and no longer behaves like pure bypass.",
+      "Output remains replay-compatible and length-matched to input.",
+      "No raw audio leaves device before filtering."
+    ],
+    "known_pitfalls": [
+      "Debugging the wrong repo snapshot again",
+      "Assuming successful ONNX inference means correct filtering",
+      "Treating unchanged output RMS as proof of failure without checking spectral changes",
+      "Confusing a replay-path bug with a DTLN inference bug",
+      "Leaving duplicate provider files/classes in the repo and patching the wrong one",
+      "Resetting recurrent states per block or per helper call",
+      "Reading ONNX outputs by index when runtime output ordering does not match expectation",
+      "Using the wrong 128-sample segment of the overlap/add buffer for emission"
+    ],
+    "implementation_constraints": {
+      "public_api_stability": "keep existing provider kind, class identity, and app-level filter contract stable",
+      "patch_style": "surgical corrections only in files involved in DTLN correctness and filtered-waveform propagation",
+      "non_goals": [
+        "no UI redesign",
+        "no unrelated provider refactors",
+        "no new model conversion work unless runtime validation proves the ONNX pair itself is unusable"
+      ]
+    },
+    "next_chat_instruction": {
+      "task": "Inspect the patched repo actually under test and troubleshoot DTLN until voice attenuation reaches a bare-minimum acceptable level.",
+      "strict_mode": true,
+      "style_requirement": "repo-driven diagnosis, then exact code changes only; no speculative architecture talk unless directly forced by evidence",
+      "expected_workflow": [
+        "identify real provider path in compiled repo",
+        "trace waveform from provider input to replay output",
+        "find why output sounds like bypass",
+        "patch only the necessary files",
+        "return final code changes"
+      ]
+    }
+  }
+}
