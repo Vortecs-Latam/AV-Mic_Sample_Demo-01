@@ -2,11 +2,11 @@
     x:Class="Mic_Sample_Demo_01.Pages.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:Mic_Sample_Demo_01.Controls"
     Title="">
 
     <Shell.TitleView>
         <Grid ColumnDefinitions="Auto,*" Padding="8,0" VerticalOptions="Center">
+
             <Image
                 Source="avecion_logo.png"
                 HeightRequest="28"
@@ -22,26 +22,34 @@
                 VerticalOptions="Center"
                 Margin="10,0,0,0"
                 TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+
         </Grid>
     </Shell.TitleView>
 
     <ContentPage.Resources>
         <ResourceDictionary>
+
             <Color x:Key="PageBg">#F8FAFA</Color>
             <Color x:Key="CardBg">#FFFFFF</Color>
             <Color x:Key="CardBorder">#E5E7EB</Color>
+
             <Color x:Key="PrimaryText">#1A1A1A</Color>
             <Color x:Key="SecondaryText">#6B7280</Color>
             <Color x:Key="MutedText">#9CA3AF</Color>
+
             <Color x:Key="Accent">#5F8F88</Color>
             <Color x:Key="AccentStrong">#3F6F68</Color>
-            <Color x:Key="AccentSoft">#EEF5F4</Color>
-            <Color x:Key="WarningSoft">#FBEEE8</Color>
-            <Color x:Key="SuccessSoft">#ECF9F0</Color>
+
             <Color x:Key="PrimaryButton">#5F8F88</Color>
             <Color x:Key="PrimaryButtonDisabled">#A7C4BF</Color>
             <Color x:Key="StopButtonEnabled">#D97757</Color>
             <Color x:Key="StopButtonDisabled">#E5E7EB</Color>
+
+            <Style x:Key="PageTitleStyle" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource PrimaryText}" />
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
 
             <Style x:Key="SubtitleStyle" TargetType="Label">
                 <Setter Property="TextColor" Value="{StaticResource SecondaryText}" />
@@ -76,16 +84,22 @@
                             <VisualState Name="Normal">
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="{StaticResource PrimaryButton}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Disabled">
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="{StaticResource PrimaryButtonDisabled}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="#4F7C76" />
+                                    <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -106,18 +120,21 @@
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="{StaticResource StopButtonEnabled}" />
                                     <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Disabled">
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="{StaticResource StopButtonDisabled}" />
                                     <Setter Property="TextColor" Value="{StaticResource MutedText}" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
                                     <Setter Property="BackgroundColor" Value="#C96849" />
                                     <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -138,28 +155,21 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="StageChipStyle" TargetType="Border">
-                <Setter Property="Padding" Value="12,8" />
-                <Setter Property="BackgroundColor" Value="#F3F4F6" />
-                <Setter Property="Stroke" Value="#E5E7EB" />
-                <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="StrokeShape">
-                    <Setter.Value>
-                        <RoundRectangle CornerRadius="14" />
-                    </Setter.Value>
-                </Setter>
-            </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
     <ScrollView BackgroundColor="{StaticResource PageBg}">
         <VerticalStackLayout Padding="20" Spacing="0">
+
             <VerticalStackLayout Spacing="4" Margin="0,0,0,18">
-                <Label Text="Capture, local diagnostics, pipeline processing, and backend submission." Style="{StaticResource SubtitleStyle}" />
+                <Label
+                    Text="Capture, local diagnostics, pipeline processing, and backend submission."
+                    Style="{StaticResource SubtitleStyle}" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout Spacing="10">
+
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <BoxView
                             x:Name="StatusDot"
@@ -177,47 +187,17 @@
                             TextColor="{StaticResource SecondaryText}" />
                     </Grid>
 
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <Label Text="Pipeline" Style="{StaticResource MutedLabelStyle}" />
-                        <Label x:Name="PipelineStateLbl" Grid.Column="1" Text="Waiting for recording" Style="{StaticResource ValueStyle}" />
-                    </Grid>
+                    <Label
+                        x:Name="ProviderLbl"
+                        Text="Provider: -"
+                        Style="{StaticResource ValueStyle}" />
 
-                    <controls:WaveformBarsView
-                        x:Name="RecordWaveformView"
-                        HeightRequest="96"
-                        ActiveColor="{StaticResource AccentStrong}"
-                        InactiveColor="#D8E2E0"
-                        BaselineColor="#ECF1F0" />
+                    <Label
+                        x:Name="CapsLbl"
+                        Text="Capabilities: -"
+                        Style="{StaticResource MutedLabelStyle}" />
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-                        <Border x:Name="RecordedChip" Grid.Column="0" Style="{StaticResource StageChipStyle}">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Recorded" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource PrimaryText}" />
-                                <Label x:Name="RecordedChipLbl" Text="No sample" FontSize="12" TextColor="{StaticResource SecondaryText}" />
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border x:Name="FilteredChip" Grid.Column="1" Style="{StaticResource StageChipStyle}">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Filtered" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource PrimaryText}" />
-                                <Label x:Name="FilteredChipLbl" Text="Not ready" FontSize="12" TextColor="{StaticResource SecondaryText}" />
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border x:Name="ReplayChip" Grid.Column="2" Style="{StaticResource StageChipStyle}">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Replay" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource PrimaryText}" />
-                                <Label x:Name="ReplayChipLbl" Text="Unavailable" FontSize="12" TextColor="{StaticResource SecondaryText}" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </Grid>
-
-                    <Label x:Name="RecordProgressLbl" Text="Record sample: ready" Style="{StaticResource SubtitleStyle}" />
-
-                    <Label x:Name="ProviderLbl" Text="Provider: -" Style="{StaticResource ValueStyle}" />
-                    <Label x:Name="CapsLbl" Text="Capabilities: -" Style="{StaticResource MutedLabelStyle}" />
-
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
                         <Button
                             x:Name="StartBtn"
                             Grid.Column="0"
@@ -234,94 +214,116 @@
                             IsEnabled="False" />
                     </Grid>
 
+                    <Label
+                        x:Name="RecordProgressLbl"
+                        Text="Record sample: ready"
+                        Style="{StaticResource MutedLabelStyle}" />
+
+                    <controls:WaveformBarsView
+                        x:Name="RecordWaveformView"
+                        HeightRequest="96"
+                        ActiveColor="#3F6F68"
+                        InactiveColor="#D8E2E0"
+                        BaselineColor="#ECF1F0" />
+
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
-                            Text="Voice Filter"
+                            Text="Voice Filtering"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
 
                         <Button
-                            x:Name="ReplayProcessedBtn"
+                            x:Name="DirectSubmitBtn"
                             Grid.Column="1"
-                            Text="Replay"
+                            Text="Submit to Backend"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Clicked="OnReplayProcessedClicked"
+                            Clicked="OnDirectSubmitClicked"
                             IsEnabled="False" />
                     </Grid>
 
                     <Button
-                        x:Name="DirectSubmitBtn"
-                        Text="Submit to Backend"
+                        x:Name="TestWaveformSubmitBtn"
+                        Text="Submit Test Waveform"
                         Style="{StaticResource PrimaryButtonStyle}"
-                        Clicked="OnDirectSubmitClicked"
+                        Clicked="OnTestWaveformSubmitClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Direction of Arrival" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        x:Name="AzimuthLbl"
+                        Text="Azimuth: (DOA not available)"
+                        FontSize="24"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource AccentStrong}" />
+                    <Label
+                        x:Name="UncLbl"
+                        Text="Uncertainty: -"
+                        Style="{StaticResource ValueStyle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
+                    <Button
+                        x:Name="ReplayProcessedBtn"
+                        Text="Replay"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Clicked="OnReplayProcessedClicked"
                         IsEnabled="False" />
                 </VerticalStackLayout>
             </Border>
 
             <Border x:Name="SessionDiagnosticsCard" Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Session diagnostics" Style="{StaticResource SectionTitleStyle}" />
-                    <Label x:Name="AzimuthLbl" Text="Azimuth: -" Style="{StaticResource ValueStyle}" />
-                    <Label x:Name="UncLbl" Text="Uncertainty: -" Style="{StaticResource ValueStyle}" />
-                    <Label x:Name="DiagLbl" Text="Diagnostics: -" Style="{StaticResource MutedLabelStyle}" />
+                    <Label Text="Session Diagnostics" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        x:Name="DiagLbl"
+                        Text="Diagnostics: -"
+                        Style="{StaticResource ValueStyle}" />
                 </VerticalStackLayout>
             </Border>
 
             <Border x:Name="PipelineDiagnosticsCard" Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Pipeline diagnostics" Style="{StaticResource SectionTitleStyle}" />
-                    <Label x:Name="PipelineDiagLbl" Text="Pipeline diagnostics: record sample first, then voice filter if desired" Style="{StaticResource MutedLabelStyle}" />
+                    <Label Text="Pipeline Diagnostics" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        x:Name="PipelineDiagLbl"
+                        Text="Pipeline diagnostics: -"
+                        Style="{StaticResource MutedLabelStyle}" />
                 </VerticalStackLayout>
             </Border>
 
             <Border x:Name="BackendDiagnosticsCard" Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Backend response" Style="{StaticResource SectionTitleStyle}" />
-                    <Label x:Name="BackendDiagLbl" Text="Backend diagnostics: record sample first, then submit if desired" Style="{StaticResource MutedLabelStyle}" />
-
-                    <Border BackgroundColor="{StaticResource AccentSoft}" StrokeThickness="0" Padding="14" StrokeShape="RoundRectangle 14">
-                        <VerticalStackLayout Spacing="6">
-                            <Label x:Name="BackendResponseTitleLbl" Text="No backend response yet" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource PrimaryText}" />
-                            <Label x:Name="BackendResponseSubtitleLbl" Text="When a sample is submitted, parsed events, timing, and confidence will appear here." Style="{StaticResource SubtitleStyle}" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Label Text="Detected events" Style="{StaticResource SectionTitleStyle}" />
-
-                    <ScrollView Orientation="Horizontal">
-                        <HorizontalStackLayout x:Name="BackendEventsLayout" Spacing="10" />
-                    </ScrollView>
-
-                    <Label Text="Raw backend payload" Style="{StaticResource SectionTitleStyle}" />
-                    <Border BackgroundColor="#F8FAFA" Stroke="#E5E7EB" StrokeThickness="1" Padding="12" StrokeShape="RoundRectangle 14">
-                        <ScrollView Orientation="Both" HeightRequest="220">
-                            <Label
-                                x:Name="BackendRawPayloadLbl"
-                                Text="Raw backend payload will appear here."
-                                FontFamily="Courier New"
-                                FontSize="12"
-                                TextColor="{StaticResource PrimaryText}" />
-                        </ScrollView>
-                    </Border>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Backend Diagnostics" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        x:Name="BackendDiagLbl"
+                        Text="Backend diagnostics: -"
+                        Style="{StaticResource MutedLabelStyle}" />
                 </VerticalStackLayout>
             </Border>
 
             <Border x:Name="BackendLogCard" Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Pipeline / backend log" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="Backend Log" Style="{StaticResource SectionTitleStyle}" />
                     <ScrollView HeightRequest="220">
                         <Label
                             x:Name="DiagnosticsLogLbl"
-                            Text=""
-                            FontFamily="Courier New"
-                            FontSize="12"
-                            TextColor="{StaticResource PrimaryText}" />
+                            Text="Diagnostics log will appear here..."
+                            LineBreakMode="WordWrap"
+                            TextColor="#1A1A1A"
+                            FontSize="12" />
                     </ScrollView>
                 </VerticalStackLayout>
             </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

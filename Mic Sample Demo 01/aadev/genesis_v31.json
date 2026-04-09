@@ -1,0 +1,138 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-09",
+  "sequence": 31,
+  "version_label": "genesis_v031",
+  "timestamp_local": "2026-04-09T10:00:00",
+  "previous": "genesis_v030",
+  "branch_intent": "Abort drifting UI patch attempt, preserve currently working branch state, and restart from strict repo-first additive patch mode for visual recording/replay and backend response presentation.",
+  "source_artifacts": {
+    "genesis_base": "genesis_v030",
+    "uploaded_context_files": [
+      "Pegado text.txt",
+      "AV-Mic_Sample_Demo-01-ui-improvements-2 (1).zip"
+    ]
+  },
+  "current_truth": {
+    "working_baseline": [
+      "Silero VAD ONNX path is considered behaviorally acceptable for current needs.",
+      "The app can record, apply voice suppression, and replay processed output.",
+      "The current branch should be treated as working and must be preserved.",
+      "The user is now seeking UI improvements only."
+    ],
+    "requested_features": [
+      {
+        "id": 1,
+        "request": "Display recording and replay with a visual element instead of the green bar, preferably something like Android Voice Recorder style moving vertical bars linked to sound intensity."
+      },
+      {
+        "id": 2,
+        "request": "Present the backend response better, listing sound events with timing and confidence."
+      }
+    ],
+    "problem_encountered": [
+      "Patch attempts drifted from the actual repo structure.",
+      "Existing repo names and wiring were not preserved strictly enough.",
+      "MainPage.xaml.cs was patched against assumptions instead of only confirmed repo symbols.",
+      "A new control was introduced conceptually, but the corresponding XAML/.cs integration was not handled in a repo-first sequence.",
+      "Continuing in the same thread risks corrupting a currently working branch."
+    ]
+  },
+  "critical_user_constraints": {
+    "strict_patch_mode": {
+      "name": "strict_patch_mode",
+      "version": "1.1",
+      "core_principle": "Additive changes are allowed. Changing, renaming, replacing, or silently bypassing existing repo symbols is not allowed unless explicitly requested.",
+      "source_of_truth": {
+        "priority": [
+          "repository",
+          "genesis_context"
+        ],
+        "rule": "If repository and genesis differ, repository always wins."
+      },
+      "hard_constraints": [
+        "Do NOT rename any existing class, service, method, field, property, constructor parameter, XAML control, file, or binding.",
+        "Do NOT replace an existing service/type with a different one unless explicitly requested.",
+        "Do NOT silently substitute guessed repo symbols for real existing ones.",
+        "Do NOT change dependency injection signatures for existing types unless explicitly requested.",
+        "Do NOT alter existing public or repo-facing names unless explicitly requested.",
+        "If a symbol has not been explicitly observed in the repository, it must not be used as a replacement for an existing symbol."
+      ],
+      "allowed_changes": [
+        "Add new helper classes.",
+        "Add new extension methods.",
+        "Add new files.",
+        "Add new private fields or private helper methods inside existing files.",
+        "Add new UI elements where required.",
+        "Add new models or parser classes where required.",
+        "Additive refactors that preserve all existing repo-facing names and behavior."
+      ],
+      "inspection_phase": {
+        "required": true,
+        "must_output": [
+          "files_to_modify",
+          "existing_symbols_detected",
+          "new_files_to_add",
+          "new_identifiers_to_add",
+          "blockers_or_uncertainties"
+        ],
+        "no_code_before_inspection": true
+      },
+      "failure_mode": {
+        "rule": "If the task cannot be completed without changing an existing repo symbol, stop and report that conflict instead of guessing."
+      }
+    },
+    "short_rule": "You may add. You may extend. You may not rename, replace, or drift away from what already exists.",
+    "operational_rule": "If you have not seen the exact symbol in the repo, do not use it."
+  },
+  "repo_safety_decision": {
+    "status": "freeze_and_restart",
+    "reason": [
+      "Too much drift occurred in attempted MainPage.xaml.cs/MainPage.xaml patches.",
+      "The user explicitly wants to avoid making a mess of what currently works.",
+      "Next attempt must start from repo inspection only, not from prior speculative patches."
+    ],
+    "must_do_next": [
+      "Use the repo zip as the sole structural source of truth.",
+      "Inspect actual MainPage.xaml and MainPage.xaml.cs from the repo before proposing any code.",
+      "Do not reuse speculative symbols or prior suggested patches unless they are confirmed in the repo.",
+      "Treat all previous patch suggestions in this thread as untrusted unless directly verified against repo contents."
+    ]
+  },
+  "known_patch_drift_to_discard": {
+    "discard_as_untrusted_until_verified": [
+      "Any MainPage.xaml.cs version suggested in this thread after the user reported name drift.",
+      "Any MainPage.xaml version suggested in this thread that was not explicitly verified line-by-line against the uploaded repo.",
+      "Any use of RecordWaveformView unless its existence is first confirmed in the actual current XAML.",
+      "Any assumed dependency on AudioEngineFactory.Engine.",
+      "Any constructor rewrite not explicitly confirmed in repo."
+    ]
+  },
+  "next_chat_instruction": {
+    "task": "Start over safely. Inspect the actual uploaded repo first, then propose the smallest additive patch for feature 1 and feature 2 without renaming or replacing existing repo symbols.",
+    "mode": "strict_patch_mode",
+    "required_first_response": [
+      "files_to_modify",
+      "existing_symbols_detected",
+      "new_files_to_add",
+      "new_identifiers_to_add",
+      "blockers_or_uncertainties"
+    ],
+    "forbidden_in_first_response": [
+      "no code yet",
+      "no assumed controls",
+      "no speculative constructor rewrites",
+      "no replacement of existing services/types"
+    ],
+    "style_requirement": "repo-first, additive, surgical, no drift"
+  },
+  "acceptance_criteria_for_restart": [
+    "The currently working record -> filter -> replay path remains intact.",
+    "No existing repo symbol is renamed or silently replaced.",
+    "Any new UI visual element is added only after confirming actual XAML structure.",
+    "Backend response presentation improvements are added only after confirming the existing response display path in the repo.",
+    "The first response in the next chat is an inspection report, not code."
+  ]
+}

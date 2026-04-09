@@ -3,7 +3,9 @@ using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services;
 using Mic_Sample_Demo_01.Services.Ui;
+using Mic_Sample_Demo_01.Controls;
 using System.Diagnostics;
+
 
 namespace Mic_Sample_Demo_01.Pages;
 
@@ -25,6 +27,10 @@ public partial class MainPage : ContentPage
     private CancellationTokenSource? _recordCts;
     private CapturedAudioSample? _recordedSample;
     private bool _isRecording;
+
+    private const int LiveWaveformBarCount = 40;
+    private const int PreviewWaveformBarCount = 48;
+    private readonly Queue<float> _liveWaveformLevels = new();
 
     public MainPage(
         AudioSessionService audio,
@@ -59,6 +65,7 @@ public partial class MainPage : ContentPage
 
         SetSessionUiState(false);
         ResetRecordingUiState();
+        SetLiveWaveformSeed();
         UpdateReplayUiState();
     }
 
