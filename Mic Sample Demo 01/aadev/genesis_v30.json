@@ -1,0 +1,197 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-09",
+  "sequence": 30,
+  "version_label": "genesis_v030",
+  "timestamp_local": "2026-04-09T00:00:00",
+  "previous": "genesis_v029",
+  "branch_intent": "Preserve the working Silero VAD ONNX speech-suppression path and move next into UI improvements for clearer sample/pipeline state presentation",
+  "architecture": {
+    "pattern": "MAUI + DI + Provider Model",
+    "privacy_rule": "NO raw audio leaves device",
+    "pipeline": "capture -> filter -> masked_waveform -> replay -> backend",
+    "backend_model": "YAMNet via IAvecionDiscoveryService + IAvecionInferenceClient",
+    "filter_boundary_contract": {
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "dtype": "float32",
+      "shape": "[1,1,N] externally at provider boundary",
+      "input_semantics": "mono waveform in memory, not WAV-file dependent",
+      "output_semantics": "filtered mono waveform, replay-compatible, same final logical duration as input"
+    }
+  },
+  "current": {
+    "focus": "UI improvements only, now that the Silero VAD ONNX path is working to a practically acceptable level",
+    "objective": "Improve how the app shows recording, filtering, replay readiness, and pipeline state so the user can understand the current sample lifecycle at a glance",
+    "status_summary": {
+      "confirmed": [
+        "DTLN is discarded for this branch because it was misaligned with the real requirement of suppressing voice rather than enhancing it.",
+        "Silero VAD ONNX was integrated into the existing ONNX provider slot without changing the external provider architecture.",
+        "The initial invalid protobuf issue was caused by downloading an HTML page instead of the actual ONNX binary.",
+        "The later signal-input resolution issue was fixed by binding to the actual Silero ONNX signature instead of relying on generic auto-discovery.",
+        "The current result is considered good enough for the user's present requirement level.",
+        "The app can now capture a sample, apply voice suppression, and replay the processed result."
+      ],
+      "decision": [
+        "Freeze the current Silero provider logic unless a UI change requires exposing more diagnostics data already available in the pipeline.",
+        "Do not re-open algorithm selection in the next chat unless a concrete regression appears.",
+        "Shift effort from algorithm troubleshooting to presentation and usability of the existing workflow.",
+        "Preserve all current architecture names and public flow unless a UI-only refactor requires minor safe adjustments."
+      ],
+      "working_assumption": [
+        "Filtering quality is acceptable enough for the next step.",
+        "The current bottleneck is no longer algorithm correctness but user understanding of app state and flow."
+      ]
+    },
+    "repo_rules": {
+      "must_keep": [
+        "AudioFilteringService remains the app-level waveform-prep boundary",
+        "AudioSamplePipelineService flow remains intact",
+        "MainPage remains the main user workflow surface unless a new page is clearly justified",
+        "existing DI and factory structure remains intact",
+        "provider category remains the existing ONNX provider slot",
+        "filter result continues to produce replayable filtered waveform"
+      ],
+      "must_not_do": [
+        "no reopening DTLN work in this branch",
+        "no unnecessary refactor of provider internals that are already working",
+        "no architecture-level redesign just to improve presentation",
+        "no breaking of current replay-capable filtered waveform path"
+      ]
+    },
+    "assets": {
+      "active_model": [
+        "silero_vad.onnx"
+      ],
+      "legacy_unused_models": [
+        "dtln_model_1.onnx",
+        "dtln_model_2.onnx"
+      ],
+      "runtime_expectation": "Silero VAD ONNX remains the active packaged asset used by the Android ONNX provider path under test"
+    },
+    "primary_debug_targets": [
+      {
+        "path": "Mic Sample Demo 01/MainPage.xaml",
+        "priority": 1,
+        "reason": "Primary surface for improving the visibility and clarity of sample lifecycle state"
+      },
+      {
+        "path": "Mic Sample Demo 01/MainPage.xaml.cs",
+        "priority": 2,
+        "reason": "Likely current UI logic location for toggling buttons, labels, and state-dependent messaging"
+      },
+      {
+        "path": "Mic Sample Demo 01/Core/Audio/Pipeline/AudioSamplePipelineService.cs",
+        "priority": 3,
+        "reason": "May expose state flags or text hooks needed by the UI without changing the underlying workflow"
+      },
+      {
+        "path": "Mic Sample Demo 01/Services/Ui/DiagnosticsVisibilityService.cs",
+        "priority": 4,
+        "reason": "Possible place to refine what diagnostics remain visible versus optional in the improved UI"
+      }
+    ],
+    "active_filter_runtime_truth": {
+      "algorithm_family": "Silero VAD ONNX + speech attenuation/suppression",
+      "role": "Detect speech frames and attenuate them while leaving non-speech regions as intact as possible",
+      "deployment_shape": "single ONNX session + frame-by-frame speech probability + suppression logic in C#",
+      "official_runtime_geometry": {
+        "sample_rate_hz": 16000,
+        "window_size": 512,
+        "context_size": 64
+      },
+      "current_provider_responsibility": [
+        "session loading",
+        "model binding",
+        "per-frame inference",
+        "speech probability extraction",
+        "state propagation",
+        "suppression gain application",
+        "returning a single filtered waveform to the app"
+      ],
+      "critical_truths": [
+        "The provider is now considered behaviorally acceptable for current needs.",
+        "The next step is not model science; it is workflow clarity and UI presentation.",
+        "The filtered waveform path must remain the one used for replay when filtering is selected."
+      ]
+    },
+    "ui_improvement_goals": {
+      "headline_goal": "Make the app feel cleaner and more understandable during record -> filter -> replay",
+      "problems_to_solve": [
+        "Current state visibility is not clear enough to show where the sample is in the pipeline.",
+        "The user wants a better visual presentation of the working flow, not more algorithm experimentation right now.",
+        "Diagnostics may currently dominate screen space or feel too raw for the intended investor-clean direction."
+      ],
+      "likely_targets": [
+        "Clear status banner or card showing idle / recording / recorded / filtering / filtered / replay ready",
+        "More obvious distinction between raw recorded sample and filtered sample replay state",
+        "Cleaner button labels and enable/disable logic",
+        "Progress indication for recording and filtering stages",
+        "Better grouping of diagnostics so essential signal state is visible and verbose traces are optional",
+        "Visual simplification consistent with the previously discussed investor-clean direction"
+      ],
+      "non_goals": [
+        "No new algorithm work unless required by a UI regression",
+        "No backend contract changes",
+        "No provider-model redesign",
+        "No new public filtering modes for this step"
+      ]
+    },
+    "diagnostics_requirements": {
+      "must_preserve": [
+        "enough signal to confirm sample rate, channels, processing timing, and whether replay is ready",
+        "enough pipeline logging to know if filtering succeeded or failed",
+        "ability to surface exceptions when something breaks"
+      ],
+      "should_improve": [
+        "human readability of pipeline state",
+        "placement and hierarchy of diagnostic information",
+        "clarity of which sample version is currently replayable",
+        "visual cleanliness for demonstrations"
+      ],
+      "nice_to_have": [
+        "compact state chips or badges",
+        "single top-level pipeline state label",
+        "separate expandable diagnostics area",
+        "friendlier error wording while preserving full technical details somewhere optional"
+      ]
+    },
+    "acceptance_criteria": [
+      "The app still records, filters, and replays the filtered sample successfully.",
+      "The main screen makes the current lifecycle state obvious without reading verbose logs.",
+      "The user can tell at a glance whether a raw sample exists, whether a filtered sample exists, and whether replay is available.",
+      "Diagnostics remain available but no longer dominate the main experience unnecessarily.",
+      "The result looks cleaner and more presentation-ready for demos."
+    ],
+    "known_pitfalls": [
+      "Breaking the currently working Silero provider while making unrelated UI edits",
+      "Letting diagnostics UI become the main experience again",
+      "Confusing raw recorded state and filtered replay state in labels or button behavior",
+      "Adding too many new visual concepts instead of clarifying the existing flow",
+      "Changing pipeline logic when only state presentation was needed"
+    ],
+    "implementation_constraints": {
+      "public_api_stability": "keep existing provider kind, class identity, and app-level filter contract stable",
+      "patch_style": "UI-first and surgical; only expose additional state from pipeline/services if clearly necessary",
+      "non_goals": [
+        "no new model conversion work",
+        "no algorithm replacement",
+        "no major architectural refactor"
+      ]
+    },
+    "next_chat_instruction": {
+      "task": "Inspect the current working repo and implement UI improvements so recording, filtering, and replay state are shown more clearly and cleanly.",
+      "strict_mode": true,
+      "style_requirement": "repo-driven diagnosis, then exact code changes only; prioritize clean presentation and preservation of the working flow",
+      "expected_workflow": [
+        "inspect current UI files and state flow",
+        "identify the minimum set of files needed for cleaner presentation",
+        "improve state visibility and button clarity",
+        "keep diagnostics available but better organized",
+        "return final code changes"
+      ]
+    }
+  }
+}
