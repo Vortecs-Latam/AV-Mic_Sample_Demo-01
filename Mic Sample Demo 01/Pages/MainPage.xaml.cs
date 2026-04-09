@@ -35,14 +35,27 @@ public partial class MainPage : ContentPage
         DiagnosticsVisibilityService diagnosticsUI)
     {
         InitializeComponent();
+
         _audio = audio;
         _pipeline = pipeline;
         _replayBuffer = replayBuffer;
         _wavExport = wavExport;
         _playback = playback;
         _diagnosticsUI = diagnosticsUI;
+
         _diagnosticsUI.Changed += OnDiagnosticsUIChanged;
         ApplyDiagnosticsUI();
+
+        ProviderLbl.Text = $"Provider: {_audio.Engine?.GetType().Name ?? "-"}";
+        CapsLbl.Text = _audio.Engine is null
+            ? "Capabilities: -"
+            : $"DoA={_audio.Engine.Capabilities.SupportsDoa}, 2ch={_audio.Engine.Capabilities.SupportsTwoChannelCapture}, Reality={_audio.Engine.Capabilities.ChannelReality}";
+
+        AzimuthLbl.Text = "Azimuth: (DOA not available)";
+        UncLbl.Text = "Uncertainty: -";
+        DiagLbl.Text = "Diagnostics: idle";
+        PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first, then voice filter if desired";
+        BackendDiagLbl.Text = "Backend diagnostics: record sample first, then submit if desired";
 
         SetSessionUiState(false);
         ResetRecordingUiState();
@@ -202,7 +215,7 @@ public partial class MainPage : ContentPage
 
         await SafeStopAudioAsync();
         SetRecordingProgress(1d, "Record sample: 10-second sample ready");
-        
+
         PipelineDiagLbl.Text =
             $"Pipeline diagnostics: record ready - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
             $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch";

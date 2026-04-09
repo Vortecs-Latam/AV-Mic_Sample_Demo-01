@@ -1,0 +1,106 @@
+{
+  "patch_contract": {
+    "name": "strict_patch_mode",
+    "version": "1.1",
+    "intent": "Allow additive implementation while protecting the existing repository structure, names, and wiring from accidental drift.",
+    "source_of_truth": {
+      "priority": [
+        "repository",
+        "genesis_context"
+      ],
+      "rule": "If repository and genesis differ, repository always wins."
+    },
+    "core_principle": "Additive changes are allowed. Changing, renaming, replacing, or silently bypassing existing repo symbols is not allowed unless explicitly requested.",
+    "hard_constraints": [
+      "Do NOT rename any existing class, service, method, field, property, constructor parameter, XAML control, file, or binding.",
+      "Do NOT replace an existing service/type with a different one unless explicitly requested.",
+      "Do NOT silently substitute guessed repo symbols for real existing ones.",
+      "Do NOT change dependency injection signatures for existing types unless explicitly requested.",
+      "Do NOT alter existing public or repo-facing names unless explicitly requested.",
+      "If a symbol has not been explicitly observed in the repository, it must not be used as a replacement for an existing symbol."
+    ],
+    "allowed_changes": [
+      "Add new helper classes.",
+      "Add new extension methods.",
+      "Add new files.",
+      "Add new private fields or private helper methods inside existing files.",
+      "Add new UI elements where required.",
+      "Add new models or parser classes where required.",
+      "Additive refactors that preserve all existing repo-facing names and behavior."
+    ],
+    "file_rules": {
+      "modify_existing_files_when_needed": true,
+      "new_files_policy": {
+        "allowed": true,
+        "requirement": "must be declared before code is written"
+      }
+    },
+    "inspection_phase": {
+      "required": true,
+      "description": "Before writing code, inspect the repo and report what already exists so changes are made additively, not destructively.",
+      "must_output": [
+        "files_to_modify",
+        "existing_symbols_detected",
+        "new_files_to_add",
+        "new_identifiers_to_add",
+        "blockers_or_uncertainties"
+      ],
+      "no_code_before_inspection": true
+    },
+    "patch_rules": [
+      "Output only repo-compatible code.",
+      "Do NOT provide pseudo-code unless explicitly requested.",
+      "Preserve existing method signatures unless explicitly asked to change them.",
+      "Preserve existing event handler names unless explicitly asked to change them.",
+      "Preserve existing bindings and XAML control names unless explicitly asked to change them.",
+      "Prefer additive patches over invasive rewrites.",
+      "When extending behavior, attach to the existing structure instead of replacing it."
+    ],
+    "new_identifier_policy": {
+      "allowed": true,
+      "requirement": "must be explicitly declared before use",
+      "declaration_blocks": [
+        "NEW_FILES_I_AM_INTRODUCING",
+        "NEW_IDENTIFIERS_I_AM_INTRODUCING"
+      ],
+      "principle": "new names are acceptable only when they do not alter or replace existing repo names"
+    },
+    "failure_mode": {
+      "rule": "If the task cannot be completed without changing an existing repo symbol, stop and report that conflict instead of guessing.",
+      "must_output": [
+        "conflicting_existing_symbol",
+        "why_change_would_be_required",
+        "safe_additive_alternative_if_any"
+      ]
+    },
+    "style_requirements": [
+      "Repo-driven decisions only.",
+      "No assumptions based on memory.",
+      "No silent substitutions of services or types.",
+      "No renaming of existing repo structure.",
+      "Extensions are acceptable; drift is not."
+    ],
+    "recommended_workflow": [
+      "Inspect repository",
+      "List existing files and symbols that will be reused",
+      "List new files and new identifiers to be added",
+      "Check that no existing names are being changed",
+      "Apply minimal additive patch",
+      "Return exact file-by-file changes"
+    ],
+    "request_template": {
+      "recommended_user_prompt": [
+        "Use the repo as source of truth.",
+        "Strict patch mode.",
+        "Additive changes are allowed.",
+        "Do not rename or replace existing symbols.",
+        "Before code, list:",
+        "1. files to modify",
+        "2. existing symbols you will reuse",
+        "3. new files you will add",
+        "4. new identifiers you will add",
+        "5. any blocker where the repo shape differs from your assumption"
+      ]
+    }
+  }
+}
