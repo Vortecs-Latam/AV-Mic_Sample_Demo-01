@@ -1,6 +1,5 @@
 ﻿#if ANDROID
 using System.Diagnostics;
-using System.Numerics;
 using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Microsoft.Extensions.Logging;
@@ -11,22 +10,30 @@ namespace Mic_Sample_Demo_01.Android.Audio
 {
     public sealed class AndroidOnnxVoiceFilterProvider : IVoiceFilterProvider, IDisposable
     {
-        private const string ModelAssetName1 = "dtln_model_1.onnx";
-        private const string ModelAssetName2 = "dtln_model_2.onnx";
+        private const string ModelAssetName = "silero_vad.onnx";
 
         private const int RequiredSampleRate = 16000;
         private const int RequiredChannelCount = 1;
-        private const int BlockLen = 512;
-        private const int BlockShift = 128;
-        private const int FftBins = (BlockLen / 2) + 1;
+
+        // Silero VAD v5+ streaming behavior:
+        // 16 kHz => fixed 512-sample frame
+        // plus 64-sample context carried between calls.
+        private const int WindowSize = 512;
+        private const int ContextSize = 64;
+        private const int ModelInputSize = WindowSize + ContextSize;
+
+        // Practical privacy-first defaults.
+        // Tune later on real samples if needed.
+        private const float SpeechOpenThreshold = 0.60f;
+        private const float SpeechCloseThreshold = 0.35f;
+        private const float SpeechSuppressedGain = 0.05f; // about -26 dB
+        private const int HangoverFrames = 2;
 
         private readonly ILogger<AndroidOnnxVoiceFilterProvider> _log;
         private readonly SemaphoreSlim _sessionGate = new(1, 1);
 
-        private InferenceSession? _session1;
-        private InferenceSession? _session2;
-        private ModelBinding? _model1;
-        private ModelBinding? _model2;
+        private InferenceSession? _session;
+        private ModelBinding? _binding;
         private bool _disposed;
 
         public AndroidOnnxVoiceFilterProvider(
@@ -54,22 +61,24 @@ namespace Mic_Sample_Demo_01.Android.Audio
             if (request.ChannelCount != RequiredChannelCount)
                 throw new InvalidOperationException($"Expected mono input but got {request.ChannelCount} channel(s).");
 
-            await EnsureSessionsAsync(ct);
+            await EnsureSessionAsync(ct);
 
-            if (_session1 is null || _session2 is null || _model1 is null || _model2 is null)
-                throw new InvalidOperationException("DTLN ONNX sessions are not ready.");
+            if (_session is null || _binding is null)
+                throw new InvalidOperationException("Silero VAD ONNX session is not ready.");
 
             float[] inputWaveform = AudioMath.CopyArray(request.Mono16KhzWaveform);
 
+            double inputRms = ComputeRms(inputWaveform);
+
             var sw = Stopwatch.StartNew();
-            int blockCount = GetBlockCount(inputWaveform.Length);
 
             float[] filtered = ProcessWaveform(
                 inputWaveform,
-                _session1,
-                _model1,
-                _session2,
-                _model2,
+                _session,
+                _binding,
+                out int speechFrames,
+                out int totalFrames,
+                out double averageSpeechProbability,
                 ct);
 
             sw.Stop();
@@ -77,59 +86,65 @@ namespace Mic_Sample_Demo_01.Android.Audio
             if (filtered.Length != inputWaveform.Length)
             {
                 throw new InvalidOperationException(
-                    $"DTLN output length mismatch. Input={inputWaveform.Length}, Output={filtered.Length}.");
+                    $"Silero output length mismatch. Input={inputWaveform.Length}, Output={filtered.Length}.");
             }
 
+            double outputRms = ComputeRms(filtered);
+            double diffRms = ComputeDifferenceRms(inputWaveform, filtered);
+
             _log.LogInformation(
-                "Android DTLN voice filter applied. Provider={Provider}, Model1={Model1}, Model2={Model2}, InputSamples={InputSamples}, OutputSamples={OutputSamples}, Blocks={Blocks}, ProcessingMs={ProcessingMs}",
+                "Android Silero VAD speech suppression applied. Provider={Provider}, Model={Model}, InputSamples={InputSamples}, OutputSamples={OutputSamples}, Frames={Frames}, SpeechFrames={SpeechFrames}, AvgSpeechProb={AvgSpeechProb:F4}, InputRms={InputRms:F6}, OutputRms={OutputRms:F6}, DiffRms={DiffRms:F6}, ProcessingMs={ProcessingMs:F3}",
                 Name,
-                ModelAssetName1,
-                ModelAssetName2,
+                ModelAssetName,
                 inputWaveform.Length,
                 filtered.Length,
-                blockCount,
+                totalFrames,
+                speechFrames,
+                averageSpeechProbability,
+                inputRms,
+                outputRms,
+                diffRms,
                 sw.Elapsed.TotalMilliseconds);
 
             return new VoiceFilterResult(
                 MaskedWaveform: filtered,
-                ProcessingMode: "onnx_waveform_filter_android",
+                ProcessingMode: "onnx_silero_vad_speech_suppression_android",
                 FilterProvider: Name,
-                SpeechFrames: 0,
-                TotalFrames: blockCount);
+                SpeechFrames: speechFrames,
+                TotalFrames: totalFrames);
         }
 
-        private async Task EnsureSessionsAsync(CancellationToken ct)
+        private async Task EnsureSessionAsync(CancellationToken ct)
         {
-            if (_session1 is not null && _session2 is not null && _model1 is not null && _model2 is not null)
+            if (_session is not null && _binding is not null)
                 return;
 
             await _sessionGate.WaitAsync(ct);
             try
             {
-                if (_session1 is not null && _session2 is not null && _model1 is not null && _model2 is not null)
+                if (_session is not null && _binding is not null)
                     return;
 
-                string modelPath1 = await EnsureModelFileAsync(ModelAssetName1, ct);
-                string modelPath2 = await EnsureModelFileAsync(ModelAssetName2, ct);
+                string modelPath = await EnsureModelFileAsync(ModelAssetName, ct);
 
-                _session1 = CreateSession(modelPath1);
-                _session2 = CreateSession(modelPath2);
-
-                _model1 = BuildModelBinding(_session1, FftBins);
-                _model2 = BuildModelBinding(_session2, BlockLen);
+                _session = CreateSession(modelPath);
+                _binding = BuildModelBinding(_session);
 
                 _log.LogInformation(
-                    "Android DTLN sessions initialized. Model1={Model1}, Model2={Model2}, Model1SignalInput={Model1SignalInput}, Model1StateInput={Model1StateInput}, Model1SignalOutput={Model1SignalOutput}, Model1StateOutput={Model1StateOutput}, Model2SignalInput={Model2SignalInput}, Model2StateInput={Model2StateInput}, Model2SignalOutput={Model2SignalOutput}, Model2StateOutput={Model2StateOutput}",
-                    ModelAssetName1,
-                    ModelAssetName2,
-                    _model1.SignalInputName,
-                    _model1.StateInputName,
-                    _model1.SignalOutputName,
-                    _model1.StateOutputName,
-                    _model2.SignalInputName,
-                    _model2.StateInputName,
-                    _model2.SignalOutputName,
-                    _model2.StateOutputName);
+                    "Android Silero VAD session initialized. Model={Model}, SignalInput={SignalInput}, SignalInputShape={SignalInputShape}, SrInput={SrInput}, SrInputShape={SrInputShape}, StateMode={StateMode}, ProbabilityOutput={ProbabilityOutput}, CombinedStateInput={CombinedStateInput}, CombinedStateOutput={CombinedStateOutput}, HInput={HInput}, CInput={CInput}, HOutput={HOutput}, COutput={COutput}",
+                    ModelAssetName,
+                    _binding.SignalInputName,
+                    string.Join("x", _binding.SignalInputShape),
+                    _binding.SrInputName ?? "(none)",
+                    _binding.SrInputShape is null ? "(none)" : string.Join("x", _binding.SrInputShape),
+                    _binding.StateMode,
+                    _binding.ProbabilityOutputName,
+                    _binding.StateInputName ?? "(none)",
+                    _binding.StateOutputName ?? "(none)",
+                    _binding.HInputName ?? "(none)",
+                    _binding.CInputName ?? "(none)",
+                    _binding.HOutputName ?? "(none)",
+                    _binding.COutputName ?? "(none)");
             }
             finally
             {
@@ -154,355 +169,564 @@ namespace Mic_Sample_Demo_01.Android.Audio
 
         private static InferenceSession CreateSession(string modelPath)
         {
-            var sessionOptions = new SessionOptions
+            var options = new SessionOptions
             {
-                GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
+                GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+                IntraOpNumThreads = 1,
+                InterOpNumThreads = 1
             };
 
-            return new InferenceSession(modelPath, sessionOptions);
+            return new InferenceSession(modelPath, options);
         }
 
-        private static ModelBinding BuildModelBinding(InferenceSession session, int expectedSignalLength)
+        private static ModelBinding BuildModelBinding(InferenceSession session)
         {
-            if (session.InputNames.Count < 2)
-                throw new InvalidOperationException("DTLN model must expose at least two inputs (signal + state).");
+            const string signalInputName = "input";
+            const string stateInputName = "state";
+            const string srInputName = "sr";
+            const string probabilityOutputName = "output";
+            const string stateOutputName = "stateN";
 
-            if (session.OutputNames.Count < 2)
-                throw new InvalidOperationException("DTLN model must expose at least two outputs (signal + state).");
+            if (!session.InputMetadata.ContainsKey(signalInputName))
+                throw new InvalidOperationException($"Silero ONNX input '{signalInputName}' was not found.");
 
-            string signalInputName = ResolveSignalName(session.InputNames, session.InputMetadata, expectedSignalLength);
-            string stateInputName = session.InputNames.First(x => !string.Equals(x, signalInputName, StringComparison.Ordinal));
+            if (!session.InputMetadata.ContainsKey(stateInputName))
+                throw new InvalidOperationException($"Silero ONNX input '{stateInputName}' was not found.");
 
-            string signalOutputName = ResolveSignalName(session.OutputNames, session.OutputMetadata, expectedSignalLength);
-            string stateOutputName = session.OutputNames.First(x => !string.Equals(x, signalOutputName, StringComparison.Ordinal));
+            if (!session.InputMetadata.ContainsKey(srInputName))
+                throw new InvalidOperationException($"Silero ONNX input '{srInputName}' was not found.");
 
-            long[] signalInputShape = ToConcreteShape(session.InputMetadata[signalInputName].Dimensions);
-            long[] stateInputShape = ToConcreteShape(session.InputMetadata[stateInputName].Dimensions);
-            long[] signalOutputShape = ToConcreteShape(session.OutputMetadata[signalOutputName].Dimensions);
-            long[] stateOutputShape = ToConcreteShape(session.OutputMetadata[stateOutputName].Dimensions);
+            if (!session.OutputMetadata.ContainsKey(probabilityOutputName))
+                throw new InvalidOperationException($"Silero ONNX output '{probabilityOutputName}' was not found.");
+
+            if (!session.OutputMetadata.ContainsKey(stateOutputName))
+                throw new InvalidOperationException($"Silero ONNX output '{stateOutputName}' was not found.");
+
+            long[] signalInputShape = NormalizeSileroShape(
+                session.InputMetadata[signalInputName].Dimensions,
+                expectedLastDim: ModelInputSize);
+
+            long[] stateInputShape = NormalizeSileroShape(
+                session.InputMetadata[stateInputName].Dimensions,
+                expectedLastDim: 128,
+                expectedFirstDim: 2);
+
+            long[] srInputShape = NormalizeScalarOrSingleValueShape(
+                session.InputMetadata[srInputName].Dimensions);
+
+            long[] probabilityOutputShape = NormalizeSileroShape(
+                session.OutputMetadata[probabilityOutputName].Dimensions,
+                expectedLastDim: 1);
+
+            long[] stateOutputShape = NormalizeSileroShape(
+                session.OutputMetadata[stateOutputName].Dimensions,
+                expectedLastDim: 128,
+                expectedFirstDim: 2);
 
             return new ModelBinding(
-                signalInputName,
-                stateInputName,
-                signalOutputName,
-                stateOutputName,
-                signalInputShape,
-                stateInputShape,
-                signalOutputShape,
-                stateOutputShape);
+                SignalInputName: signalInputName,
+                SignalInputShape: signalInputShape,
+                SrInputName: srInputName,
+                SrInputShape: srInputShape,
+                ProbabilityOutputName: probabilityOutputName,
+                StateMode: StateMode.Combined,
+                StateInputName: stateInputName,
+                StateInputShape: stateInputShape,
+                StateOutputName: stateOutputName,
+                StateOutputShape: stateOutputShape,
+                HInputName: null,
+                HInputShape: null,
+                CInputName: null,
+                CInputShape: null,
+                HOutputName: null,
+                HOutputShape: null,
+                COutputName: null,
+                COutputShape: null,
+                UsesExplicitContext: true);
         }
 
-        private static string ResolveSignalName(
-            IReadOnlyCollection<string> names,
-            IReadOnlyDictionary<string, NodeMetadata> metadata,
-            int expectedSignalLength)
+        private static string ResolveSignalInputName(InferenceSession session)
         {
-            foreach (string name in names)
+            foreach (string name in session.InputNames)
             {
-                if (!metadata.TryGetValue(name, out var nodeMetadata))
+                string lower = name.ToLowerInvariant();
+
+                if (lower.Contains("sr"))
                     continue;
 
-                long[] dims = ToConcreteShape(nodeMetadata.Dimensions);
-                if (dims.Contains(expectedSignalLength))
+                if (lower == "state" || lower.Contains("state"))
+                    continue;
+
+                if (lower == "h" || lower == "c")
+                    continue;
+
+                if (!session.InputMetadata.TryGetValue(name, out var md))
+                    continue;
+
+                long[] dims = ToConcreteShape(md.Dimensions);
+                int last = (int)dims[^1];
+
+                if (last == ModelInputSize || last == WindowSize)
                     return name;
             }
 
-            return names.First();
+            throw new InvalidOperationException("Unable to resolve Silero signal input.");
         }
+
+        private static string ResolveProbabilityOutputName(InferenceSession session)
+        {
+            foreach (string name in session.OutputNames)
+            {
+                string lower = name.ToLowerInvariant();
+
+                if (lower == "state" || lower.Contains("state"))
+                    continue;
+
+                if (lower == "hn" || lower == "cn" || lower == "h" || lower == "c")
+                    continue;
+
+                if (!session.OutputMetadata.TryGetValue(name, out var md))
+                    continue;
+
+                long[] dims = ToConcreteShape(md.Dimensions);
+                if (dims[^1] == 1)
+                    return name;
+            }
+
+            return session.OutputNames.First();
+        }
+
+        private static string? ResolveOptionalStateInput(IReadOnlyCollection<string> names)
+            => names.FirstOrDefault(x => x.Equals("state", StringComparison.OrdinalIgnoreCase) ||
+                                         x.Contains("state", StringComparison.OrdinalIgnoreCase));
+
+        private static string? ResolveOptionalStateOutput(IReadOnlyCollection<string> names)
+            => names.FirstOrDefault(x => x.Equals("state", StringComparison.OrdinalIgnoreCase) ||
+                                         x.Contains("state", StringComparison.OrdinalIgnoreCase));
+
+        private static string? ResolveOptionalName(IReadOnlyCollection<string> names, string needle)
+            => names.FirstOrDefault(x => x.Contains(needle, StringComparison.OrdinalIgnoreCase));
+
+        private static string? ResolveOptionalExactName(IReadOnlyCollection<string> names, string exact)
+            => names.FirstOrDefault(x => string.Equals(x, exact, StringComparison.OrdinalIgnoreCase));
 
         private static long[] ToConcreteShape(IReadOnlyList<int> dimensions)
         {
             if (dimensions.Count == 0)
-                return [1];
+                return Array.Empty<long>();
 
-            long[] result = new long[dimensions.Count];
+            long[] shape = new long[dimensions.Count];
             for (int i = 0; i < dimensions.Count; i++)
             {
                 int dim = dimensions[i];
-                result[i] = dim > 0 ? dim : 1;
+                shape[i] = dim > 0 ? dim : 1;
             }
 
-            return result;
+            return shape;
         }
 
-        private static float[] CreateZeroStateFromInput(ModelBinding model)
+        private static float[] ProcessWaveform(
+            float[] input,
+            InferenceSession session,
+            ModelBinding binding,
+            out int speechFrames,
+            out int totalFrames,
+            out double averageSpeechProbability,
+            CancellationToken ct)
         {
-            int elementCount = GetElementCount(model.StateInputShape);
-            return new float[elementCount];
+            if (input.Length == 0)
+            {
+                speechFrames = 0;
+                totalFrames = 0;
+                averageSpeechProbability = 0;
+                return Array.Empty<float>();
+            }
+
+            totalFrames = (int)Math.Ceiling((double)input.Length / WindowSize);
+            speechFrames = 0;
+
+            float[] output = new float[input.Length];
+            float[] frame = new float[WindowSize];
+            float[] context = new float[ContextSize];
+
+            float[]? combinedState = binding.StateMode == StateMode.Combined
+                ? new float[GetElementCount(binding.StateInputShape!)]
+                : null;
+
+            float[]? hState = binding.StateMode == StateMode.SplitLstm
+                ? new float[GetElementCount(binding.HInputShape!)]
+                : null;
+
+            float[]? cState = binding.StateMode == StateMode.SplitLstm
+                ? new float[GetElementCount(binding.CInputShape!)]
+                : null;
+
+            float previousGain = 1.0f;
+            bool gateOpen = false;
+            int hangover = 0;
+            double probabilitySum = 0.0;
+
+            for (int frameIndex = 0; frameIndex < totalFrames; frameIndex++)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                int sourceOffset = frameIndex * WindowSize;
+                int copyCount = Math.Min(WindowSize, input.Length - sourceOffset);
+
+                Array.Clear(frame, 0, frame.Length);
+                Array.Copy(input, sourceOffset, frame, 0, copyCount);
+
+                float probability = RunSileroFrame(
+                    session,
+                    binding,
+                    frame,
+                    context,
+                    ref combinedState,
+                    ref hState,
+                    ref cState);
+
+                probabilitySum += probability;
+
+                if (probability >= SpeechOpenThreshold)
+                {
+                    gateOpen = true;
+                    hangover = HangoverFrames;
+                }
+                else if (probability <= SpeechCloseThreshold)
+                {
+                    if (hangover > 0)
+                    {
+                        hangover--;
+                    }
+                    else
+                    {
+                        gateOpen = false;
+                    }
+                }
+                else if (gateOpen)
+                {
+                    hangover = HangoverFrames;
+                }
+
+                bool suppressThisFrame = gateOpen || hangover > 0;
+                if (suppressThisFrame)
+                    speechFrames++;
+
+                float targetGain = suppressThisFrame
+                    ? SpeechSuppressedGain
+                    : 1.0f;
+
+                ApplyGainRamp(
+                    input,
+                    output,
+                    sourceOffset,
+                    copyCount,
+                    previousGain,
+                    targetGain);
+
+                previousGain = targetGain;
+
+                // Mirror official streaming wrapper behavior:
+                // next context = tail of the current chunk.
+                Array.Copy(frame, WindowSize - ContextSize, context, 0, ContextSize);
+            }
+
+            averageSpeechProbability = totalFrames > 0
+                ? probabilitySum / totalFrames
+                : 0.0;
+
+            return output;
+        }
+
+        private static float RunSileroFrame(
+            InferenceSession session,
+            ModelBinding binding,
+            float[] frame,
+            float[] context,
+            ref float[]? combinedState,
+            ref float[]? hState,
+            ref float[]? cState)
+        {
+            float[] signalInput;
+            if (binding.UsesExplicitContext)
+            {
+                signalInput = new float[ModelInputSize];
+                Array.Copy(context, 0, signalInput, 0, ContextSize);
+                Array.Copy(frame, 0, signalInput, ContextSize, WindowSize);
+            }
+            else
+            {
+                signalInput = frame;
+            }
+
+            using var signalValue = OrtValue.CreateTensorValueFromMemory(
+                signalInput,
+                binding.SignalInputShape);
+
+            OrtValue? srValue = null;
+            OrtValue? combinedStateValue = null;
+            OrtValue? hValue = null;
+            OrtValue? cValue = null;
+
+            try
+            {
+                var inputs = new Dictionary<string, OrtValue>();
+
+                inputs[binding.SignalInputName] = signalValue;
+
+                if (!string.IsNullOrWhiteSpace(binding.SrInputName))
+                {
+                    srValue = CreateInt64TensorValue(
+                        RequiredSampleRate,
+                        binding.SrInputShape);
+
+                    inputs[binding.SrInputName!] = srValue;
+                }
+
+                List<string> outputNames = new()
+                {
+                    binding.ProbabilityOutputName
+                };
+
+                if (binding.StateMode == StateMode.Combined)
+                {
+                    combinedState ??= new float[GetElementCount(binding.StateInputShape!)];
+                    combinedStateValue = OrtValue.CreateTensorValueFromMemory(
+                        combinedState,
+                        binding.StateInputShape!);
+
+                    inputs[binding.StateInputName!] = combinedStateValue;
+                    outputNames.Add(binding.StateOutputName!);
+                }
+                else if (binding.StateMode == StateMode.SplitLstm)
+                {
+                    hState ??= new float[GetElementCount(binding.HInputShape!)];
+                    cState ??= new float[GetElementCount(binding.CInputShape!)];
+
+                    hValue = OrtValue.CreateTensorValueFromMemory(hState, binding.HInputShape!);
+                    cValue = OrtValue.CreateTensorValueFromMemory(cState, binding.CInputShape!);
+
+                    inputs[binding.HInputName!] = hValue;
+                    inputs[binding.CInputName!] = cValue;
+
+                    outputNames.Add(binding.HOutputName!);
+                    outputNames.Add(binding.COutputName!);
+                }
+
+                using var runOptions = new RunOptions();
+                using IDisposableReadOnlyCollection<OrtValue> outputs = session.Run(
+                    runOptions,
+                    inputs,
+                    outputNames);
+
+                if (outputs.Count == 0)
+                    throw new InvalidOperationException("Silero ONNX runtime returned no outputs.");
+
+                float probability = ReadFirstFloat(outputs[0]);
+
+                if (binding.StateMode == StateMode.Combined)
+                {
+                    combinedState = ReadFloatTensor(outputs[1]);
+                }
+                else if (binding.StateMode == StateMode.SplitLstm)
+                {
+                    hState = ReadFloatTensor(outputs[1]);
+                    cState = ReadFloatTensor(outputs[2]);
+                }
+
+                return Math.Clamp(probability, 0.0f, 1.0f);
+            }
+            finally
+            {
+                srValue?.Dispose();
+                combinedStateValue?.Dispose();
+                hValue?.Dispose();
+                cValue?.Dispose();
+            }
+        }
+
+        private static OrtValue CreateInt64TensorValue(long value, long[]? shape)
+        {
+            long[] data = new[] { value };
+            long[] actualShape = shape is null ? new long[] { 1 } : shape;
+            return OrtValue.CreateTensorValueFromMemory(data, actualShape);
+        }
+
+        private static float ReadFirstFloat(OrtValue value)
+        {
+            var span = value.GetTensorDataAsSpan<float>();
+            if (span.Length == 0)
+                throw new InvalidOperationException("Silero probability output is empty.");
+
+            return span[0];
+        }
+
+        private static float[] ReadFloatTensor(OrtValue value)
+        {
+            return value.GetTensorDataAsSpan<float>().ToArray();
         }
 
         private static int GetElementCount(IReadOnlyList<long> shape)
         {
+            if (shape.Count == 0)
+                return 1;
+
             long count = 1;
             for (int i = 0; i < shape.Count; i++)
                 count *= shape[i];
 
             if (count <= 0 || count > int.MaxValue)
-                throw new InvalidOperationException($"Invalid tensor shape element count: {count}.");
+                throw new InvalidOperationException($"Invalid tensor element count: {count}");
 
             return (int)count;
         }
 
-        private static int GetBlockCount(int sampleCount)
-        {
-            if (sampleCount <= 0)
-                return 0;
-
-            return (sampleCount + BlockShift - 1) / BlockShift;
-        }
-
-        private static float[] ProcessWaveform(
+        private static void ApplyGainRamp(
             float[] input,
-            InferenceSession session1,
-            ModelBinding model1,
-            InferenceSession session2,
-            ModelBinding model2,
-            CancellationToken ct)
+            float[] output,
+            int offset,
+            int count,
+            float fromGain,
+            float toGain)
         {
-            int blockCount = GetBlockCount(input.Length);
-            if (blockCount == 0)
-                return Array.Empty<float>();
-
-            float[] finalOutput = new float[blockCount * BlockShift];
-            float[] inBuffer = new float[BlockLen];
-            float[] olaBuffer = new float[BlockLen];
-
-            float[] state1 = CreateZeroStateFromInput(model1);
-            float[] state2 = CreateZeroStateFromInput(model2);
-
-            float[] magnitude = new float[FftBins];
-            float[] phase = new float[FftBins];
-            Complex[] halfSpectrum = new Complex[FftBins];
-
-            for (int blockIndex = 0; blockIndex < blockCount; blockIndex++)
-            {
-                ct.ThrowIfCancellationRequested();
-
-                int sourceOffset = blockIndex * BlockShift;
-                int copyCount = Math.Min(BlockShift, Math.Max(0, input.Length - sourceOffset));
-
-                ShiftLeft(inBuffer, BlockShift);
-
-                if (copyCount > 0)
-                    Array.Copy(input, sourceOffset, inBuffer, BlockLen - BlockShift, copyCount);
-
-                if (copyCount < BlockShift)
-                    Array.Clear(inBuffer, BlockLen - BlockShift + copyCount, BlockShift - copyCount);
-
-                ForwardRealFft(inBuffer, magnitude, phase, halfSpectrum);
-
-                float[] spectralMask = RunModel(
-                    session1,
-                    model1,
-                    magnitude,
-                    state1,
-                    out float[] nextState1);
-
-                state1 = nextState1;
-
-                if (spectralMask.Length != FftBins)
-                    throw new InvalidOperationException($"DTLN model 1 output length mismatch. Expected {FftBins}, got {spectralMask.Length}.");
-
-                for (int k = 0; k < FftBins; k++)
-                {
-                    double maskedMagnitude = magnitude[k] * spectralMask[k];
-                    halfSpectrum[k] = Complex.FromPolarCoordinates(maskedMagnitude, phase[k]);
-                }
-
-                float[] estimatedBlock = InverseRealFft(halfSpectrum);
-
-                float[] decodedBlock = RunModel(
-                    session2,
-                    model2,
-                    estimatedBlock,
-                    state2,
-                    out float[] nextState2);
-
-                state2 = nextState2;
-
-                if (decodedBlock.Length != BlockLen)
-                    throw new InvalidOperationException($"DTLN model 2 output length mismatch. Expected {BlockLen}, got {decodedBlock.Length}.");
-
-                for (int i = 0; i < BlockLen; i++)
-                    olaBuffer[i] += decodedBlock[i];
-
-                Array.Copy(olaBuffer, 0, finalOutput, blockIndex * BlockShift, BlockShift);
-
-                ShiftLeft(olaBuffer, BlockShift);
-                Array.Clear(olaBuffer, BlockLen - BlockShift, BlockShift);
-            }
-
-            if (finalOutput.Length == input.Length)
-                return finalOutput;
-
-            float[] trimmed = new float[input.Length];
-            Array.Copy(finalOutput, trimmed, input.Length);
-            return trimmed;
-        }
-
-        private static float[] RunModel(
-            InferenceSession session,
-            ModelBinding model,
-            float[] signal,
-            float[] state,
-            out float[] nextState)
-        {
-            using var signalValue = OrtValue.CreateTensorValueFromMemory(signal, model.SignalInputShape);
-            using var stateValue = OrtValue.CreateTensorValueFromMemory(state, model.StateInputShape);
-
-            var inputs = new Dictionary<string, OrtValue>(2)
-            {
-                [model.SignalInputName] = signalValue,
-                [model.StateInputName] = stateValue
-            };
-
-            using var runOptions = new RunOptions();
-            using IDisposableReadOnlyCollection<OrtValue> outputs = session.Run(
-                runOptions,
-                inputs,
-                [model.SignalOutputName, model.StateOutputName]);
-
-            if (outputs.Count < 2)
-                throw new InvalidOperationException("DTLN ONNX runtime returned insufficient outputs.");
-
-            float[] signalOutput = ReadOutputTensor(outputs[0]);
-            float[] stateOutput = ReadOutputTensor(outputs[1]);
-
-            nextState = stateOutput;
-            return signalOutput;
-        }
-
-        private static float[] ReadOutputTensor(OrtValue value)
-        {
-            var span = value.GetTensorDataAsSpan<float>();
-            return span.ToArray();
-        }
-
-        private static void ShiftLeft(float[] buffer, int amount)
-        {
-            if (amount <= 0)
+            if (count <= 0)
                 return;
 
-            if (amount >= buffer.Length)
+            if (count == 1)
             {
-                Array.Clear(buffer, 0, buffer.Length);
+                output[offset] = input[offset] * toGain;
                 return;
             }
 
-            Array.Copy(buffer, amount, buffer, 0, buffer.Length - amount);
-        }
+            float step = (toGain - fromGain) / (count - 1);
+            float gain = fromGain;
 
-        private static void ForwardRealFft(
-            float[] timeDomain,
-            float[] magnitude,
-            float[] phase,
-            Complex[] halfSpectrum)
-        {
-            Complex[] fullSpectrum = new Complex[BlockLen];
-
-            for (int i = 0; i < BlockLen; i++)
-                fullSpectrum[i] = new Complex(timeDomain[i], 0.0);
-
-            FftInPlace(fullSpectrum, inverse: false);
-
-            for (int k = 0; k < FftBins; k++)
+            for (int i = 0; i < count; i++)
             {
-                Complex value = fullSpectrum[k];
-                halfSpectrum[k] = value;
-                magnitude[k] = (float)value.Magnitude;
-                phase[k] = (float)Math.Atan2(value.Imaginary, value.Real);
+                output[offset + i] = input[offset + i] * gain;
+                gain += step;
             }
         }
 
-        private static float[] InverseRealFft(Complex[] halfSpectrum)
+        private static double ComputeRms(float[] data)
         {
-            Complex[] fullSpectrum = new Complex[BlockLen];
+            if (data.Length == 0)
+                return 0.0;
 
-            for (int k = 0; k < FftBins; k++)
-                fullSpectrum[k] = halfSpectrum[k];
+            double sum = 0.0;
+            for (int i = 0; i < data.Length; i++)
+                sum += data[i] * data[i];
 
-            for (int k = 1; k < BlockLen / 2; k++)
-                fullSpectrum[BlockLen - k] = Complex.Conjugate(fullSpectrum[k]);
-
-            FftInPlace(fullSpectrum, inverse: true);
-
-            float[] result = new float[BlockLen];
-            for (int i = 0; i < BlockLen; i++)
-                result[i] = (float)fullSpectrum[i].Real;
-
-            return result;
+            return Math.Sqrt(sum / data.Length);
         }
 
-        private static void FftInPlace(Complex[] buffer, bool inverse)
+        private static double ComputeDifferenceRms(float[] a, float[] b)
         {
-            int n = buffer.Length;
+            int count = Math.Min(a.Length, b.Length);
+            if (count == 0)
+                return 0.0;
 
-            int j = 0;
-            for (int i = 1; i < n; i++)
+            double sum = 0.0;
+            for (int i = 0; i < count; i++)
             {
-                int bit = n >> 1;
-                while ((j & bit) != 0)
+                double d = a[i] - b[i];
+                sum += d * d;
+            }
+
+            return Math.Sqrt(sum / count);
+        }
+
+        private static long[] NormalizeSileroShape(
+    IReadOnlyList<int> dimensions,
+    int expectedLastDim,
+    int? expectedFirstDim = null)
+        {
+            if (dimensions.Count == 0)
+                throw new InvalidOperationException("Silero tensor shape is empty.");
+
+            long[] shape = new long[dimensions.Count];
+
+            for (int i = 0; i < dimensions.Count; i++)
+            {
+                int dim = dimensions[i];
+
+                if (dim > 0)
                 {
-                    j &= ~bit;
-                    bit >>= 1;
+                    shape[i] = dim;
                 }
-
-                j |= bit;
-
-                if (i < j)
-                    (buffer[i], buffer[j]) = (buffer[j], buffer[i]);
-            }
-
-            for (int len = 2; len <= n; len <<= 1)
-            {
-                double angle = 2.0 * Math.PI / len * (inverse ? 1.0 : -1.0);
-                Complex wLen = new(Math.Cos(angle), Math.Sin(angle));
-
-                for (int i = 0; i < n; i += len)
+                else
                 {
-                    Complex w = Complex.One;
-                    int half = len >> 1;
-
-                    for (int k = 0; k < half; k++)
-                    {
-                        Complex u = buffer[i + k];
-                        Complex v = buffer[i + k + half] * w;
-
-                        buffer[i + k] = u + v;
-                        buffer[i + k + half] = u - v;
-                        w *= wLen;
-                    }
+                    shape[i] = 1;
                 }
             }
 
-            if (!inverse)
-                return;
+            if (expectedFirstDim.HasValue)
+                shape[0] = expectedFirstDim.Value;
 
-            double scale = 1.0 / n;
-            for (int i = 0; i < n; i++)
-                buffer[i] *= scale;
+            shape[^1] = expectedLastDim;
+
+            return shape;
         }
 
+        private static long[] NormalizeScalarOrSingleValueShape(IReadOnlyList<int> dimensions)
+        {
+            if (dimensions.Count == 0)
+                return new long[] { 1 };
+
+            long[] shape = new long[dimensions.Count];
+
+            for (int i = 0; i < dimensions.Count; i++)
+            {
+                int dim = dimensions[i];
+                shape[i] = dim > 0 ? dim : 1;
+            }
+
+            long count = 1;
+            for (int i = 0; i < shape.Length; i++)
+                count *= shape[i];
+
+            if (count != 1)
+                return new long[] { 1 };
+
+            return shape;
+        }
         public void Dispose()
         {
             if (_disposed)
                 return;
 
-            _session1?.Dispose();
-            _session2?.Dispose();
+            _session?.Dispose();
             _sessionGate.Dispose();
             _disposed = true;
         }
 
+        private enum StateMode
+        {
+            None = 0,
+            Combined = 1,
+            SplitLstm = 2
+        }
+
         private sealed record ModelBinding(
             string SignalInputName,
-            string StateInputName,
-            string SignalOutputName,
-            string StateOutputName,
             long[] SignalInputShape,
-            long[] StateInputShape,
-            long[] SignalOutputShape,
-            long[] StateOutputShape);
+            string? SrInputName,
+            long[]? SrInputShape,
+            string ProbabilityOutputName,
+            StateMode StateMode,
+            string? StateInputName,
+            long[]? StateInputShape,
+            string? StateOutputName,
+            long[]? StateOutputShape,
+            string? HInputName,
+            long[]? HInputShape,
+            string? CInputName,
+            long[]? CInputShape,
+            string? HOutputName,
+            long[]? HOutputShape,
+            string? COutputName,
+            long[]? COutputShape,
+            bool UsesExplicitContext);
     }
 }
 #endif
