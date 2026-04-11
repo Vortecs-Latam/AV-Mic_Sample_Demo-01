@@ -2,6 +2,7 @@
     x:Class="Mic_Sample_Demo_01.Pages.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Mic_Sample_Demo_01.Controls"
     Title="">
 
     <Shell.TitleView>
@@ -154,22 +155,18 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <ScrollView BackgroundColor="{StaticResource PageBg}">
+    <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="0">
 
             <VerticalStackLayout Spacing="4" Margin="0,0,0,18">
-                <Label
-                    Text="Capture, local diagnostics, pipeline processing, and backend submission."
-                    Style="{StaticResource SubtitleStyle}" />
+                <Label Text="Capture, local diagnostics, pipeline processing, and backend submission." Style="{StaticResource SubtitleStyle}" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
-
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <BoxView
                             x:Name="StatusDot"
@@ -187,15 +184,8 @@
                             TextColor="{StaticResource SecondaryText}" />
                     </Grid>
 
-                    <Label
-                        x:Name="ProviderLbl"
-                        Text="Provider: -"
-                        Style="{StaticResource ValueStyle}" />
-
-                    <Label
-                        x:Name="CapsLbl"
-                        Text="Capabilities: -"
-                        Style="{StaticResource MutedLabelStyle}" />
+                    <Label x:Name="ProviderLbl" Text="Provider: -" Style="{StaticResource ValueStyle}" />
+                    <Label x:Name="CapsLbl" Text="Capabilities: -" Style="{StaticResource MutedLabelStyle}" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
                         <Button
@@ -219,19 +209,31 @@
                         Text="Record sample: ready"
                         Style="{StaticResource MutedLabelStyle}" />
 
-                    <controls:WaveformBarsView
-                        x:Name="RecordWaveformView"
-                        HeightRequest="96"
-                        ActiveColor="#3F6F68"
-                        InactiveColor="#D8E2E0"
-                        BaselineColor="#ECF1F0" />
+                    <Border
+                        Padding="10"
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeThickness="1"
+                        BackgroundColor="#F9FBFB">
+                        <HorizontalStackLayout
+                            x:Name="RecordLevelBarsHost"
+                            HeightRequest="72"
+                            Spacing="4"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="End" />
+                    </Border>
+
+                    <ProgressBar
+                        x:Name="RecordProgressBar"
+                        Progress="0"
+                        ProgressColor="#22C55E"
+                        HeightRequest="8"
+                        IsVisible="False" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
                             Text="Voice Filtering"
-                            Style="{StaticResource PrimaryButtonStyle}"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
 
@@ -239,7 +241,6 @@
                             x:Name="DirectSubmitBtn"
                             Grid.Column="1"
                             Text="Submit to Backend"
-                            Style="{StaticResource PrimaryButtonStyle}"
                             Clicked="OnDirectSubmitClicked"
                             IsEnabled="False" />
                     </Grid>
@@ -247,7 +248,6 @@
                     <Button
                         x:Name="TestWaveformSubmitBtn"
                         Text="Submit Test Waveform"
-                        Style="{StaticResource PrimaryButtonStyle}"
                         Clicked="OnTestWaveformSubmitClicked" />
                 </VerticalStackLayout>
             </Border>
@@ -271,10 +271,23 @@
             <Border Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Border
+                        Padding="10"
+                        Stroke="{StaticResource CardBorder}"
+                        StrokeThickness="1"
+                        BackgroundColor="#F9FBFB">
+                        <HorizontalStackLayout
+                            x:Name="ReplayLevelBarsHost"
+                            HeightRequest="72"
+                            Spacing="4"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="End" />
+                    </Border>
+
                     <Button
                         x:Name="ReplayProcessedBtn"
                         Text="Replay"
-                        Style="{StaticResource PrimaryButtonStyle}"
                         Clicked="OnReplayProcessedClicked"
                         IsEnabled="False" />
                 </VerticalStackLayout>
@@ -307,6 +320,71 @@
                         x:Name="BackendDiagLbl"
                         Text="Backend diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                x:Name="BackendResponseCard"
+                Style="{StaticResource CardStyle}"
+                IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Backend Response" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Label
+                        x:Name="BackendResponseSummaryLbl"
+                        Text="No backend response yet."
+                        Style="{StaticResource ValueStyle}" />
+
+                    <CollectionView
+                        x:Name="BackendResponseCollection"
+                        SelectionMode="None"
+                        HeightRequest="220">
+                        <CollectionView.EmptyView>
+                            <Label
+                                Text="No parsed events found in the response."
+                                TextColor="{StaticResource MutedText}"
+                                FontSize="13" />
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:BackendEventRow">
+                                <Border
+                                    Margin="0,0,0,8"
+                                    Padding="10"
+                                    Stroke="{StaticResource CardBorder}"
+                                    StrokeThickness="1"
+                                    BackgroundColor="#FBFCFC">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label
+                                                Text="{Binding Title}"
+                                                FontAttributes="Bold"
+                                                FontSize="14"
+                                                TextColor="{StaticResource PrimaryText}" />
+                                            <Label
+                                                Text="{Binding TimeText}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource SecondaryText}" />
+                                        </VerticalStackLayout>
+
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="{Binding ConfidenceText}"
+                                            FontSize="12"
+                                            TextColor="{StaticResource AccentStrong}"
+                                            VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label
+                        x:Name="BackendResponseRawLbl"
+                        Text=""
+                        FontSize="12"
+                        TextColor="{StaticResource SecondaryText}"
+                        LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
 
