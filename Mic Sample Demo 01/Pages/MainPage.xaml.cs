@@ -14,10 +14,8 @@ public partial class MainPage : ContentPage
 {
     private static readonly TimeSpan SampleDuration = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan ProgressTick = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan ReplayVisualTick = TimeSpan.FromMilliseconds(65);
-    private const int VisualBarCount = 24;
-    private const double VisualBarMinHeight = 10d;
-    private const double VisualBarMaxHeight = 64d;
+    private static readonly TimeSpan ReplayVisualTick = TimeSpan.FromMilliseconds(33);
+    private const int VisualBarCount = 56;
 
     private readonly AudioSessionService _audio;
     private readonly IAudioSamplePipelineService _pipeline;
@@ -27,9 +25,7 @@ public partial class MainPage : ContentPage
     private readonly List<string> _diagnosticLines = new();
     private readonly DiagnosticsVisibilityService _diagnosticsUI;
     private readonly List<string> _backendLogLines = new();
-    private readonly List<BoxView> _recordingLevelBars = new();
-    private readonly List<BoxView> _replayLevelBars = new();
-    private readonly Queue<double> _recordingLevelHistory = new();
+    private readonly Queue<float> _recordingLevelHistory = new();
     private readonly ObservableCollection<BackendEventRow> _backendResponseRows = new();
 
     private Stopwatch? _diagnosticStopwatch;
@@ -57,14 +53,24 @@ public partial class MainPage : ContentPage
         _diagnosticsUI.Changed += OnDiagnosticsUIChanged;
         ApplyDiagnosticsUI();
 
-        InitializeLevelBars(RecordLevelBarsHost, _recordingLevelBars);
-        InitializeLevelBars(ReplayLevelBarsHost, _replayLevelBars);
+        InitializeWaveformViews();
         BackendResponseCollection.ItemsSource = _backendResponseRows;
 
         SetSessionUiState(false);
         ResetRecordingUiState();
         ClearBackendResponsePresentation();
         UpdateReplayUiState();
+    }
+
+    private void InitializeWaveformViews()
+    {
+        var empty = CreateEmptyLevels();
+
+        RecordLevelBarsView.Levels = empty;
+        RecordLevelBarsView.Progress = 1d;
+
+        ReplayLevelBarsView.Levels = empty;
+        ReplayLevelBarsView.Progress = 0d;
     }
 
     private void SetSessionUiState(bool isRunning)
@@ -570,60 +576,62 @@ public partial class MainPage : ContentPage
         });
     }
 
-    private void InitializeLevelBars(HorizontalStackLayout host, List<BoxView> bars)
-    {
-        host.Children.Clear();
-        bars.Clear();
-
-        for (int i = 0; i < VisualBarCount; i++)
-        {
-            var bar = new BoxView
-            {
-                WidthRequest = 6,
-                HeightRequest = VisualBarMinHeight,
-                CornerRadius = 3,
-                Color = Color.FromArgb("#5F8F88"),
-                Opacity = 0.35,
-                VerticalOptions = LayoutOptions.End
-            };
-
-            bars.Add(bar);
-            host.Children.Add(bar);
-        }
-    }
-
     private void UpdateRecordingLevelBars(double rmsLinear, double peakLinear)
     {
-        double level = Math.Max(rmsLinear * 1.8d, peakLinear);
+        double level = Math.Max(rmsLinear * 2.2d, peakLinear * 1.15d);
         level = Math.Clamp(level, 0d, 1d);
 
-        _recordingLevelHistory.Enqueue(level);
+        float shaped = (float)Math.Pow(level, 0.72d);
+
+        if (_recordingLevelHistory.Count > 0)
+        {
+            float previous = _recordingLevelHistory.Last();
+            shaped = (previous * 0.28f) + (shaped * 0.72f);
+        }
+
+        _recordingLevelHistory.Enqueue(shaped);
         while (_recordingLevelHistory.Count > VisualBarCount)
             _recordingLevelHistory.Dequeue();
 
-        var padded = new double[VisualBarCount];
+        var padded = CreateEmptyLevels();
         int offset = VisualBarCount - _recordingLevelHistory.Count;
         int index = offset;
 
-        foreach (double value in _recordingLevelHistory)
+        foreach (float value in _recordingLevelHistory)
         {
             padded[index] = value;
             index++;
         }
 
-        RenderLevelBars(_recordingLevelBars, padded);
+        padded = SmoothLevels(padded);
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            RecordLevelBarsView.Levels = padded;
+            RecordLevelBarsView.Progress = 1d;
+        });
     }
 
     private void ResetRecordingLevelBars()
     {
         _recordingLevelHistory.Clear();
-        RenderLevelBars(_recordingLevelBars, Enumerable.Repeat(0d, VisualBarCount).ToArray());
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            RecordLevelBarsView.Levels = CreateEmptyLevels();
+            RecordLevelBarsView.Progress = 1d;
+        });
     }
 
     private void ResetReplayLevelBars()
     {
         CancelReplayAnimation();
-        RenderLevelBars(_replayLevelBars, Enumerable.Repeat(0d, VisualBarCount).ToArray());
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            ReplayLevelBarsView.Levels = CreateEmptyLevels();
+            ReplayLevelBarsView.Progress = 0d;
+        });
     }
 
     private void ShowReplayPreview(ReplayAudioClip clip)
@@ -637,7 +645,11 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        RenderLevelBars(_replayLevelBars, buckets);
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            ReplayLevelBarsView.Levels = SmoothLevels(buckets.ToArray());
+            ReplayLevelBarsView.Progress = 1d;
+        });
     }
 
     private async Task AnimateReplayLevelBarsAsync(ReplayAudioClip clip)
@@ -647,7 +659,7 @@ public partial class MainPage : ContentPage
         _replayAnimationCts = new CancellationTokenSource();
         CancellationToken ct = _replayAnimationCts.Token;
 
-        var buckets = BuildReplayBuckets(clip, Math.Max(VisualBarCount * 4, 64));
+        var buckets = BuildReplayBuckets(clip, Math.Max(VisualBarCount * 6, 180));
         if (buckets.Count == 0)
         {
             ResetReplayLevelBars();
@@ -656,7 +668,7 @@ public partial class MainPage : ContentPage
 
         try
         {
-            int frameCount = Math.Max(1, (int)(clip.Duration.TotalMilliseconds / ReplayVisualTick.TotalMilliseconds));
+            int frameCount = Math.Max(1, (int)Math.Ceiling(clip.Duration.TotalMilliseconds / ReplayVisualTick.TotalMilliseconds));
             int maxStart = Math.Max(0, buckets.Count - VisualBarCount);
 
             for (int frame = 0; frame < frameCount; frame++)
@@ -667,16 +679,19 @@ public partial class MainPage : ContentPage
                     ? 0
                     : (int)Math.Round((double)frame / Math.Max(1, frameCount - 1) * maxStart);
 
-                var window = new double[VisualBarCount];
+                var window = new float[VisualBarCount];
                 for (int i = 0; i < VisualBarCount; i++)
                 {
                     int sourceIndex = Math.Min(startIndex + i, buckets.Count - 1);
                     window[i] = buckets[sourceIndex];
                 }
 
+                window = SmoothLevels(window);
+
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    RenderLevelBars(_replayLevelBars, window);
+                    ReplayLevelBarsView.Levels = window;
+                    ReplayLevelBarsView.Progress = 1d;
                 });
 
                 await Task.Delay(ReplayVisualTick, ct);
@@ -710,16 +725,16 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private static IReadOnlyList<double> BuildReplayBuckets(ReplayAudioClip clip, int bucketCount)
+    private static IReadOnlyList<float> BuildReplayBuckets(ReplayAudioClip clip, int bucketCount)
     {
         if (clip.Pcm16Bytes is null || clip.Pcm16Bytes.Length < 2 || bucketCount <= 0)
-            return Array.Empty<double>();
+            return Array.Empty<float>();
 
         int sampleCount = clip.Pcm16Bytes.Length / 2;
         if (sampleCount <= 0)
-            return Array.Empty<double>();
+            return Array.Empty<float>();
 
-        var values = new double[bucketCount];
+        var values = new float[bucketCount];
         int samplesPerBucket = Math.Max(1, sampleCount / bucketCount);
 
         for (int bucket = 0; bucket < bucketCount; bucket++)
@@ -740,35 +755,14 @@ public partial class MainPage : ContentPage
                     peak = normalized;
             }
 
-            values[bucket] = Math.Clamp(peak * 1.4d, 0d, 1d);
+            double boosted = Math.Clamp(peak * 1.75d, 0d, 1d);
+            values[bucket] = (float)Math.Pow(boosted, 0.72d);
         }
 
         return values;
     }
 
-    private static void RenderLevelBars(List<BoxView> bars, IReadOnlyList<double> normalizedValues)
-    {
-        int count = Math.Min(bars.Count, normalizedValues.Count);
-
-        for (int i = 0; i < count; i++)
-        {
-            double value = Math.Clamp(normalizedValues[i], 0d, 1d);
-            bars[i].HeightRequest = VisualBarMinHeight + ((VisualBarMaxHeight - VisualBarMinHeight) * value);
-            bars[i].Opacity = 0.25 + (value * 0.75);
-            bars[i].Color = value >= 0.72
-                ? Color.FromArgb("#3F6F68")
-                : Color.FromArgb("#5F8F88");
-        }
-
-        for (int i = count; i < bars.Count; i++)
-        {
-            bars[i].HeightRequest = VisualBarMinHeight;
-            bars[i].Opacity = 0.25;
-            bars[i].Color = Color.FromArgb("#5F8F88");
-        }
-    }
-
-    private void PresentBackendResponse(string? responsePayload)
+     private void PresentBackendResponse(string? responsePayload)
     {
         _lastBackendResponsePayload = responsePayload;
 
@@ -812,5 +806,30 @@ public partial class MainPage : ContentPage
         _diagnosticsUI.Changed -= OnDiagnosticsUIChanged;
         _diagnosticsUI.Changed += OnDiagnosticsUIChanged;
         ApplyDiagnosticsUI();
+    }
+
+    private static float[] CreateEmptyLevels()
+    {
+        return Enumerable.Repeat(0.04f, VisualBarCount).ToArray();
+    }
+
+    private static float[] SmoothLevels(IReadOnlyList<float> values)
+    {
+        if (values.Count == 0)
+            return Array.Empty<float>();
+
+        var smoothed = new float[values.Count];
+
+        for (int i = 0; i < values.Count; i++)
+        {
+            float prev = i > 0 ? values[i - 1] : values[i];
+            float curr = values[i];
+            float next = i < values.Count - 1 ? values[i + 1] : values[i];
+
+            float blended = (prev * 0.2f) + (curr * 0.6f) + (next * 0.2f);
+            smoothed[i] = Math.Clamp(blended, 0.04f, 1f);
+        }
+
+        return smoothed;
     }
 }

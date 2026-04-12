@@ -210,16 +210,18 @@
                         Style="{StaticResource MutedLabelStyle}" />
 
                     <Border
-                        Padding="10"
-                        Stroke="{StaticResource CardBorder}"
-                        StrokeThickness="1"
-                        BackgroundColor="#F9FBFB">
-                        <HorizontalStackLayout
-                            x:Name="RecordLevelBarsHost"
-                            HeightRequest="72"
-                            Spacing="4"
-                            HorizontalOptions="Fill"
-                            VerticalOptions="End" />
+    Padding="10"
+    Stroke="{StaticResource CardBorder}"
+    StrokeThickness="1"
+    BackgroundColor="#F9FBFB">
+                        <models:WaveformBarsView
+        x:Name="RecordLevelBarsView"
+        HeightRequest="84"
+        HorizontalOptions="Fill"
+        VerticalOptions="Fill"
+        ActiveColor="#3F6F68"
+        InactiveColor="#D7DFDE"
+        BaselineColor="#ECF1F0" />
                     </Border>
 
                     <ProgressBar
@@ -273,16 +275,18 @@
                     <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
 
                     <Border
-                        Padding="10"
-                        Stroke="{StaticResource CardBorder}"
-                        StrokeThickness="1"
-                        BackgroundColor="#F9FBFB">
-                        <HorizontalStackLayout
-                            x:Name="ReplayLevelBarsHost"
-                            HeightRequest="72"
-                            Spacing="4"
-                            HorizontalOptions="Fill"
-                            VerticalOptions="End" />
+    Padding="10"
+    Stroke="{StaticResource CardBorder}"
+    StrokeThickness="1"
+    BackgroundColor="#F9FBFB">
+                        <models:WaveformBarsView
+        x:Name="ReplayLevelBarsView"
+        HeightRequest="84"
+        HorizontalOptions="Fill"
+        VerticalOptions="Fill"
+        ActiveColor="#5F8F88"
+        InactiveColor="#D7DFDE"
+        BaselineColor="#ECF1F0" />
                     </Border>
 
                     <Button

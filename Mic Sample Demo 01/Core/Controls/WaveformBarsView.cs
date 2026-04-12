@@ -102,21 +102,23 @@ public sealed class WaveformBarsView : GraphicsView, IDrawable
         }
 
         int count = levels.Count;
-        float spacing = 3f;
-        float barWidth = Math.Max(2f, (width - spacing * (count - 1)) / count);
+        float spacing = 1.25f;
+        float rawBarWidth = (width - (spacing * (count - 1))) / count;
+        float barWidth = Math.Max(1f, rawBarWidth);
         float step = barWidth + spacing;
-        float playableHeight = Math.Max(12f, height - 12f);
+        float playableHalfHeight = Math.Max(10f, (height / 2f) - 6f);
         int activeBars = (int)Math.Round(Math.Clamp(Progress, 0d, 1d) * count, MidpointRounding.AwayFromZero);
 
         for (int i = 0; i < count; i++)
         {
             float normalized = Math.Clamp(levels[i], 0.04f, 1f);
-            float barHeight = Math.Max(8f, normalized * playableHeight);
+            float halfBarHeight = Math.Max(2.5f, normalized * playableHalfHeight);
             float x = i * step;
-            float y = midY - (barHeight / 2f);
+            float y = midY - halfBarHeight;
+            float totalHeight = halfBarHeight * 2f;
 
             canvas.FillColor = i < activeBars ? ActiveColor : InactiveColor;
-            canvas.FillRoundedRectangle(x, y, barWidth, barHeight, 2f);
+            canvas.FillRoundedRectangle(x, y, barWidth, totalHeight, 1.25f);
         }
 
         canvas.RestoreState();
