@@ -125,10 +125,8 @@ public sealed class EventMarkedWaveformView : GraphicsView, IDrawable
             foreach (var marker in markers)
             {
                 float startRatio = Math.Clamp((float)marker.StartRatio, 0f, 1f);
-                float endRatio = Math.Clamp((float)marker.EndRatio, startRatio, 1f);
                 float x1 = startRatio * width;
-                float x2 = Math.Max(x1 + 2f, endRatio * width);
-                float markerWidth = Math.Max(2f, x2 - x1);
+                float markerWidth = 2f;
                 canvas.FillRoundedRectangle(x1, top, markerWidth, bottom - top, 1f);
             }
         }

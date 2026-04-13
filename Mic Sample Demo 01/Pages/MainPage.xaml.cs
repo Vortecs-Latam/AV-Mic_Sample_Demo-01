@@ -17,7 +17,7 @@ public partial class MainPage : ContentPage
     private static readonly TimeSpan ProgressTick = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan ReplayVisualTick = TimeSpan.FromMilliseconds(33);
     private const int VisualBarCount = 56;
-    private const double HighConfidenceThreshold = 0.70d;
+    private const int BackendTopEventCount = 3;
 
     private readonly AudioSessionService _audio;
     private readonly IAudioSamplePipelineService _pipeline;
@@ -782,28 +782,29 @@ public partial class MainPage : ContentPage
         _lastBackendResponsePayload = responsePayload;
 
         var presentation = BackendResponsePresenter.Parse(responsePayload);
-        var highConfidenceRows = presentation.Events
-            .Where(row => (row.Confidence ?? 0d) >= HighConfidenceThreshold)
-            .OrderBy(row => row.StartSeconds ?? double.MaxValue)
-            .ThenByDescending(row => row.Confidence ?? double.MinValue)
+        var topRows = presentation.Events
+            .OrderByDescending(row => row.Confidence ?? double.MinValue)
+            .ThenBy(row => row.StartSeconds ?? double.MaxValue)
+            .ThenBy(row => row.Title)
+            .Take(BackendTopEventCount)
             .ToArray();
 
-        string summaryText = highConfidenceRows.Length > 0
-            ? $"{presentation.Summary} • Showing high-confidence events only"
-            : $"{presentation.Summary} • No events met the {HighConfidenceThreshold:P0} highlight threshold";
+        string summaryText = topRows.Length > 0
+            ? $"Top {topRows.Length} event(s) by confidence"
+            : "No parsed events found in the backend response.";
 
         MainThread.BeginInvokeOnMainThread(() =>
         {
             BackendResponseCard.IsVisible = true;
             BackendResponseSummaryLbl.Text = summaryText;
-            BackendResponseRawLbl.Text = presentation.RawPreview;
+            BackendResponseRawLbl.Text = string.Empty;
 
             _backendResponseRows.Clear();
-            foreach (var row in highConfidenceRows)
+            foreach (var row in topRows)
                 _backendResponseRows.Add(row);
         });
 
-        UpdateReplayEventOverlay(highConfidenceRows);
+        UpdateReplayEventOverlay(topRows);
     }
 
     private void ClearBackendResponsePresentation()
@@ -847,17 +848,12 @@ public partial class MainPage : ContentPage
             .Select(row =>
             {
                 double startSeconds = Math.Clamp(row.StartSeconds ?? row.EndSeconds ?? 0d, 0d, durationSeconds);
-                double endSeconds = Math.Clamp(row.EndSeconds ?? startSeconds, startSeconds, durationSeconds);
                 double startRatio = startSeconds / durationSeconds;
-                double endRatio = endSeconds / durationSeconds;
-
-                if (endRatio <= startRatio)
-                    endRatio = Math.Min(1d, startRatio + 0.004d);
 
                 return new EventWaveformMarker
                 {
                     StartRatio = startRatio,
-                    EndRatio = endRatio,
+                    EndRatio = startRatio,
                     Label = row.Title,
                     Confidence = row.Confidence
                 };

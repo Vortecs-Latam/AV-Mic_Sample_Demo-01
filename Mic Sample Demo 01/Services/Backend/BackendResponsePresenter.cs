@@ -55,14 +55,25 @@ public static class BackendResponsePresenter
         return new BackendEventRow
         {
             Title = string.IsNullOrWhiteSpace(item.Label) ? "Unnamed event" : item.Label,
-            TimeText = item.TimingText,
-            ConfidenceText = item.ConfidenceText,
+            TimeText = BuildCompactTimeText(item),
+            ConfidenceText = confidence is null ? "-" : $"{confidence.Value * 100d:0.0}%",
             Confidence = confidence,
             StartSeconds = item.StartSeconds,
             EndSeconds = item.EndSeconds,
             IsHighConfidence = isHighConfidence,
             SourcePath = item.SourcePath ?? string.Empty
         };
+    }
+
+    private static string BuildCompactTimeText(BackendEventItem item)
+    {
+        if (item.StartSeconds is not null)
+            return $"{item.StartSeconds.Value:0.0}s";
+
+        if (item.EndSeconds is not null)
+            return $"{item.EndSeconds.Value:0.0}s";
+
+        return "-";
     }
 }
 
