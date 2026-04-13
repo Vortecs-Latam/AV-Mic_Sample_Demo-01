@@ -289,6 +289,25 @@
         BaselineColor="#ECF1F0" />
                     </Border>
 
+                    <Label
+                        Text="Event marks on replay sample"
+                        Style="{StaticResource MutedLabelStyle}" />
+
+                    <Border
+    Padding="10"
+    Stroke="{StaticResource CardBorder}"
+    StrokeThickness="1"
+    BackgroundColor="#FFF7F7">
+                        <models:EventMarkedWaveformView
+        x:Name="ReplayMarkedWaveformView"
+        HeightRequest="118"
+        HorizontalOptions="Fill"
+        VerticalOptions="Fill"
+        WaveColor="#B8CAC7"
+        BaselineColor="#F0E2E2"
+        MarkerColor="#DC2626" />
+                    </Border>
+
                     <Button
                         x:Name="ReplayProcessedBtn"
                         Text="Replay"
@@ -339,10 +358,16 @@
                         Text="No backend response yet."
                         Style="{StaticResource ValueStyle}" />
 
+                    <Label
+                        Text="High-confidence events"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        TextColor="#B91C1C" />
+
                     <CollectionView
                         x:Name="BackendResponseCollection"
                         SelectionMode="None"
-                        HeightRequest="220">
+                        HeightRequest="156">
                         <CollectionView.EmptyView>
                             <Label
                                 Text="No parsed events found in the response."
@@ -355,9 +380,9 @@
                                 <Border
                                     Margin="0,0,0,8"
                                     Padding="10"
-                                    Stroke="{StaticResource CardBorder}"
+                                    Stroke="#F1C9C9"
                                     StrokeThickness="1"
-                                    BackgroundColor="#FBFCFC">
+                                    BackgroundColor="#FFF7F7">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                         <VerticalStackLayout Spacing="2">
                                             <Label

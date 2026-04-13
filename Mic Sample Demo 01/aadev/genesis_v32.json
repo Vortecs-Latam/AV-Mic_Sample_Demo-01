@@ -1,0 +1,171 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-12",
+  "sequence": 32,
+  "version_label": "genesis_v032",
+  "timestamp_local": "2026-04-12T00:00:00",
+  "previous": "genesis_v031",
+  "branch_intent": "Continue from the working Silero-VAD-based branch and upgrade the recording/replay visualizer to a repo-verified, recorder-style mirrored bar presentation without renaming or replacing existing repo symbols.",
+  "source_artifacts": {
+    "genesis_base": "genesis_v031",
+    "uploaded_context_files": [
+      "Pegado text.txt",
+      "AV-Mic_Sample_Demo-01-ui-improvements-2.zip"
+    ]
+  },
+  "current_truth": {
+    "working_baseline": [
+      "Silero VAD ONNX path is considered acceptable for the current branch goals.",
+      "The app can record, apply voice suppression, and replay processed output.",
+      "Backend response presentation path already exists and should remain intact unless explicitly improved later.",
+      "The branch must be treated as working and preserved."
+    ],
+    "ui_goal_refined": [
+      "The current visualizer feels unidirectional because bars grow only in positive Y from the bottom.",
+      "The current visualizer feels insufficiently fluent because it updates with thicker and slower-looking bars.",
+      "Preferred user-oriented target is a recorder-style mirrored visualizer with bars extending in Y+ and Y- from a center baseline.",
+      "Preferred target also uses thinner bars, more visible bars, denser temporal feel, and smoother rolling presentation."
+    ],
+    "repo_verified_conclusion": [
+      "The repo already contains an existing custom drawable control: Mic_Sample_Demo_01.Controls.WaveformBarsView.",
+      "MainPage currently uses RecordLevelBarsHost and ReplayLevelBarsHost with InitializeLevelBars and RenderLevelBars for the old bottom-anchored BoxView approach.",
+      "The safest upgrade path is to replace those host-based visuals with the existing WaveformBarsView and feed it from the current MainPage logic.",
+      "The correct implementation must preserve existing repo symbols such as _audio.Engine and the actual AudioEngineConfig shape present in the repo."
+    ]
+  },
+  "requested_features": [
+    {
+      "id": 1,
+      "request": "Upgrade the recording and replay visualizer from one-sided thick bars to a mirrored recorder-style bar visualizer with better perceived fluency."
+    },
+    {
+      "id": 2,
+      "request": "Keep backend response presentation as-is for now unless later explicitly improved."
+    }
+  ],
+  "inspection_results": {
+    "files_to_modify": [
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Core/Controls/WaveformBarsView.cs"
+    ],
+    "existing_symbols_detected": [
+      "RecordLevelBarsHost",
+      "ReplayLevelBarsHost",
+      "InitializeLevelBars(...)",
+      "RenderLevelBars(...)",
+      "WaveformBarsView",
+      "_audio.Engine",
+      "BackendResponseCollection",
+      "BackendResponseSummaryLbl",
+      "BackendResponseRawLbl",
+      "BackendResponsePresenter",
+      "BackendEventRow"
+    ],
+    "new_files_to_add": [],
+    "new_identifiers_to_add": [
+      "RecordLevelBarsView",
+      "ReplayLevelBarsView",
+      "InitializeWaveformViews()",
+      "CreateEmptyLevels()",
+      "SmoothLevels(...)"
+    ],
+    "blockers_or_uncertainties": [
+      "No hard blocker was found for the visualizer upgrade.",
+      "Earlier full-file patch suggestions in this thread are not trustworthy unless directly repo-verified.",
+      "Only the later repo-verified additive patch should be treated as valid."
+    ]
+  },
+  "critical_user_constraints": {
+    "strict_patch_mode": {
+      "name": "strict_patch_mode",
+      "version": "1.1",
+      "core_principle": "Additive changes are allowed. Changing, renaming, replacing, or silently bypassing existing repo symbols is not allowed unless explicitly requested.",
+      "source_of_truth": {
+        "priority": [
+          "repository",
+          "genesis_context"
+        ],
+        "rule": "If repository and genesis differ, repository always wins."
+      },
+      "hard_constraints": [
+        "Do NOT rename any existing class, service, method, field, property, constructor parameter, XAML control, file, or binding.",
+        "Do NOT replace an existing service/type with a different one unless explicitly requested.",
+        "Do NOT silently substitute guessed repo symbols for real existing ones.",
+        "Do NOT change dependency injection signatures for existing types unless explicitly requested.",
+        "Do NOT alter existing public or repo-facing names unless explicitly requested.",
+        "If a symbol has not been explicitly observed in the repo, it must not be used as a replacement for an existing symbol."
+      ],
+      "allowed_changes": [
+        "Add new helper methods.",
+        "Add new private fields if needed.",
+        "Add new UI elements where required.",
+        "Reuse already existing repo controls.",
+        "Apply additive refactors that preserve repo-facing names and behavior."
+      ],
+      "failure_mode": {
+        "rule": "If the task cannot be completed without changing an existing repo symbol, stop and report that conflict instead of guessing."
+      }
+    },
+    "short_rule": "You may add. You may extend. You may not rename, replace, or drift away from what already exists.",
+    "operational_rule": "If you have not seen the exact symbol in the repo, do not use it."
+  },
+  "known_patch_history": {
+    "trusted": [
+      "The repo inspection that identified MainPage.xaml, MainPage.xaml.cs, and WaveformBarsView.cs as the relevant files.",
+      "The repo-verified additive patch that preserves existing repo symbols and upgrades only the visualizer path."
+    ],
+    "discard_as_untrusted_until_reverified": [
+      "Any earlier full rewrite of MainPage.xaml.cs that introduced unverified names.",
+      "Any patch that replaced _audio.Engine with ProviderName or ProviderCapabilities.",
+      "Any patch that rewrote AudioEngineConfig using properties not present in the repo.",
+      "Any speculative replacement of existing event/tick model names."
+    ]
+  },
+  "repo_verified_patch_summary": {
+    "Pages/MainPage.xaml": [
+      "Replace the record visual HorizontalStackLayout host with models:WaveformBarsView named RecordLevelBarsView.",
+      "Replace the replay visual HorizontalStackLayout host with models:WaveformBarsView named ReplayLevelBarsView."
+    ],
+    "Pages/MainPage.xaml.cs": [
+      "Increase visual density by changing ReplayVisualTick from 65 ms to 33 ms.",
+      "Increase VisualBarCount from 24 to 56.",
+      "Remove the old List<BoxView>-based rendering fields and retain only rolling level history.",
+      "Replace InitializeLevelBars usage with InitializeWaveformViews().",
+      "Replace UpdateRecordingLevelBars(...) to feed normalized float arrays into RecordLevelBarsView.",
+      "Replace ResetRecordingLevelBars() and ResetReplayLevelBars() to reset the WaveformBarsView instances.",
+      "Replace ShowReplayPreview(...) and AnimateReplayLevelBarsAsync(...) to drive ReplayLevelBarsView.",
+      "Replace BuildReplayBuckets(...) to return float buckets with stronger shaping.",
+      "Delete InitializeLevelBars(...) and RenderLevelBars(...) and replace them with CreateEmptyLevels() and SmoothLevels(...)."
+    ],
+    "Core/Controls/WaveformBarsView.cs": [
+      "Keep the existing control and only update Draw(...) so bars are thinner, mirrored around a center baseline, and more recorder-like."
+    ]
+  },
+  "acceptance_criteria": [
+    "The currently working record -> filter -> replay path remains intact.",
+    "No existing repo symbol is renamed or silently replaced.",
+    "The visualizer becomes mirrored around a center line rather than bottom-anchored.",
+    "The visualizer presents thinner and denser bars with a more fluent feel.",
+    "Replay animation feels smoother due to higher refresh cadence.",
+    "Backend response presentation remains intact and working."
+  ],
+  "next_chat_instruction": {
+    "task": "Continue from genesis_v032 and, if needed, troubleshoot only the repo-verified additive visualizer patch. Do not rewrite MainPage.xaml.cs wholesale. Preserve _audio.Engine, the actual AudioEngineConfig in the repo, and the existing backend presentation path.",
+    "mode": "strict_patch_mode",
+    "required_first_response_if_errors": [
+      "exact compile errors",
+      "the real repo lines involved",
+      "smallest corrective additive patch"
+    ],
+    "forbidden_in_first_response": [
+      "no speculative renames",
+      "no constructor rewrites unless repo-proven necessary",
+      "no replacement of existing services/types",
+      "no full-file rewrites unless explicitly requested after verification"
+    ],
+    "style_requirement": "repo-first, additive, surgical, no drift"
+  }
+}

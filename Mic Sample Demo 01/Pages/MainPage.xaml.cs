@@ -5,6 +5,7 @@ using Mic_Sample_Demo_01.Controls;
 using Mic_Sample_Demo_01.Pages.Services;
 using Mic_Sample_Demo_01.Services;
 using Mic_Sample_Demo_01.Services.Ui;
+using Mic_Sample_Demo_01.Services.Backend;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 
@@ -16,6 +17,7 @@ public partial class MainPage : ContentPage
     private static readonly TimeSpan ProgressTick = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan ReplayVisualTick = TimeSpan.FromMilliseconds(33);
     private const int VisualBarCount = 56;
+    private const double HighConfidenceThreshold = 0.70d;
 
     private readonly AudioSessionService _audio;
     private readonly IAudioSamplePipelineService _pipeline;
@@ -27,6 +29,7 @@ public partial class MainPage : ContentPage
     private readonly List<string> _backendLogLines = new();
     private readonly Queue<float> _recordingLevelHistory = new();
     private readonly ObservableCollection<BackendEventRow> _backendResponseRows = new();
+    private float[] _latestReplayLevels = Array.Empty<float>();
 
     private Stopwatch? _diagnosticStopwatch;
     private CancellationTokenSource? _recordCts;
@@ -71,6 +74,9 @@ public partial class MainPage : ContentPage
 
         ReplayLevelBarsView.Levels = empty;
         ReplayLevelBarsView.Progress = 0d;
+
+        ReplayMarkedWaveformView.Levels = empty;
+        ReplayMarkedWaveformView.Markers = Array.Empty<EventWaveformMarker>();
     }
 
     private void SetSessionUiState(bool isRunning)
@@ -627,10 +633,15 @@ public partial class MainPage : ContentPage
     {
         CancelReplayAnimation();
 
+        _latestReplayLevels = Array.Empty<float>();
+
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            ReplayLevelBarsView.Levels = CreateEmptyLevels();
+            var empty = CreateEmptyLevels();
+            ReplayLevelBarsView.Levels = empty;
             ReplayLevelBarsView.Progress = 0d;
+            ReplayMarkedWaveformView.Levels = empty;
+            ReplayMarkedWaveformView.Markers = Array.Empty<EventWaveformMarker>();
         });
     }
 
@@ -645,10 +656,14 @@ public partial class MainPage : ContentPage
             return;
         }
 
+        var levels = SmoothLevels(buckets.ToArray());
+        _latestReplayLevels = levels;
+
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            ReplayLevelBarsView.Levels = SmoothLevels(buckets.ToArray());
+            ReplayLevelBarsView.Levels = levels;
             ReplayLevelBarsView.Progress = 1d;
+            ReplayMarkedWaveformView.Levels = levels;
         });
     }
 
@@ -767,17 +782,28 @@ public partial class MainPage : ContentPage
         _lastBackendResponsePayload = responsePayload;
 
         var presentation = BackendResponsePresenter.Parse(responsePayload);
+        var highConfidenceRows = presentation.Events
+            .Where(row => (row.Confidence ?? 0d) >= HighConfidenceThreshold)
+            .OrderBy(row => row.StartSeconds ?? double.MaxValue)
+            .ThenByDescending(row => row.Confidence ?? double.MinValue)
+            .ToArray();
+
+        string summaryText = highConfidenceRows.Length > 0
+            ? $"{presentation.Summary} • Showing high-confidence events only"
+            : $"{presentation.Summary} • No events met the {HighConfidenceThreshold:P0} highlight threshold";
 
         MainThread.BeginInvokeOnMainThread(() =>
         {
             BackendResponseCard.IsVisible = true;
-            BackendResponseSummaryLbl.Text = presentation.Summary;
+            BackendResponseSummaryLbl.Text = summaryText;
             BackendResponseRawLbl.Text = presentation.RawPreview;
 
             _backendResponseRows.Clear();
-            foreach (var row in presentation.Events)
+            foreach (var row in highConfidenceRows)
                 _backendResponseRows.Add(row);
         });
+
+        UpdateReplayEventOverlay(highConfidenceRows);
     }
 
     private void ClearBackendResponsePresentation()
@@ -790,7 +816,54 @@ public partial class MainPage : ContentPage
             BackendResponseSummaryLbl.Text = "No backend response yet.";
             BackendResponseRawLbl.Text = string.Empty;
             _backendResponseRows.Clear();
+            ReplayMarkedWaveformView.Markers = Array.Empty<EventWaveformMarker>();
         });
+    }
+
+
+    private void UpdateReplayEventOverlay(IReadOnlyList<BackendEventRow> rows)
+    {
+        var clip = _replayBuffer.GetLatestAvailable();
+        var levels = _latestReplayLevels.Length > 0 ? _latestReplayLevels : CreateEmptyLevels();
+        var markers = BuildReplayMarkerEvents(rows, clip?.Duration ?? TimeSpan.Zero);
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            ReplayMarkedWaveformView.Levels = levels;
+            ReplayMarkedWaveformView.Markers = markers;
+        });
+    }
+
+    private static EventWaveformMarker[] BuildReplayMarkerEvents(IReadOnlyList<BackendEventRow> rows, TimeSpan clipDuration)
+    {
+        if (rows.Count == 0 || clipDuration <= TimeSpan.Zero)
+            return Array.Empty<EventWaveformMarker>();
+
+        double durationSeconds = clipDuration.TotalSeconds;
+        if (durationSeconds <= 0d)
+            return Array.Empty<EventWaveformMarker>();
+
+        return rows
+            .Select(row =>
+            {
+                double startSeconds = Math.Clamp(row.StartSeconds ?? row.EndSeconds ?? 0d, 0d, durationSeconds);
+                double endSeconds = Math.Clamp(row.EndSeconds ?? startSeconds, startSeconds, durationSeconds);
+                double startRatio = startSeconds / durationSeconds;
+                double endRatio = endSeconds / durationSeconds;
+
+                if (endRatio <= startRatio)
+                    endRatio = Math.Min(1d, startRatio + 0.004d);
+
+                return new EventWaveformMarker
+                {
+                    StartRatio = startRatio,
+                    EndRatio = endRatio,
+                    Label = row.Title,
+                    Confidence = row.Confidence
+                };
+            })
+            .OrderBy(marker => marker.StartRatio)
+            .ToArray();
     }
 
     protected override void OnDisappearing()

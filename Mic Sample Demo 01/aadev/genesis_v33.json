@@ -1,0 +1,153 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-13",
+  "sequence": 33,
+  "version_label": "genesis_v033",
+  "timestamp_local": "2026-04-13T00:00:00",
+  "previous": "genesis_v032",
+  "branch_intent": "Extend backend response visualization by introducing high-confidence event filtering and replay waveform event markers, strictly preserving existing repo structure and symbols under strict_patch_mode.",
+
+  "source_artifacts": {
+    "genesis_base": "genesis_v032",
+    "patch_applied": "avecion_backend_events_patch.zip",
+    "uploaded_context_files": [
+      "Pegado text.txt",
+      "AV-Mic_Sample_Demo-01-ui-improvements-2.zip"
+    ]
+  },
+
+  "current_truth": {
+    "working_baseline": [
+      "Recording, Silero VAD filtering, and replay pipeline are working and must remain untouched.",
+      "Existing mirrored waveform visualizer (WaveformBarsView) is functional and must not be replaced.",
+      "Backend response presentation pipeline exists via PresentBackendResponse(...) and must remain the entry point.",
+      "BackendResponsePresenter and BackendEventRow are already part of the repo and must be extended, not replaced."
+    ],
+    "new_capabilities_introduced": [
+      "High-confidence filtering of backend events using parsed structured response.",
+      "Replay waveform visualization enhanced with event markers (vertical red columns).",
+      "Separation of animated replay bars vs static marked waveform visualization.",
+      "Use of InferenceResponseParser as richer structured parser instead of string-only interpretation."
+    ],
+    "architecture_decision": [
+      "Do NOT replace existing waveform visualizer; add a secondary marked waveform control.",
+      "Do NOT rewrite backend presenter; extend it to use structured parser output.",
+      "Do NOT rename or relocate namespaces; adapt new code to repo namespace layout.",
+      "All new functionality must be additive and optional, not invasive."
+    ]
+  },
+
+  "inspection_results": {
+    "files_modified": [
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Services/Backend/BackendResponsePresenter.cs",
+      "Core/Controls/BackendEventRow.cs"
+    ],
+    "files_added": [
+      "Core/Controls/EventMarkedWaveformView.cs"
+    ],
+    "existing_symbols_reused": [
+      "PresentBackendResponse(string? responsePayload)",
+      "ClearBackendResponsePresentation()",
+      "BackendResponseCollection",
+      "BackendResponseSummaryLbl",
+      "BackendResponseRawLbl",
+      "_backendResponseRows",
+      "BackendResponsePresenter.Parse(...)",
+      "InferenceResponseParser.Parse(...)",
+      "BackendInferenceSummary",
+      "BackendEventItem",
+      "BackendEventRow",
+      "ReplayLevelBarsView",
+      "WaveformBarsView"
+    ],
+    "new_identifiers_added": [
+      "EventMarkedWaveformView",
+      "ReplayMarkedWaveformView",
+      "EventWaveformMarker",
+      "HighConfidenceEventsCollection",
+      "BuildHighConfidenceEventRows(...)",
+      "BuildReplayMarkerEvents(...)",
+      "UpdateReplayEventOverlay(...)"
+    ],
+    "blockers_resolved": [
+      "Namespace mismatch fixed by aligning with Mic_Sample_Demo_01.Services.Backend.Models",
+      "LINQ type inference issue resolved via explicit lambda or foreach fallback"
+    ],
+    "remaining_uncertainties": [
+      "Exact confidence threshold value (currently assumed ~0.70)",
+      "Exact backend payload variability (handled via tolerant parser)",
+      "Replay duration normalization may require tuning depending on sample length"
+    ]
+  },
+
+  "feature_definition": {
+    "high_confidence_events": {
+      "goal": "Display only meaningful backend detections in a compact, highly visible list.",
+      "source": "InferenceResponseParser.Parse(...)",
+      "filter_rule": "confidence >= threshold (default ~0.70 normalized)",
+      "output": "BackendEventRow collection (extended with numeric fields)"
+    },
+    "event_marked_waveform": {
+      "goal": "Display a static waveform of the replay sample with vertical red markers at detected event positions.",
+      "input": [
+        "normalized replay waveform buckets",
+        "event start/end timestamps"
+      ],
+      "visual_behavior": [
+        "waveform rendered horizontally",
+        "markers drawn as full-height vertical red columns",
+        "marker width optionally reflects event duration"
+      ],
+      "control": "EventMarkedWaveformView (additive, does not replace WaveformBarsView)"
+    }
+  },
+
+  "strict_patch_mode": {
+    "name": "strict_patch_mode",
+    "version": "1.1",
+    "core_principle": "Additive changes only. Existing repo symbols and wiring are immutable unless explicitly changed by user.",
+    "rules_enforced": [
+      "No renaming of existing classes, methods, properties, or XAML controls.",
+      "No replacement of existing services or types.",
+      "No namespace invention; must match repo exactly.",
+      "New functionality must attach to existing flow, not bypass it.",
+      "If symbol mismatch occurs, fix new code—not repo."
+    ],
+    "validated_in_this_step": [
+      "Namespace alignment corrected (BackendEventItem usage)",
+      "Parser upgraded without breaking entry point",
+      "UI extended without removing existing components",
+      "Replay visualizer preserved"
+    ]
+  },
+
+  "acceptance_criteria": [
+    "App compiles without namespace or type inference errors.",
+    "Recording -> filtering -> replay pipeline remains unchanged.",
+    "Backend response still displays raw payload and summary.",
+    "Event list shows only high-confidence entries.",
+    "Replay waveform displays red vertical markers aligned with event timing.",
+    "No existing repo symbol has been renamed or replaced."
+  ],
+
+  "next_chat_instruction": {
+    "task": "Fix any remaining compile/runtime issues strictly additively and verify marker alignment accuracy with real audio samples.",
+    "mode": "strict_patch_mode",
+    "required_first_response_if_errors": [
+      "exact compile/runtime error",
+      "file and line",
+      "minimal additive fix"
+    ],
+    "forbidden": [
+      "no speculative renames",
+      "no service replacement",
+      "no full-file rewrites",
+      "no namespace guessing"
+    ],
+    "style": "surgical, repo-first, zero drift"
+  }
+}
