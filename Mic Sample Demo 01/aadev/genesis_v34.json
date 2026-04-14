@@ -1,0 +1,155 @@
+{
+  "project": "Avecion MAUI Edge DOA Demo",
+  "repo": "AV-Mic_Sample_Demo-01",
+  "timezone": "America/Panama",
+  "date_local": "2026-04-14",
+  "sequence": 34,
+  "version_label": "genesis_v034",
+  "timestamp_local": "2026-04-14T12:00:00",
+  "previous": "genesis_v033",
+  "branch_intent": "Refine backend event visualization by improving readability, enforcing top-N ranking, and correcting waveform marker behavior while strictly preserving repo structure.",
+
+  "source_artifacts": {
+    "genesis_base": "genesis_v033",
+    "patch_applied": "avecion_patch_v034_full.zip",
+    "notes": [
+      "UI refinement only; no pipeline or architecture changes.",
+      "Strict patch mode fully respected."
+    ]
+  },
+
+  "current_truth": {
+    "working_baseline": [
+      "Recording, Silero VAD filtering, and replay pipeline remain untouched and stable.",
+      "WaveformBarsView remains the primary waveform renderer.",
+      "EventMarkedWaveformView remains additive overlay for event markers.",
+      "BackendResponsePresenter remains the entry point for backend visualization."
+    ],
+    "new_capabilities_introduced": [
+      "Top-N event ranking (Top 3) sorted strictly by confidence descending.",
+      "Removal of hard confidence threshold (no >=70% requirement anymore).",
+      "Compact event presentation: only time (short), classification, and confidence.",
+      "Replay waveform markers now represent only event start (no duration fill).",
+      "Thin vertical marker rendering for improved waveform readability."
+    ],
+    "architecture_decision": [
+      "Do NOT modify backend pipeline logic; only presentation layer refined.",
+      "Do NOT replace waveform visualizer; extend marker behavior only.",
+      "Do NOT rename or restructure repo symbols.",
+      "All ranking/filtering logic handled inside presenter layer."
+    ]
+  },
+
+  "inspection_results": {
+    "files_modified": [
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Services/Backend/BackendResponsePresenter.cs",
+      "Core/Controls/EventMarkedWaveformView.cs"
+    ],
+    "files_added": [],
+    "existing_symbols_reused": [
+      "PresentBackendResponse(string? responsePayload)",
+      "ClearBackendResponsePresentation()",
+      "BackendResponseCollection",
+      "BackendResponseSummaryLbl",
+      "BackendResponseRawLbl",
+      "_backendResponseRows",
+      "BackendResponsePresenter.Parse(...)",
+      "BackendEventRow",
+      "ReplayMarkedWaveformView",
+      "EventWaveformMarker"
+    ],
+    "new_identifiers_added": [
+      "BackendTopEventCount",
+      "BuildCompactTimeText(...)"
+    ],
+    "blockers_resolved": [
+      "Removed dependency on confidence threshold filtering.",
+      "Replaced duration-based waveform marking with start-only markers.",
+      "Improved readability without altering UI structure or bindings."
+    ],
+    "remaining_uncertainties": [
+      "Time formatting preference may require further tuning (mm:ss vs seconds).",
+      "If backend payload changes structure, parser tolerance may need adjustment."
+    ]
+  },
+
+  "feature_definition": {
+    "top_ranked_events": {
+      "goal": "Show only the most relevant backend detections.",
+      "selection_rule": "Take top 3 events sorted by confidence descending.",
+      "threshold": "None (all events eligible regardless of confidence).",
+      "output": "BackendEventRow list (compact format)"
+    },
+    "compact_event_display": {
+      "fields": [
+        "time (short format)",
+        "classification",
+        "confidence"
+      ],
+      "removed_fields": [
+        "long descriptions",
+        "redundant labels",
+        "duration display"
+      ],
+      "goal": "Maximize readability in popup UI"
+    },
+    "event_marked_waveform": {
+      "goal": "Accurately indicate event positions without obscuring waveform.",
+      "marker_behavior": [
+        "Markers placed only at event start time",
+        "Markers rendered as thin vertical red lines",
+        "No duration-based block rendering"
+      ],
+      "control": "EventMarkedWaveformView",
+      "integration": "Replay overlay only; waveform renderer unchanged"
+    }
+  },
+
+  "strict_patch_mode": {
+    "name": "strict_patch_mode",
+    "version": "1.1",
+    "core_principle": "Additive changes only. Existing repo symbols and wiring are immutable unless explicitly changed by user.",
+    "rules_enforced": [
+      "No renaming of existing classes, methods, properties, or XAML controls.",
+      "No replacement of existing services or types.",
+      "No namespace drift.",
+      "All new logic added inside existing structures.",
+      "No changes to DI, pipeline, or event flow."
+    ],
+    "validated_in_this_step": [
+      "Presenter extended, not replaced.",
+      "UI refined without structural changes.",
+      "Waveform marker behavior modified without replacing control.",
+      "All bindings preserved."
+    ]
+  },
+
+  "acceptance_criteria": [
+    "App compiles with zero new errors.",
+    "Recording → filtering → replay pipeline unchanged.",
+    "Popup shows exactly top 3 events sorted by confidence.",
+    "Event rows show only time, classification, and confidence.",
+    "Replay waveform displays thin vertical markers at event start.",
+    "Waveform remains visually readable (no red block overlays).",
+    "No repo symbols renamed or replaced."
+  ],
+
+  "next_chat_instruction": {
+    "task": "Optional refinement: improve UX polish (spacing, typography, animation) or add toggle between full vs compact event view.",
+    "mode": "strict_patch_mode",
+    "required_first_response_if_errors": [
+      "exact compile/runtime error",
+      "file and line",
+      "minimal additive fix"
+    ],
+    "forbidden": [
+      "no renaming existing symbols",
+      "no replacing controls",
+      "no pipeline rewrites",
+      "no speculative refactors"
+    ],
+    "style": "surgical, UI-focused, zero drift"
+  }
+}
