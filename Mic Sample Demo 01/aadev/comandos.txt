@@ -1,0 +1,4 @@
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="D:\Desarrollo\VORTECS\Avecion\avecion-demo01-release.keystore" -p:AndroidSigningKeyAlias="avecionkey"   -p:AndroidSigningStorePass="rceX1M2g2!" -p:AndroidSidogningKeyPass="rceX1M2g2!"
+
+C:\"Program Files (x86)"\Android\android-sdk\build-tools\36.0.0\apksigner verify --verbose --print-certs com.avecion.mic_sample_demo-Signed.apk
+
