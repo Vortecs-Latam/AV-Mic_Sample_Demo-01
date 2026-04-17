@@ -352,10 +352,13 @@ public partial class MainPage : ContentPage
                 return;
             }
 
-            await DisplayAlertAsync(
-                "Infer Response",
-                string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
-                "OK");
+            if (_diagnosticsUI.Current.ShowBackendResponsePayload)
+            {
+                await DisplayAlertAsync(
+                    "Infer Response",
+                    string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
+                    "OK");
+            }
 
             PresentBackendResponse(result.ResponsePayload);
 
@@ -579,6 +582,8 @@ public partial class MainPage : ContentPage
             PipelineDiagnosticsCard.IsVisible = options.ShowPipelineDiagnostics;
             BackendDiagnosticsCard.IsVisible = options.ShowBackendDiagnostics;
             BackendLogCard.IsVisible = options.ShowBackendLog;
+            //BackendResponseRawLbl.IsVisible = options.ShowBackendResponsePayload
+                //&& !string.IsNullOrWhiteSpace(_lastBackendResponsePayload);
         });
     }
 
@@ -797,7 +802,9 @@ public partial class MainPage : ContentPage
         {
             BackendResponseCard.IsVisible = true;
             BackendResponseSummaryLbl.Text = summaryText;
-            BackendResponseRawLbl.Text = string.Empty;
+            //BackendResponseRawLbl.Text = string.IsNullOrWhiteSpace(responsePayload) ? string.Empty : responsePayload;
+            //BackendResponseRawLbl.IsVisible = _diagnosticsUI.Current.ShowBackendResponsePayload
+                //&& !string.IsNullOrWhiteSpace(responsePayload);
 
             _backendResponseRows.Clear();
             foreach (var row in topRows)
@@ -815,7 +822,8 @@ public partial class MainPage : ContentPage
         {
             BackendResponseCard.IsVisible = false;
             BackendResponseSummaryLbl.Text = "No backend response yet.";
-            BackendResponseRawLbl.Text = string.Empty;
+            //BackendResponseRawLbl.Text = string.Empty;
+            //BackendResponseRawLbl.IsVisible = false;
             _backendResponseRows.Clear();
             ReplayMarkedWaveformView.Markers = Array.Empty<EventWaveformMarker>();
         });

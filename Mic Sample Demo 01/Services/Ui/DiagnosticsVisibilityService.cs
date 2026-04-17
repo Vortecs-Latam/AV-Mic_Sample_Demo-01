@@ -8,6 +8,7 @@ public sealed class DiagnosticsVisibilityService
     private const string ShowPipelineDiagnosticsKey = "show_pipeline_diagnostics";
     private const string ShowBackendDiagnosticsKey = "show_backend_diagnostics";
     private const string ShowBackendLogKey = "show_backend_log";
+    private const string ShowBackendResponsePayloadKey = "show_backend_response_payload";
 
     public event Action? Changed;
 
@@ -20,10 +21,11 @@ public sealed class DiagnosticsVisibilityService
 
     public void Load()
     {
-        Current.ShowSessionDiagnostics = Preferences.Default.Get(ShowSessionDiagnosticsKey, true);
-        Current.ShowPipelineDiagnostics = Preferences.Default.Get(ShowPipelineDiagnosticsKey, true);
-        Current.ShowBackendDiagnostics = Preferences.Default.Get(ShowBackendDiagnosticsKey, true);
-        Current.ShowBackendLog = Preferences.Default.Get(ShowBackendLogKey, true);
+        Current.ShowSessionDiagnostics = Preferences.Default.Get(ShowSessionDiagnosticsKey, false);
+        Current.ShowPipelineDiagnostics = Preferences.Default.Get(ShowPipelineDiagnosticsKey, false);
+        Current.ShowBackendDiagnostics = Preferences.Default.Get(ShowBackendDiagnosticsKey, false);
+        Current.ShowBackendLog = Preferences.Default.Get(ShowBackendLogKey, false);
+        Current.ShowBackendResponsePayload = Preferences.Default.Get(ShowBackendResponsePayloadKey, false);
     }
 
     public void SetShowSessionDiagnostics(bool value)
@@ -63,6 +65,16 @@ public sealed class DiagnosticsVisibilityService
 
         Current.ShowBackendLog = value;
         Preferences.Default.Set(ShowBackendLogKey, value);
+        Changed?.Invoke();
+    }
+
+    public void SetShowBackendResponsePayload(bool value)
+    {
+        if (Current.ShowBackendResponsePayload == value)
+            return;
+
+        Current.ShowBackendResponsePayload = value;
+        Preferences.Default.Set(ShowBackendResponsePayloadKey, value);
         Changed?.Invoke();
     }
 }

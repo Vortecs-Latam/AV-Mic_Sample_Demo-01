@@ -1,0 +1,204 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet"
+    }
+  },
+
+  "sequence": 35,
+  "version_label": "genesis_v035",
+  "timestamp_local": "2026-04-17T15:30:00",
+  "previous": "genesis_v034",
+
+  "branch_intent": "Refine diagnostics UX by making all diagnostics opt-in, relocating test controls into diagnostics scope, and separating raw payload visibility into its own toggle.",
+
+  "source_artifacts": {
+    "genesis_base": "genesis_v034",
+    "patches_applied": [
+      "avecion_patch_v035_ui_diag_defaults.zip",
+      "avecion_patch_v035_fix_paths.zip",
+      "avecion_patch_v036_payload_diag.zip"
+    ],
+    "notes": [
+      "UI-only refinement, no pipeline or backend changes.",
+      "Strict patch mode preserved.",
+      "Resolved duplicate MainPage.xaml ambiguity caused by incorrect patch path."
+    ]
+  },
+
+  "current_truth": {
+    "working_baseline": [
+      "Recording, Silero VAD filtering, replay, and submission pipelines remain unchanged.",
+      "BackendResponsePresenter continues to control parsing and ranking.",
+      "Waveform and event marker system unchanged from v034."
+    ],
+
+    "diagnostics_behavior": [
+      "All diagnostics sections are OFF by default.",
+      "Diagnostics visibility controlled entirely through DiagnosticsVisibilityService.",
+      "Preferences persist user selections across sessions."
+    ],
+
+    "ui_changes": [
+      "Submit Test Waveform button moved into Backend Log diagnostics section.",
+      "Submit Test Waveform visibility now tied to Backend Log visibility.",
+      "Submit to Backend button promoted as primary action (larger and clearer).",
+      "DOA card hidden using IsVisible=false (not removed)."
+    ],
+
+    "new_capabilities_introduced": [
+      "Independent toggle for full backend response payload visibility.",
+      "Raw payload (BackendResponseRawLbl) no longer always shown with backend diagnostics.",
+      "DiagnosticsSettingsPage extended with new checkbox for payload visibility."
+    ],
+
+    "architecture_decision": [
+      "Diagnostics must be fully optional and non-intrusive for investor demo.",
+      "Operational UI (record/replay/submit) must remain clean and minimal.",
+      "Debug/test tools must live strictly inside diagnostics scope.",
+      "Raw payload visibility separated from summarized backend response."
+    ]
+  },
+
+  "inspection_results": {
+    "files_modified": [
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Pages/DiagnosticsSettingsPage.xaml",
+      "Pages/DiagnosticsSettingsPage.xaml.cs",
+      "Services/Ui/DiagnosticsVisibilityService.cs",
+      "Services/Ui/DiagnosticsVisibilityOptions.cs"
+    ],
+
+    "files_added": [],
+
+    "existing_symbols_reused": [
+      "DiagnosticsVisibilityService",
+      "DiagnosticsVisibilityOptions",
+      "BackendResponseRawLbl",
+      "BackendResponseCollection",
+      "BackendResponseSummaryLbl",
+      "PresentBackendResponse(...)",
+      "ClearBackendResponsePresentation()"
+    ],
+
+    "new_identifiers_added": [
+      "ShowBackendRawPayload",
+      "SetShowBackendRawPayload(...)"
+    ],
+
+    "blockers_resolved": [
+      "Duplicate MainPage.xaml causing symbol ambiguity.",
+      "TestWave button exposed in production UI.",
+      "Raw payload always visible regardless of diagnostics intent."
+    ],
+
+    "remaining_uncertainties": [
+      "Whether raw payload should auto-clear when hidden.",
+      "Whether payload toggle should also control logging buffer retention."
+    ]
+  },
+
+  "feature_definition": {
+    "diagnostics_defaults": {
+      "goal": "Clean investor-ready UI by default.",
+      "behavior": "All diagnostics disabled unless explicitly enabled by user."
+    },
+
+    "testwave_scoping": {
+      "goal": "Keep test-only features out of production UI.",
+      "behavior": "TestWave button only exists inside Backend Log diagnostics section."
+    },
+
+    "primary_action_focus": {
+      "goal": "Make backend submission the main visible action.",
+      "behavior": "Submit to Backend button visually prioritized and standalone."
+    },
+
+    "payload_visibility_control": {
+      "goal": "Allow fine-grained debugging without clutter.",
+      "behavior": [
+        "Backend parsed response always controlled by backend diagnostics toggle.",
+        "Raw payload controlled independently via new checkbox.",
+        "Raw payload hidden by default."
+      ]
+    },
+
+    "doa_future_slot": {
+      "goal": "Reserve UI space for DOA without exposing incomplete feature.",
+      "behavior": "DOA card remains in layout but hidden via IsVisible=false."
+    }
+  },
+
+  "strict_patch_mode": {
+    "name": "strict_patch_mode",
+    "version": "1.1",
+    "core_principle": "Additive changes only. Existing repo symbols and wiring are immutable unless explicitly changed by user.",
+
+    "rules_enforced": [
+      "No renaming of existing classes, methods, properties, or XAML controls.",
+      "No replacement of existing services or types.",
+      "No namespace drift.",
+      "All new logic added inside existing structures.",
+      "UI changes must not break bindings or event wiring."
+    ],
+
+    "validated_in_this_step": [
+      "Diagnostics extended without replacing service.",
+      "UI elements relocated, not renamed.",
+      "Payload toggle added without altering backend presenter.",
+      "DOA hidden without structural removal."
+    ]
+  },
+
+  "acceptance_criteria": [
+    "App compiles with zero new errors.",
+    "All diagnostics are OFF on first launch.",
+    "Submit Test Waveform only visible when Backend Log diagnostics is enabled.",
+    "Submit to Backend is clearly visible and primary.",
+    "DOA card is not visible in UI.",
+    "Raw backend payload is hidden by default.",
+    "Raw payload only appears when its checkbox is enabled.",
+    "No duplicate XAML or symbol ambiguity exists."
+  ],
+
+  "next_chat_instruction": {
+    "task": "Investor polish phase: refine layout spacing, typography, button hierarchy, and waveform aesthetics while preserving minimal UI philosophy.",
+
+    "mode": "strict_patch_mode",
+
+    "required_first_response_if_errors": [
+      "exact compile/runtime error",
+      "file and line",
+      "minimal additive fix"
+    ],
+
+    "focus_areas": [
+      "Button visual hierarchy (primary vs secondary)",
+      "Waveform visual upgrade (bi-directional amplitude lines)",
+      "Spacing and alignment consistency",
+      "Optional subtle animation (record progress, transitions)"
+    ],
+
+    "forbidden": [
+      "no renaming existing symbols",
+      "no pipeline changes",
+      "no DI modifications",
+      "no backend logic changes",
+      "no speculative refactors"
+    ],
+
+    "style": "surgical, UI-focused, investor-ready, zero drift"
+  },
+
+  "EOF": {
+    "status": "stable",
+    "handoff_ready": true
+  }
+}

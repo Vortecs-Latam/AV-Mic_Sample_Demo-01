@@ -231,30 +231,26 @@
                         HeightRequest="8"
                         IsVisible="False" />
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*" ColumnSpacing="12">
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
                             Text="Voice Filtering"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
-
-                        <Button
-                            x:Name="DirectSubmitBtn"
-                            Grid.Column="1"
-                            Text="Submit to Backend"
-                            Clicked="OnDirectSubmitClicked"
-                            IsEnabled="False" />
                     </Grid>
 
                     <Button
-                        x:Name="TestWaveformSubmitBtn"
-                        Text="Submit Test Waveform"
-                        Clicked="OnTestWaveformSubmitClicked" />
+                        x:Name="DirectSubmitBtn"
+                        Text="Submit to Backend"
+                        Clicked="OnDirectSubmitClicked"
+                        IsEnabled="False"
+                        HeightRequest="52"
+                        FontAttributes="Bold" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource CardStyle}">
+            <Border Style="{StaticResource CardStyle}" IsVisible="False">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Direction of Arrival" Style="{StaticResource SectionTitleStyle}" />
                     <Label
@@ -429,19 +425,25 @@
                         </CollectionView.ItemTemplate>
                     </CollectionView>
 
-                    <Label
+                    <!--<Label
                         x:Name="BackendResponseRawLbl"
                         Text=""
                         IsVisible="False"
                         FontSize="12"
                         TextColor="{StaticResource SecondaryText}"
-                        LineBreakMode="WordWrap" />
+                        LineBreakMode="WordWrap" />-->
                 </VerticalStackLayout>
             </Border>
 
             <Border x:Name="BackendLogCard" Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Backend Log" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Button
+                        x:Name="TestWaveformSubmitBtn"
+                        Text="Submit Test Waveform"
+                        Clicked="OnTestWaveformSubmitClicked" />
+
                     <ScrollView HeightRequest="220">
                         <Label
                             x:Name="DiagnosticsLogLbl"

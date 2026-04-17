@@ -71,6 +71,16 @@
                             TextColor="#1A1A1A" />
                     </HorizontalStackLayout>
 
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="ShowBackendResponsePayloadCheckBox"
+                            CheckedChanged="OnShowBackendResponsePayloadCheckedChanged" />
+                        <Label
+                            Text="Show full backend response payload"
+                            VerticalOptions="Center"
+                            TextColor="#1A1A1A" />
+                    </HorizontalStackLayout>
+
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

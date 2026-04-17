@@ -28,6 +28,7 @@ public partial class DiagnosticsSettingsPage : ContentPage
         ShowPipelineDiagnosticsCheckBox.IsChecked = _visibility.Current.ShowPipelineDiagnostics;
         ShowBackendDiagnosticsCheckBox.IsChecked = _visibility.Current.ShowBackendDiagnostics;
         ShowBackendLogCheckBox.IsChecked = _visibility.Current.ShowBackendLog;
+        ShowBackendResponsePayloadCheckBox.IsChecked = _visibility.Current.ShowBackendResponsePayload;
 
         _isBinding = false;
     }
@@ -54,5 +55,11 @@ public partial class DiagnosticsSettingsPage : ContentPage
     {
         if (_isBinding) return;
         _visibility.SetShowBackendLog(e.Value);
+    }
+
+    private void OnShowBackendResponsePayloadCheckedChanged(object? sender, CheckedChangedEventArgs e)
+    {
+        if (_isBinding) return;
+        _visibility.SetShowBackendResponsePayload(e.Value);
     }
 }
