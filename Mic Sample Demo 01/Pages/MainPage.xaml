@@ -247,9 +247,107 @@
                         IsEnabled="False"
                         HeightRequest="52"
                         FontAttributes="Bold" />
+                    <ActivityIndicator
+                        x:Name="BackendBusyIndicator"
+                        IsVisible="False"
+                        IsRunning="False"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
                 </VerticalStackLayout>
             </Border>
 
+            <Border
+    x:Name="BackendResponseCard"
+    Style="{StaticResource CardStyle}"
+    IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Backend Response" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Label
+            x:Name="BackendResponseSummaryLbl"
+            Text="No backend response yet."
+            Style="{StaticResource ValueStyle}" />
+
+                    <Grid ColumnDefinitions="72,*,92" ColumnSpacing="10">
+                        <Label
+                Text="Time"
+                FontSize="12"
+                FontAttributes="Bold"
+                TextColor="{StaticResource SecondaryText}" />
+                        <Label
+                Grid.Column="1"
+                Text="Classification"
+                FontSize="12"
+                FontAttributes="Bold"
+                TextColor="{StaticResource SecondaryText}" />
+                        <Label
+                Grid.Column="2"
+                Text="Confidence"
+                FontSize="12"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="End"
+                TextColor="{StaticResource SecondaryText}" />
+                    </Grid>
+
+                    <CollectionView
+            x:Name="BackendResponseCollection"
+            SelectionMode="None"
+            HeightRequest="168">
+                        <CollectionView.EmptyView>
+                            <Label
+                    Text="No parsed events found in the response."
+                    TextColor="{StaticResource MutedText}"
+                    FontSize="13" />
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:BackendEventRow">
+                                <Border
+                        Margin="0,0,0,8"
+                        Padding="12,10"
+                        Stroke="#E6ECEB"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        BackgroundColor="#FAFCFC">
+                                    <Grid ColumnDefinitions="72,*,92" ColumnSpacing="10">
+                                        <Label
+                                Text="{Binding TimeText}"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource SecondaryText}"
+                                VerticalOptions="Center" />
+
+                                        <Label
+                                Grid.Column="1"
+                                Text="{Binding Title}"
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                TextColor="{StaticResource PrimaryText}"
+                                LineBreakMode="TailTruncation"
+                                VerticalOptions="Center" />
+
+                                        <Label
+                                Grid.Column="2"
+                                Text="{Binding ConfidenceText}"
+                                FontSize="12"
+                                TextColor="{StaticResource AccentStrong}"
+                                HorizontalTextAlignment="End"
+                                VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!--<Label
+            x:Name="BackendResponseRawLbl"
+            Text=""
+            IsVisible="False"
+            FontSize="12"
+            TextColor="{StaticResource SecondaryText}"
+            LineBreakMode="WordWrap" />-->
+                </VerticalStackLayout>
+            </Border>
             <Border Style="{StaticResource CardStyle}" IsVisible="False">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Direction of Arrival" Style="{StaticResource SectionTitleStyle}" />
@@ -339,99 +437,6 @@
                         x:Name="BackendDiagLbl"
                         Text="Backend diagnostics: -"
                         Style="{StaticResource MutedLabelStyle}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border
-                x:Name="BackendResponseCard"
-                Style="{StaticResource CardStyle}"
-                IsVisible="False">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Backend Response" Style="{StaticResource SectionTitleStyle}" />
-
-                    <Label
-                        x:Name="BackendResponseSummaryLbl"
-                        Text="No backend response yet."
-                        Style="{StaticResource ValueStyle}" />
-
-                    <Grid ColumnDefinitions="72,*,92" ColumnSpacing="10">
-                        <Label
-                            Text="Time"
-                            FontSize="12"
-                            FontAttributes="Bold"
-                            TextColor="{StaticResource SecondaryText}" />
-                        <Label
-                            Grid.Column="1"
-                            Text="Classification"
-                            FontSize="12"
-                            FontAttributes="Bold"
-                            TextColor="{StaticResource SecondaryText}" />
-                        <Label
-                            Grid.Column="2"
-                            Text="Confidence"
-                            FontSize="12"
-                            FontAttributes="Bold"
-                            HorizontalTextAlignment="End"
-                            TextColor="{StaticResource SecondaryText}" />
-                    </Grid>
-
-                    <CollectionView
-                        x:Name="BackendResponseCollection"
-                        SelectionMode="None"
-                        HeightRequest="168">
-                        <CollectionView.EmptyView>
-                            <Label
-                                Text="No parsed events found in the response."
-                                TextColor="{StaticResource MutedText}"
-                                FontSize="13" />
-                        </CollectionView.EmptyView>
-
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="models:BackendEventRow">
-                                <Border
-                                    Margin="0,0,0,8"
-                                    Padding="12,10"
-                                    Stroke="#E6ECEB"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 12"
-                                    BackgroundColor="#FAFCFC">
-                                    <Grid ColumnDefinitions="72,*,92" ColumnSpacing="10">
-                                        <Label
-                                            Text="{Binding TimeText}"
-                                            FontSize="12"
-                                            FontAttributes="Bold"
-                                            TextColor="{StaticResource SecondaryText}"
-                                            VerticalOptions="Center" />
-
-                                        <Label
-                                            Grid.Column="1"
-                                            Text="{Binding Title}"
-                                            FontAttributes="Bold"
-                                            FontSize="14"
-                                            TextColor="{StaticResource PrimaryText}"
-                                            LineBreakMode="TailTruncation"
-                                            VerticalOptions="Center" />
-
-                                        <Label
-                                            Grid.Column="2"
-                                            Text="{Binding ConfidenceText}"
-                                            FontSize="12"
-                                            TextColor="{StaticResource AccentStrong}"
-                                            HorizontalTextAlignment="End"
-                                            VerticalOptions="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-
-                    <!--<Label
-                        x:Name="BackendResponseRawLbl"
-                        Text=""
-                        IsVisible="False"
-                        FontSize="12"
-                        TextColor="{StaticResource SecondaryText}"
-                        LineBreakMode="WordWrap" />-->
                 </VerticalStackLayout>
             </Border>
 

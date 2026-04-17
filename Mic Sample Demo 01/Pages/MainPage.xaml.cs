@@ -333,6 +333,8 @@ public partial class MainPage : ContentPage
                 return;
             }
 
+            SetBackendBusy(true);
+
             _backendLogLines.Clear();
             DiagnosticsLogLbl.Text = string.Empty;
 
@@ -342,6 +344,9 @@ public partial class MainPage : ContentPage
                 _recordedSample,
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog);
+
+            SetBackendBusy(false);
+
 
             if (!result.HasOutput || result.Sample is null)
             {
@@ -393,6 +398,8 @@ public partial class MainPage : ContentPage
         {
             TestWaveformSubmitBtn.IsEnabled = false;
 
+            SetBackendBusy(true);
+
             _backendLogLines.Clear();
             DiagnosticsLogLbl.Text = string.Empty;
 
@@ -402,6 +409,9 @@ public partial class MainPage : ContentPage
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog,
                 ct: CancellationToken.None);
+
+            SetBackendBusy(false);
+
 
             await DisplayAlertAsync(
                 "Infer Response",
@@ -908,5 +918,17 @@ public partial class MainPage : ContentPage
         }
 
         return smoothed;
+    }
+
+    private void SetBackendBusy(bool isBusy)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            BackendBusyIndicator.IsRunning = isBusy;
+            BackendBusyIndicator.IsVisible = isBusy;
+
+            DirectSubmitBtn.IsEnabled = !_isRecording && _recordedSample is not null && !isBusy;
+            TestWaveformSubmitBtn.IsEnabled = !isBusy;
+        });
     }
 }
