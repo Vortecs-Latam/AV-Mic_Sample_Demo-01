@@ -24,9 +24,9 @@ namespace Mic_Sample_Demo_01.Android.Audio
 
         // Practical privacy-first defaults.
         // Tune later on real samples if needed.
-        private const float SpeechOpenThreshold = 0.60f;
-        private const float SpeechCloseThreshold = 0.35f;
-        private const float SpeechSuppressedGain = 0.05f; // about -26 dB
+        private const float SpeechOpenThreshold = 0.55f;
+        private const float SpeechCloseThreshold = 0.20f;
+        private const float SpeechSuppressedGain = 0.00f; // about -26 dB
         private const int HangoverFrames = 2;
 
         private readonly ILogger<AndroidOnnxVoiceFilterProvider> _log;

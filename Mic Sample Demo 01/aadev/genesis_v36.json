@@ -1,0 +1,212 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet"
+    }
+  },
+
+  "sequence": 36,
+  "version_label": "genesis_v036",
+  "timestamp_local": "2026-04-17T18:10:00",
+  "previous": "genesis_v035",
+
+  "branch_intent": "Finalize submission UX by introducing backend busy indicator, enforcing diagnostics separation for raw payload, and eliminating unintended payload leakage into main UI.",
+
+  "source_artifacts": {
+    "genesis_base": "genesis_v035",
+    "patches_applied": [
+      "avecion_patch_v035_ui_diag_defaults.zip",
+      "avecion_patch_v035_fix_paths.zip",
+      "avecion_patch_v036_payload_diag.zip"
+    ],
+    "notes": [
+      "UI and UX refinement only.",
+      "No pipeline, DI, or backend logic changes.",
+      "Strict patch mode preserved.",
+      "Spinner (ActivityIndicator) introduced as submission feedback mechanism."
+    ]
+  },
+
+  "current_truth": {
+    "working_baseline": [
+      "Recording, Silero VAD filtering, replay, and submission pipelines remain stable.",
+      "BackendResponsePresenter continues to control parsing and Top-N selection.",
+      "Waveform rendering and event markers unchanged."
+    ],
+
+    "submission_behavior": [
+      "Backend busy indicator (infinite spinner) appears immediately after submit is triggered.",
+      "Spinner remains active during entire async backend call.",
+      "Spinner stops on ALL outcomes: success, backend error (e.g., 404), or exception.",
+      "Submit buttons are disabled while spinner is active.",
+      "No duplicate submissions possible during busy state."
+    ],
+
+    "diagnostics_behavior": [
+      "All diagnostics sections OFF by default.",
+      "Raw payload popup (DisplayAlert) only appears when ShowBackendResponsePayload is enabled.",
+      "Raw payload label is only populated and visible when diagnostics checkbox is enabled.",
+      "No raw payload leakage into main UI card."
+    ],
+
+    "ui_structure": [
+      "Submit to Backend button is primary action.",
+      "Spinner positioned directly below submit button for causal UX.",
+      "Submit Test Waveform scoped inside Backend Log diagnostics.",
+      "DOA card hidden (IsVisible=false) but preserved.",
+      "Main response card shows only Top 3 parsed events."
+    ],
+
+    "architecture_decision": [
+      "Submission feedback must be explicit and continuous (spinner).",
+      "Diagnostics must be strictly opt-in and never pollute main UX.",
+      "Main UI must only show curated, structured backend results (Top-N).",
+      "Raw payload is strictly a diagnostics concern."
+    ]
+  },
+
+  "inspection_results": {
+    "files_modified": [
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Pages/DiagnosticsSettingsPage.xaml",
+      "Pages/DiagnosticsSettingsPage.xaml.cs",
+      "Services/Ui/DiagnosticsVisibilityService.cs",
+      "Services/Ui/DiagnosticsVisibilityOptions.cs"
+    ],
+
+    "files_added": [],
+
+    "existing_symbols_reused": [
+      "PresentBackendResponse(string? responsePayload)",
+      "BackendResponseCollection",
+      "BackendResponseSummaryLbl",
+      "BackendResponseRawLbl",
+      "DiagnosticsVisibilityService",
+      "DiagnosticsVisibilityOptions"
+    ],
+
+    "new_identifiers_added": [
+      "BackendBusyIndicator",
+      "BackendBusyPanel",
+      "BackendBusyLbl",
+      "SetBackendBusy(bool, string?)"
+    ],
+
+    "blockers_resolved": [
+      "Full payload popup showing unconditionally.",
+      "Raw payload leaking into main response UI.",
+      "No user feedback during backend processing.",
+      "Multiple submit clicks allowed during async operation."
+    ],
+
+    "remaining_uncertainties": [
+      "Whether spinner should become full overlay in later investor version.",
+      "Whether backend timeout handling should visually differentiate from normal completion."
+    ]
+  },
+
+  "feature_definition": {
+    "backend_busy_indicator": {
+      "goal": "Provide clear user feedback during backend processing.",
+      "behavior": [
+        "Starts immediately on submit",
+        "Runs indefinitely until response",
+        "Stops on success, error, or exception",
+        "Disables submit actions while active"
+      ],
+      "placement": "Directly below Submit to Backend button"
+    },
+
+    "payload_diagnostics_separation": {
+      "goal": "Prevent raw payload from polluting main UI.",
+      "behavior": [
+        "Raw payload only visible when diagnostics checkbox enabled",
+        "Popup (DisplayAlert) only triggered when enabled",
+        "Main UI remains structured (Top-N only)"
+      ]
+    },
+
+    "top_event_presentation": {
+      "goal": "Show meaningful backend results clearly.",
+      "behavior": [
+        "Top 3 events sorted by confidence descending",
+        "Compact display (time, classification, confidence)",
+        "No raw payload mixed into this section"
+      ]
+    }
+  },
+
+  "strict_patch_mode": {
+    "name": "strict_patch_mode",
+    "version": "1.1",
+    "core_principle": "Additive changes only. Existing repo symbols and wiring are immutable unless explicitly changed by user.",
+
+    "rules_enforced": [
+      "No renaming of existing classes, methods, properties, or XAML controls.",
+      "No replacement of existing services or types.",
+      "No namespace drift.",
+      "All new logic added inside existing structures.",
+      "UI changes must not break bindings or event wiring."
+    ],
+
+    "validated_in_this_step": [
+      "Spinner added without modifying pipeline.",
+      "Diagnostics behavior extended without replacing service.",
+      "Popup logic conditioned without altering backend flow.",
+      "UI layout refined without restructuring controls."
+    ]
+  },
+
+  "acceptance_criteria": [
+    "App compiles with zero new errors.",
+    "Spinner appears immediately after submit.",
+    "Spinner stops on success, error, or exception.",
+    "Submit buttons disabled while spinner is active.",
+    "No duplicate submits possible.",
+    "Raw payload popup only appears when diagnostics checkbox is enabled.",
+    "Raw payload label never appears unless enabled.",
+    "Main response card only shows Top 3 events.",
+    "No payload leakage into main UI."
+  ],
+
+  "next_chat_instruction": {
+    "task": "Investor polish phase: upgrade waveform visualization to bi-directional (y+/y-) recorder style and refine spacing/typography for response card.",
+
+    "mode": "strict_patch_mode",
+
+    "required_first_response_if_errors": [
+      "exact compile/runtime error",
+      "file and line",
+      "minimal additive fix"
+    ],
+
+    "focus_areas": [
+      "Bi-directional waveform (symmetric amplitude)",
+      "Higher density bars (smoother motion)",
+      "Typography and spacing improvements",
+      "Subtle animation on response arrival"
+    ],
+
+    "forbidden": [
+      "no renaming existing symbols",
+      "no pipeline changes",
+      "no DI modifications",
+      "no backend logic changes",
+      "no speculative refactors"
+    ],
+
+    "style": "surgical, UI-focused, investor-ready, zero drift"
+  },
+
+  "EOF": {
+    "status": "stable",
+    "handoff_ready": true
+  }
+}
