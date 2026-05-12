@@ -11,9 +11,11 @@ using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
 using Mic_Sample_Demo_01.Services.Ui;
 
+
 #if ANDROID
 using Mic_Sample_Demo_01.Android.Audio;
 #endif
+
 #if WINDOWS
 using Mic_Sample_Demo_01.Platforms.Windows.Audio;
 #endif
@@ -55,6 +57,7 @@ namespace Mic_Sample_Demo_01
 #endif
 #if WINDOWS
             builder.Services.AddSingleton<IAudioEngineProvider, WindowsAudioEngineProvider>();
+            builder.Services.AddSingleton<IAudioPlaybackService, WindowsAudioPlaybackService>();
 #endif
             builder.Services.AddSingleton<IAudioEngineProvider, MockAudioEngineProvider>();
 

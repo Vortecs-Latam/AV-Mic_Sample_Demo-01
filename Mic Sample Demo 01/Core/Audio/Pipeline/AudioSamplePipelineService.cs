@@ -243,6 +243,10 @@ namespace Mic_Sample_Demo_01.Core.Audio.Pipeline
             Report("GET /info ...");
             var endpoint = await _discovery.ResolveAsync("yamnet-classifier", report, ct);
 
+
+            //Report(" shortcircuited - GET /info ...");
+            //var endpoint = "https://cab-ids-stephanie-acquired.trycloudfare.com/aim/1/infer"; //await _discovery.ResolveAsync("yamnet-classifier", report, ct);
+
             Report("GET /health ...");
             if (!await _discovery.CheckHealthAsync(endpoint, report, ct))
                 throw new InvalidOperationException("YAMNet backend is not ready (health check failed or model_ready=false).");

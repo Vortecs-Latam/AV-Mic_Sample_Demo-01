@@ -23,7 +23,7 @@ public sealed class AudioUploadService : IAudioUploadService
         string deviceId,
         CancellationToken ct = default)
     {
-        int slot = await DiscoverSlotAsync(ct);
+        int slot = await DiscoverSlotAsync(ct); //1; 
         bool ready = await CheckHealthAsync(slot, ct);
 
         if (!ready)
