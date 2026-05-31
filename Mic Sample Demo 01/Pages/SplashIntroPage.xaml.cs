@@ -4,11 +4,13 @@ namespace Mic_Sample_Demo_01.Pages;
 
 public partial class SplashIntroPage : ContentPage
 {
+    private readonly AppShell _appShell;
     private bool _hasNavigated;
 
-    public SplashIntroPage()
+    public SplashIntroPage(AppShell appShell)
     {
         InitializeComponent();
+        _appShell = appShell;
     }
 
     protected override async void OnAppearing()
@@ -23,19 +25,20 @@ public partial class SplashIntroPage : ContentPage
         try
         {
             await RunIntroAsync();
-
-            if (Application.Current?.Windows.Count > 0)
-                Application.Current.Windows[0].Page = new AppShell();
-            else
-                Application.Current!.MainPage = new AppShell();
+            SetRootPage(_appShell);
         }
         catch
         {
-            if (Application.Current?.Windows.Count > 0)
-                Application.Current.Windows[0].Page = new AppShell();
-            else
-                Application.Current!.MainPage = new AppShell();
+            SetRootPage(_appShell);
         }
+    }
+
+    private static void SetRootPage(Page page)
+    {
+        if (Application.Current?.Windows.Count > 0)
+            Application.Current.Windows[0].Page = page;
+        else
+            Application.Current!.MainPage = page;
     }
 
     private async Task RunIntroAsync()

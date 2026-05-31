@@ -80,9 +80,10 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<AudioUploadService>();
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
             builder.Services.AddSingleton<DiagnosticsSettingsPage>();
-            builder.Services.AddSingleton<AppShell>();
-
             builder.Services.AddSingleton<MainPage>();
+            builder.Services.AddTransient<Login>();
+            builder.Services.AddTransient<SplashIntroPage>();
+            builder.Services.AddSingleton<AppShell>();
 
             return builder.Build();
         }

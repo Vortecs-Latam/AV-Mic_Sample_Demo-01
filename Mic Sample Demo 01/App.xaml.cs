@@ -1,17 +1,19 @@
-﻿using Microsoft.Maui;
-using Mic_Sample_Demo_01.Pages;
+﻿using Mic_Sample_Demo_01.Pages;
 
 namespace Mic_Sample_Demo_01;
 
 public partial class App : Application
 {
-    public App()
+    private readonly SplashIntroPage _splashIntroPage;
+
+    public App(SplashIntroPage splashIntroPage)
     {
         InitializeComponent();
+        _splashIntroPage = splashIntroPage;
     }
     
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new SplashIntroPage());
+        return new Window(_splashIntroPage);
     } 
 }
