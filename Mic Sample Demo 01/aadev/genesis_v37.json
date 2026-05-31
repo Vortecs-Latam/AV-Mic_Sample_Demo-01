@@ -1,0 +1,208 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet"
+    }
+  },
+  "sequence": 37,
+  "version_label": "genesis_v037",
+  "timestamp_local": "2026-05-20T20:20:00",
+  "previous": "genesis_v036",
+  "branch_intent": "Diagnose Windows empty-screen / mobile intermittent boot failures and define the next stabilization patch for MAUI startup, DI resolution, and platform playback registration.",
+  "source_artifacts": {
+    "genesis_base": "genesis_v036",
+    "repo_snapshot": "AV-Mic_Sample_Demo-01-master (3)(1).zip",
+    "inspection_scope": [
+      "App.xaml.cs",
+      "Pages/SplashIntroPage.xaml.cs",
+      "AppShell.xaml",
+      "MauiProgram.cs",
+      "Pages/MainPage.xaml",
+      "Pages/MainPage.xaml.cs",
+      "Resources/Images",
+      "Resources/Fonts"
+    ],
+    "notes": [
+      "No patch was applied in this chat; this genesis records diagnosis and the proposed next patch scope.",
+      "Strict patch mode remains required: preserve existing class names, namespaces, DI signatures, routes, and UI bindings unless explicitly approved.",
+      "The next chat should implement the stabilization patch additively and repo-first."
+    ]
+  },
+  "current_truth": {
+    "working_baseline": [
+      "The app uses AppShell with ShellContent entries for MainPage and DiagnosticsSettingsPage.",
+      "MainPage is constructor-injected and requires AudioSessionService, IAudioSamplePipelineService, IAudioReplayBufferService, IWavExportService, IAudioPlaybackService, and DiagnosticsVisibilityService.",
+      "DiagnosticsSettingsPage is constructor-injected and requires DiagnosticsVisibilityService.",
+      "MauiProgram.cs registers AppShell, MainPage, DiagnosticsSettingsPage, and core services in DI.",
+      "Android registers AndroidAudioPlaybackService for IAudioPlaybackService.",
+      "Windows currently registers WindowsAudioEngineProvider but does not register IAudioPlaybackService."
+    ],
+    "observed_boot_risk": [
+      "App.xaml.cs manually creates SplashIntroPage using new SplashIntroPage().",
+      "SplashIntroPage.xaml.cs manually creates AppShell using new AppShell() in both success and catch paths.",
+      "AppShell.xaml uses ContentTemplate={DataTemplate pages:MainPage} and ContentTemplate={DataTemplate pages:DiagnosticsSettingsPage}.",
+      "The page tree mixes DI registration with manual construction and XAML DataTemplate construction.",
+      "This mixed construction path can bypass DI-created instances and make missing dependencies appear as blank or empty UI, especially on Windows."
+    ],
+    "asset_mismatches": [
+      "Pages/MainPage.xaml references avecion_logo.png, but Resources/Images contains avecion_logo.jpg and avecion_logo_whitebk.jpg only.",
+      "MauiProgram.cs registers SegoeUI-Semibold.ttf as SegoeSemibold, but Resources/Fonts contains only OpenSans-Regular.ttf and OpenSans-Semibold.ttf."
+    ],
+    "architecture_decision": [
+      "Treat the startup change as a stability fix, not only a Windows visual fix.",
+      "Keep audio playback called normally through IAudioPlaybackService.",
+      "For Windows, create/register a normal WindowsAudioPlaybackService class with TODO internals as a temporary stub, rather than naming it NoOp, because Windows playback is intended to exist later.",
+      "Prefer resolving App -> SplashIntroPage -> AppShell through DI to make the startup chain consistent.",
+      "Do not change the existing MainPage constructor signature unless absolutely necessary."
+    ]
+  },
+  "inspection_results": {
+    "files_verified": [
+      {
+        "file": "App.xaml.cs",
+        "finding": "CreateWindow currently returns new Window(new SplashIntroPage())."
+      },
+      {
+        "file": "Pages/SplashIntroPage.xaml.cs",
+        "finding": "OnAppearing currently swaps to new AppShell(); catch path also creates new AppShell()."
+      },
+      {
+        "file": "AppShell.xaml",
+        "finding": "ShellContent uses XAML DataTemplate entries for MainPage and DiagnosticsSettingsPage."
+      },
+      {
+        "file": "MauiProgram.cs",
+        "finding": "Registers Android IAudioPlaybackService only under #if ANDROID; no Windows IAudioPlaybackService registration exists."
+      },
+      {
+        "file": "MauiProgram.cs",
+        "finding": "Registers missing font SegoeUI-Semibold.ttf."
+      },
+      {
+        "file": "Pages/MainPage.xaml",
+        "finding": "References missing image avecion_logo.png."
+      },
+      {
+        "file": "Resources/Images",
+        "finding": "Available logo assets are avecion_logo.jpg and avecion_logo_whitebk.jpg."
+      },
+      {
+        "file": "Resources/Fonts",
+        "finding": "Available fonts are OpenSans-Regular.ttf and OpenSans-Semibold.ttf."
+      }
+    ],
+    "most_likely_blank_screen_causes_ranked": [
+      {
+        "rank": 1,
+        "cause": "Missing Windows registration for IAudioPlaybackService while MainPage requires it.",
+        "expected_symptom": "MainPage fails to construct; Windows may show blank/empty app window with little visible error feedback."
+      },
+      {
+        "rank": 2,
+        "cause": "Manual new AppShell/new SplashIntroPage creates mixed DI lifecycle; Shell DataTemplate may instantiate constructor-injected pages outside the intended DI path.",
+        "expected_symptom": "Intermittent startup failures or platform-specific blank content, especially after splash transition."
+      },
+      {
+        "rank": 3,
+        "cause": "Missing image asset avecion_logo.png.",
+        "expected_symptom": "Logo not shown; usually not enough by itself to blank the whole app, but should be corrected."
+      },
+      {
+        "rank": 4,
+        "cause": "Missing SegoeUI-Semibold.ttf font registration.",
+        "expected_symptom": "Possible startup/resource warning or platform-specific issue; remove or add asset."
+      }
+    ],
+    "files_to_modify_next": [
+      "MauiProgram.cs",
+      "App.xaml.cs",
+      "Pages/SplashIntroPage.xaml.cs",
+      "Pages/MainPage.xaml"
+    ],
+    "files_to_add_next": [
+      "Platforms/Windows/Audio/WindowsAudioPlaybackService.cs"
+    ],
+    "optional_files_to_modify_next": [
+      "AppShell.xaml or AppShell.xaml.cs if Shell DataTemplate still bypasses DI after App/Splash are resolved through DI."
+    ]
+  },
+  "next_patch_plan": {
+    "step_1_windows_playback_stub": {
+      "goal": "Allow MainPage constructor injection to resolve on Windows while preserving normal IAudioPlaybackService usage.",
+      "add_file": "Platforms/Windows/Audio/WindowsAudioPlaybackService.cs",
+      "class_name": "WindowsAudioPlaybackService",
+      "behavior": "Temporary TODO stub; PlayFileAsync and StopAsync return Task.CompletedTask without playback.",
+      "registration": "Under #if WINDOWS in MauiProgram.cs: builder.Services.AddSingleton<IAudioPlaybackService, WindowsAudioPlaybackService>();"
+    },
+    "step_2_register_splash": {
+      "goal": "Make SplashIntroPage DI-created like AppShell/MainPage.",
+      "registration": "builder.Services.AddSingleton<SplashIntroPage>();"
+    },
+    "step_3_di_root_startup": {
+      "goal": "Resolve the startup page chain from DI instead of using manual new.",
+      "app_change": "Change App constructor to accept IServiceProvider and CreateWindow to use _services.GetRequiredService<SplashIntroPage>().",
+      "splash_change": "Change SplashIntroPage constructor to accept IServiceProvider and replace new AppShell() with _services.GetRequiredService<AppShell>()."
+    },
+    "step_4_assets": {
+      "goal": "Fix resource mismatches that can create startup/resource instability.",
+      "image_change": "Change Pages/MainPage.xaml Source from avecion_logo.png to avecion_logo.jpg or avecion_logo_whitebk.jpg.",
+      "font_change": "Remove fonts.AddFont(\"SegoeUI-Semibold.ttf\", \"SegoeSemibold\") unless the actual font file is added to Resources/Fonts."
+    },
+    "step_5_verify_shell_di": {
+      "goal": "Confirm AppShell DataTemplate construction resolves MainPage and DiagnosticsSettingsPage correctly after root DI changes.",
+      "if_still_blank": "Replace ShellContent ContentTemplate for constructor-injected pages with DI-backed route/page creation strategy, preserving existing routes. Do not invent route names."
+    }
+  },
+  "validation_checklist": {
+    "windows": [
+      "Build Windows target successfully.",
+      "Launch app and confirm SplashIntroPage appears.",
+      "Confirm transition from splash to AppShell/Home occurs.",
+      "Confirm MainPage renders instead of blank window.",
+      "Confirm missing Windows playback does not block UI load.",
+      "Confirm Replay button either safely does nothing on Windows or logs TODO behavior without crashing."
+    ],
+    "android": [
+      "Build Android target successfully.",
+      "Launch app repeatedly to check intermittent boot failure is reduced.",
+      "Confirm AndroidAudioPlaybackService remains registered and real Android playback path is unchanged.",
+      "Confirm microphone permission flow and existing audio capture pipeline still work."
+    ],
+    "cross_platform": [
+      "Confirm no raw audio leaves device rule remains unchanged.",
+      "Confirm backend submission, diagnostics toggles, spinner, and Top 3 backend response UI remain untouched.",
+      "Confirm AppShell routes still expose Home and Diagnostics View."
+    ]
+  },
+  "strict_patch_constraints": {
+    "do_not_rename": [
+      "MainPage",
+      "DiagnosticsSettingsPage",
+      "AppShell",
+      "SplashIntroPage",
+      "IAudioPlaybackService",
+      "AndroidAudioPlaybackService",
+      "WindowsAudioEngineProvider",
+      "DiagnosticsVisibilityService"
+    ],
+    "do_not_change_without_approval": [
+      "MainPage constructor dependency list",
+      "backend pipeline services",
+      "audio capture/filtering pipeline",
+      "diagnostics visibility semantics",
+      "AppShell route names"
+    ],
+    "preferred_mode": "Repo-first additive patch mode; only modify existing startup/registration/resource lines needed for stability."
+  },
+  "EOF": {
+    "status": "Ready for next chat to implement DI/startup stabilization patch.",
+    "next_genesis_expected": "genesis_v038 after patch application and platform validation.",
+    "handoff_summary": "Windows blank screen and intermittent mobile boot failures likely come from mixed manual/XAML construction plus missing Windows IAudioPlaybackService registration. Implement a WindowsAudioPlaybackService TODO stub, register SplashIntroPage in DI, resolve App/Splash/AppShell from DI, fix missing logo/font assets, then validate Windows and Android boot."
+  }
+}

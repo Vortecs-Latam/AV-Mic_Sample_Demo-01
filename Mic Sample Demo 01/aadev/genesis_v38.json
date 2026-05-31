@@ -1,0 +1,312 @@
+{
+  "BOF": {
+    "project": "Avecion MAUI Edge DOA Demo",
+    "repo": "AV-Mic_Sample_Demo-01",
+    "timezone": "America/Panama",
+    "architecture": {
+      "pattern": "MAUI + DI + Provider Model",
+      "privacy_rule": "NO raw audio leaves device",
+      "pipeline": "capture -> filter -> masked_waveform -> discovery -> infer",
+      "backend_model": "YAMNet",
+      "new_auth_direction": "Supabase Auth under provider architecture"
+    }
+  },
+  "sequence": 38,
+  "version_label": "genesis_v038",
+  "timestamp_local": "2026-05-21T18:00:00",
+  "previous": "genesis_v037",
+  "branch_intent": "Prepare implementation of user authentication for the Avecion MAUI app using Supabase for MVP while preserving provider architecture so Auth0, Entra, Firebase, or other providers can be swapped in later.",
+  "source_artifacts": {
+    "genesis_base": "genesis_v037",
+    "repo_snapshot": "AV-Mic_Sample_Demo-01-master.zip",
+    "inspection_basis": [
+      "Existing repo uses MAUI + DI + provider model.",
+      "Existing startup path is App -> SplashIntroPage -> AppShell -> MainPage.",
+      "Existing backend services use discovery/inference/upload flow.",
+      "No auth layer currently exists in the repo.",
+      "No login page, token store, auth gate, or bearer-token handler currently exists.",
+      "Existing privacy rule must remain unchanged: raw audio must never leave the device."
+    ]
+  },
+  "current_truth": {
+    "auth_decision": [
+      "Use Supabase Auth for MVP.",
+      "Do not hardwire the app directly to Supabase across pages/services.",
+      "Supabase must be implemented as an IAuthProvider implementation.",
+      "The app should depend on IAuthService, not Supabase-specific classes.",
+      "Future providers such as Auth0, Microsoft Entra, Firebase, or MockAuthProvider should be addable without rewriting UI and backend services."
+    ],
+    "provider_architecture_goal": [
+      "IAuthService is the app-facing facade.",
+      "IAuthProvider is the provider-facing abstraction.",
+      "SupabaseAuthProvider is the first concrete provider.",
+      "SecureAuthTokenStore persists auth session tokens securely.",
+      "AuthGateService controls whether the user enters AppShell or LoginPage.",
+      "AuthTokenHandler attaches Authorization: Bearer tokens to protected backend calls."
+    ],
+    "supported_login_methods_target": [
+      "Email/password or passwordless email, depending on Supabase configuration.",
+      "Google/Gmail OAuth through Supabase.",
+      "Meta/Facebook OAuth through Supabase.",
+      "GitHub OAuth through Supabase.",
+      "X/Twitter OAuth through Supabase if enabled/configured in Supabase."
+    ],
+    "important_distinction": [
+      "OAuth providers should be configured in Supabase.",
+      "The MAUI app should not manually implement separate OAuth logic for each external provider.",
+      "Provider buttons in the app may pass a provider hint to SupabaseAuthProvider.",
+      "The provider model protects the app from future auth-provider changes."
+    ]
+  },
+  "proposed_file_additions": {
+    "auth_models": [
+      "Services/Auth/Models/AuthUser.cs",
+      "Services/Auth/Models/AuthSession.cs",
+      "Services/Auth/Models/AuthResult.cs",
+      "Services/Auth/Models/AuthProviderKind.cs",
+      "Services/Auth/Models/AuthPermissionSet.cs",
+      "Services/Auth/Models/AuthLoginProvider.cs"
+    ],
+    "auth_abstractions": [
+      "Services/Auth/IAuthService.cs",
+      "Services/Auth/Providers/IAuthProvider.cs",
+      "Services/Auth/Storage/IAuthTokenStore.cs"
+    ],
+    "auth_implementations": [
+      "Services/Auth/AuthService.cs",
+      "Services/Auth/Providers/SupabaseAuthProvider.cs",
+      "Services/Auth/Providers/MockAuthProvider.cs",
+      "Services/Auth/Storage/SecureAuthTokenStore.cs",
+      "Services/Auth/AuthGateService.cs"
+    ],
+    "backend_auth": [
+      "Services/Backend/AuthTokenHandler.cs"
+    ],
+    "ui": [
+      "Pages/LoginPage.xaml",
+      "Pages/LoginPage.xaml.cs"
+    ],
+    "configuration": [
+      "Services/Auth/SupabaseAuthOptions.cs"
+    ]
+  },
+  "proposed_file_modifications": {
+    "MauiProgram.cs": [
+      "Register LoginPage.",
+      "Register IAuthService -> AuthService.",
+      "Register IAuthProvider -> SupabaseAuthProvider for MVP.",
+      "Register IAuthTokenStore -> SecureAuthTokenStore.",
+      "Register AuthGateService.",
+      "Register AuthTokenHandler if backend HttpClient pipeline is refactored.",
+      "Load Supabase URL and anon/public key from configuration constants or build-time config, not user-visible UI."
+    ],
+    "Pages/SplashIntroPage.xaml.cs": [
+      "After splash delay, call AuthGateService.",
+      "If existing session is valid, route to AppShell.",
+      "If no valid session, route to LoginPage.",
+      "Do not manually construct AppShell/LoginPage with new; resolve through DI."
+    ],
+    "AppShell.xaml / AppShell.xaml.cs": [
+      "Do not expose LoginPage as a normal app tab.",
+      "Keep Home and Diagnostics routes stable.",
+      "Optionally add logout command later through settings/profile UI."
+    ],
+    "Services/Backend/AudioUploadService.cs": [
+      "Include authenticated user/session metadata in upload request if backend contract supports it.",
+      "Continue sending only masked_waveform, never raw audio.",
+      "Do not block local recording if auth is only required for backend submission."
+    ],
+    "Services/Backend/AvecionInferenceClient.cs": [
+      "Attach bearer token via AuthTokenHandler or explicit IAuthService token retrieval.",
+      "Prefer handler-based token injection to avoid scattering auth code."
+    ],
+    "Services/Backend/AvecionDiscoveryService.cs": [
+      "Decide whether discovery requires auth.",
+      "If yes, route through authenticated HttpClient.",
+      "If no, keep discovery unauthenticated but inference protected."
+    ],
+    "Pages/MainPage.xaml.cs": [
+      "Use AuthPermissionSet to enable/disable protected actions.",
+      "Backend submit should require authenticated session.",
+      "Diagnostics visibility may require CanViewDiagnostics permission."
+    ]
+  },
+  "auth_flow_target": {
+    "startup": [
+      "App creates/resolves SplashIntroPage via DI.",
+      "SplashIntroPage calls AuthGateService.",
+      "AuthGateService checks SecureAuthTokenStore.",
+      "If token/session exists and is not expired, AuthService refreshes or restores session.",
+      "Authenticated users enter AppShell.",
+      "Unauthenticated users enter LoginPage."
+    ],
+    "login": [
+      "LoginPage calls IAuthService.SignInWithEmailAsync or IAuthService.SignInWithProviderAsync.",
+      "AuthService delegates to SupabaseAuthProvider.",
+      "SupabaseAuthProvider completes Supabase login and returns AuthSession.",
+      "AuthService stores AuthSession through SecureAuthTokenStore.",
+      "App navigates to AppShell."
+    ],
+    "backend_submission": [
+      "MainPage invokes existing pipeline.",
+      "Pipeline produces masked_waveform only.",
+      "AudioUploadService / inference client uses AuthTokenHandler.",
+      "AuthTokenHandler retrieves access token from IAuthService or token store.",
+      "HTTP request includes Authorization: Bearer <access_token>.",
+      "Backend may map JWT subject to user/tenant/permissions."
+    ],
+    "logout": [
+      "Logout clears Supabase session if available.",
+      "Logout clears SecureAuthTokenStore.",
+      "App navigates back to LoginPage.",
+      "Backend submission and protected diagnostics become unavailable."
+    ]
+  },
+  "recommended_interfaces": {
+    "IAuthService": [
+      "Task<AuthSession?> GetCurrentSessionAsync(CancellationToken cancellationToken = default)",
+      "Task<AuthResult> SignInWithEmailAsync(string email, string password, CancellationToken cancellationToken = default)",
+      "Task<AuthResult> SignInWithProviderAsync(AuthLoginProvider provider, CancellationToken cancellationToken = default)",
+      "Task SignOutAsync(CancellationToken cancellationToken = default)",
+      "Task<string?> GetAccessTokenAsync(CancellationToken cancellationToken = default)",
+      "Task<AuthPermissionSet> GetPermissionsAsync(CancellationToken cancellationToken = default)"
+    ],
+    "IAuthProvider": [
+      "AuthProviderKind ProviderKind { get; }",
+      "Task<AuthResult> SignInWithEmailAsync(string email, string password, CancellationToken cancellationToken = default)",
+      "Task<AuthResult> SignInWithProviderAsync(AuthLoginProvider provider, CancellationToken cancellationToken = default)",
+      "Task<AuthSession?> RestoreSessionAsync(CancellationToken cancellationToken = default)",
+      "Task SignOutAsync(CancellationToken cancellationToken = default)"
+    ],
+    "IAuthTokenStore": [
+      "Task SaveAsync(AuthSession session, CancellationToken cancellationToken = default)",
+      "Task<AuthSession?> LoadAsync(CancellationToken cancellationToken = default)",
+      "Task ClearAsync(CancellationToken cancellationToken = default)"
+    ]
+  },
+  "permissions_model": {
+    "AuthPermissionSet": {
+      "CanRecord": "Allows local recording/capture UI.",
+      "CanSubmitInference": "Allows backend inference submission.",
+      "CanViewDiagnostics": "Allows backend/session/pipeline diagnostics panels.",
+      "CanConfigureBackend": "Allows changing backend URL or advanced settings.",
+      "CanAccessAdminPanel": "Reserved for future admin/dashboard controls."
+    },
+    "source_of_truth": [
+      "MVP may use local default permissions after successful login.",
+      "Production should derive permissions from backend profile, Supabase JWT claims, Supabase user metadata, or organization membership table.",
+      "Do not trust client-only permissions for real security; backend must enforce protected actions too."
+    ]
+  },
+  "supabase_requirements": {
+    "configuration_needed": [
+      "Supabase project URL.",
+      "Supabase anon/public key.",
+      "Redirect URI scheme for MAUI app.",
+      "Email auth enabled in Supabase.",
+      "OAuth providers enabled in Supabase as required: Google, Facebook/Meta, GitHub, X/Twitter.",
+      "Allowed redirect URLs configured in Supabase dashboard.",
+      "Backend validation of Supabase JWTs if backend endpoints become protected."
+    ],
+    "mobile_considerations": [
+      "Use external browser/system web auth flow where possible.",
+      "Do not embed provider login pages in a WebView unless unavoidable.",
+      "Store session tokens in SecureStorage.",
+      "Handle token expiry/refresh explicitly.",
+      "Handle cancelled login gracefully."
+    ],
+    "security_notes": [
+      "Anon/public key is allowed in client apps but must not be treated as a secret.",
+      "Never store service_role key in the MAUI app.",
+      "Never ship backend admin credentials in the app.",
+      "Use Row Level Security and backend-side authorization where Supabase database access is later introduced.",
+      "Backend should validate JWTs server-side before accepting inference requests."
+    ]
+  },
+  "implementation_order_next_chat": [
+    "Confirm current repo baseline and apply/verify genesis_v037 startup stabilization first if needed.",
+    "Create auth models and abstractions.",
+    "Create SecureAuthTokenStore using Microsoft.Maui.Storage.SecureStorage.",
+    "Create SupabaseAuthProvider behind IAuthProvider.",
+    "Create AuthService facade.",
+    "Create LoginPage with email/password and OAuth provider buttons.",
+    "Create AuthGateService and startup routing.",
+    "Protect backend submission with bearer token injection.",
+    "Add role/permission UI controls.",
+    "Validate Android and Windows boot."
+  ],
+  "strict_patch_constraints": {
+    "do_not_rename": [
+      "MainPage",
+      "DiagnosticsSettingsPage",
+      "AppShell",
+      "SplashIntroPage",
+      "AudioSessionService",
+      "IAudioSamplePipelineService",
+      "IAudioReplayBufferService",
+      "IWavExportService",
+      "IAudioPlaybackService",
+      "DiagnosticsVisibilityService",
+      "AvecionInferenceClient",
+      "AvecionDiscoveryService",
+      "AudioUploadService"
+    ],
+    "do_not_change_without_approval": [
+      "existing audio capture/filtering pipeline",
+      "masked_waveform privacy behavior",
+      "MainPage constructor dependency list unless unavoidable",
+      "backend DTO names unless backend contract requires it",
+      "AppShell route names",
+      "diagnostics visibility semantics"
+    ],
+    "preferred_mode": "Repo-first additive patch mode; create auth layer beside existing architecture, then integrate through DI and startup gate.",
+    "naming_discipline": [
+      "Do not invent replacement names for existing services.",
+      "New auth names are allowed only inside Services/Auth, Pages/LoginPage, and backend token handler scope.",
+      "Provider implementation must be named SupabaseAuthProvider."
+    ]
+  },
+  "validation_checklist": {
+    "startup": [
+      "Cold launch shows SplashIntroPage.",
+      "Unauthenticated state routes to LoginPage.",
+      "Authenticated/restored session routes to AppShell.",
+      "No manual new AppShell/LoginPage in startup path after DI integration."
+    ],
+    "login": [
+      "Email login path returns AuthSession.",
+      "OAuth button path delegates to Supabase provider.",
+      "Cancelled login does not crash.",
+      "Logout clears session and returns to LoginPage."
+    ],
+    "security": [
+      "Tokens stored only in SecureStorage.",
+      "Supabase service_role key is never in the app.",
+      "Bearer token is attached only to protected backend calls.",
+      "Backend rejects invalid or missing JWT for protected endpoints once server-side auth is enabled."
+    ],
+    "privacy": [
+      "Raw audio remains local only.",
+      "Only masked_waveform is submitted.",
+      "Auth metadata does not cause raw waveform/audio upload.",
+      "Diagnostics do not reveal tokens."
+    ],
+    "platforms": [
+      "Android login flow works with redirect URI.",
+      "Windows login flow works or has graceful MVP fallback if OAuth redirect is not configured yet.",
+      "App still builds after adding Supabase packages/configuration."
+    ]
+  },
+  "open_questions_for_next_chat": [
+    "Which exact Supabase .NET package or API style will be used in this repo?",
+    "What redirect URI scheme should the MAUI app use?",
+    "Should MVP support email/password first, OAuth first, or both in the first patch?",
+    "Should backend discovery be public while inference/upload is protected?",
+    "Will permissions come from Supabase user metadata, backend profile endpoint, or local MVP defaults?"
+  ],
+  "EOF": {
+    "status": "Ready for next chat to implement Supabase-backed authentication under provider architecture.",
+    "next_genesis_expected": "genesis_v039 after auth layer code is created and validated.",
+    "handoff_summary": "Implement Supabase Auth as SupabaseAuthProvider behind IAuthProvider, with AuthService as the app-facing facade, SecureStorage-backed token persistence, LoginPage UI, AuthGateService startup routing, bearer token injection for backend calls, and permission-based UI control. Preserve the MAUI DI/provider architecture and the no-raw-audio-leaves-device privacy rule."
+  }
+}
