@@ -9,6 +9,8 @@ public partial class Login : ContentPage
     private readonly IServiceProvider _serviceProvider;
     private bool _isSigningIn;
 
+    public static event EventHandler? AuthenticationSucceeded;
+
     public Login(IAuthService authService, IServiceProvider serviceProvider)
     {
         InitializeComponent();
@@ -41,48 +43,32 @@ public partial class Login : ContentPage
                 return;
             }
 
-            System.Diagnostics.Debug.WriteLine("PerformSignInAsync: Starting authentication...");
-
             var result = await _authService.SignInWithEmailAsync(email, password)
-                .ConfigureAwait(true);
-
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Auth result - Succeeded: {result.Succeeded}");
+                .ConfigureAwait(false);
 
             if (!result.Succeeded)
             {
-                StatusLabel.Text = result.ErrorMessage ?? "Sign in failed.";
-                _isSigningIn = false;
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    StatusLabel.Text = result.ErrorMessage ?? "Sign in failed.";
+                    _isSigningIn = false;
+                });
                 return;
             }
 
-            System.Diagnostics.Debug.WriteLine("PerformSignInAsync: Getting AppShell from DI...");
-            var appShell = _serviceProvider.GetRequiredService<AppShell>();
-
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: AppShell type: {appShell?.GetType().Name}");
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Current window count: {Application.Current?.Windows.Count}");
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Current page before: {Application.Current?.Windows[0]?.Page?.GetType().Name}");
-
-            System.Diagnostics.Debug.WriteLine("PerformSignInAsync: Setting AppShell as root page...");
-
-            if (Application.Current?.Windows.Count > 0)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                Application.Current.Windows[0].Page = appShell;
-                System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Current page after: {Application.Current?.Windows[0]?.Page?.GetType().Name}");
-                System.Diagnostics.Debug.WriteLine("PerformSignInAsync: Navigation complete!");
-            }
-            else
-            {
-                StatusLabel.Text = "Navigation error: No window available.";
+                AuthenticationSucceeded?.Invoke(null, EventArgs.Empty);
                 _isSigningIn = false;
-                System.Diagnostics.Debug.WriteLine("PerformSignInAsync: ERROR - No windows!");
-            }
+            });
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Exception - {ex.GetType().Name}: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"PerformSignInAsync: Stack: {ex.StackTrace}");
-            StatusLabel.Text = $"Error: {ex.Message}";
-            _isSigningIn = false;
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                StatusLabel.Text = $"Error: {ex.Message}";
+                _isSigningIn = false;
+            });
         }
     }
 }

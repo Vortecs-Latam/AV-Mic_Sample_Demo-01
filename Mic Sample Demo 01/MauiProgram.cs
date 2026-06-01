@@ -3,6 +3,7 @@ using Mic_Sample_Demo_01.Core.Audio;
 using Mic_Sample_Demo_01.PlatformsShared.Audio;
 using Mic_Sample_Demo_01.Services;
 using Mic_Sample_Demo_01.Pages;
+using Mic_Sample_Demo_01.Services.Navigation;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
 using Syncfusion.Maui.Toolkit.Hosting;
@@ -101,11 +102,12 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<AuthGateService>();
 
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
+            builder.Services.AddSingleton<INavigationService, NavigationService>();
             builder.Services.AddSingleton<DiagnosticsSettingsPage>();
             builder.Services.AddSingleton<MainPage>();
             builder.Services.AddTransient<Login>();
             builder.Services.AddTransient<SplashIntroPage>();
-            builder.Services.AddTransient<AppShell>();
+            builder.Services.AddSingleton<AppShell>();
 
             return builder.Build();
         }

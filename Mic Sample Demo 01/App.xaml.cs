@@ -11,9 +11,9 @@ public partial class App : Application
         InitializeComponent();
         _splashIntroPage = splashIntroPage;
     }
-    
+
     protected override Window CreateWindow(IActivationState? activationState)
     {
         return new Window(_splashIntroPage);
-    } 
+    }
 }
