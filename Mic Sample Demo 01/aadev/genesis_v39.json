@@ -1,0 +1,67 @@
+{
+  "sequence": 39,
+  "version_label": "genesis_v039",
+  "status": "auth_gate_wiring_pending_real_supabase",
+  "previous": "genesis_v038",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "auth_direction": "Provider model authorization layer",
+    "selected_auth_provider_for_mvp": "Supabase",
+    "temporary_test_provider": "MockAuthProvider",
+    "oauth_target_providers": [
+      "Google",
+      "Meta/Facebook",
+      "Apple ID",
+      "X/Twitter"
+    ],
+    "removed_provider": "GitHub"
+  },
+  "completed_steps": [
+    "DI/AppShell loading stabilization planned and patched in prior iteration.",
+    "Auth provider model foundation added.",
+    "AuthLoginProvider must include Apple, not GitHub.",
+    "SplashIntroPage should route through AuthGateService.",
+    "SupabaseAuthProvider currently returns pending implementation message."
+  ],
+  "important_finding": {
+    "issue": "SupabaseAuthProvider is currently a placeholder.",
+    "observed_behavior": "Login returns message that Supabase implementation is pending.",
+    "temporary_fix": "Register MockAuthProvider in DI to test auth gate/session routing.",
+    "real_fix": "Implement real SupabaseAuthProvider with Supabase SDK or REST auth calls."
+  },
+  "required_next_patch": {
+    "goal": "Enable app-level auth flow testing before real Supabase SDK integration.",
+    "modify_files": [
+      "MauiProgram.cs",
+      "Pages/SplashIntroPage.xaml.cs"
+    ],
+    "expected_change": [
+      "Register IAuthProvider -> MockAuthProvider temporarily.",
+      "Ensure SplashIntroPage receives AuthGateService through DI.",
+      "Ensure SplashIntroPage routes authenticated session to AppShell.",
+      "Ensure unauthenticated session routes to Login."
+    ]
+  },
+  "next_real_supabase_patch": {
+    "goal": "Replace placeholder SupabaseAuthProvider with working implementation.",
+    "requirements": [
+      "Do not store service_role key in app.",
+      "Use anon/public key only.",
+      "Store session tokens using SecureAuthTokenStore.",
+      "Support email login first.",
+      "Prepare OAuth provider mapping for Google, Meta, Apple ID, and X/Twitter.",
+      "No GitHub provider unless explicitly re-added later."
+    ]
+  },
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true
+  },
+  "next_chat_instruction": "Use strict patch mode. Inspect the repo first. Then provide complete file replacements only for files that must be modified. Continue with MockAuthProvider DI testing first, then implement real SupabaseAuthProvider."
+}

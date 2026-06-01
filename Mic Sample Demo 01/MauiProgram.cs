@@ -10,6 +10,9 @@ using Mic_Sample_Demo_01.Core.Audio.Pipeline;
 using Mic_Sample_Demo_01.Core.Audio.Pipeline.Models;
 using Mic_Sample_Demo_01.Services.Backend;
 using Mic_Sample_Demo_01.Services.Ui;
+using Mic_Sample_Demo_01.Services.Auth;
+using Mic_Sample_Demo_01.Services.Auth.Providers;
+using Mic_Sample_Demo_01.Services.Auth.Storage;
 
 
 #if ANDROID
@@ -78,6 +81,12 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
+            builder.Services.AddSingleton(new SupabaseAuthOptions());
+            builder.Services.AddSingleton<IAuthTokenStore, SecureAuthTokenStore>();
+            builder.Services.AddSingleton<IAuthProvider, SupabaseAuthProvider>();
+            builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddSingleton<AuthGateService>();
+
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
             builder.Services.AddSingleton<DiagnosticsSettingsPage>();
             builder.Services.AddSingleton<MainPage>();

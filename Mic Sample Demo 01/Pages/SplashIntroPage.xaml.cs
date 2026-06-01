@@ -1,16 +1,24 @@
-﻿using System.Threading.Tasks;
+﻿using Mic_Sample_Demo_01.Services.Auth;
+using System.Threading.Tasks;
 
 namespace Mic_Sample_Demo_01.Pages;
 
 public partial class SplashIntroPage : ContentPage
 {
     private readonly AppShell _appShell;
+    private readonly Login _login;
+    private readonly AuthGateService _authGateService;
     private bool _hasNavigated;
 
-    public SplashIntroPage(AppShell appShell)
+    public SplashIntroPage(
+        AppShell appShell,
+        Login login,
+        AuthGateService authGateService)
     {
         InitializeComponent();
         _appShell = appShell;
+        _login = login;
+        _authGateService = authGateService;
     }
 
     protected override async void OnAppearing()
@@ -25,7 +33,13 @@ public partial class SplashIntroPage : ContentPage
         try
         {
             await RunIntroAsync();
-            SetRootPage(_appShell);
+
+            var hasUsableSession = await _authGateService.HasUsableSessionAsync();
+
+            if (hasUsableSession)
+                SetRootPage(_appShell);
+            else
+                SetRootPage(_login);
         }
         catch
         {
@@ -44,12 +58,12 @@ public partial class SplashIntroPage : ContentPage
     private async Task RunIntroAsync()
     {
         await Task.WhenAll(
-            SplashContent.FadeTo(1, 500, Easing.CubicOut),
-            SplashContent.ScaleTo(1.0, 500, Easing.CubicOut)
+            SplashContent.FadeToAsync(1, 500, Easing.CubicOut),
+            SplashContent.ScaleToAsync(1.0, 500, Easing.CubicOut)
         );
 
         await Task.Delay(900);
 
-        await SplashContent.FadeTo(0, 250, Easing.CubicIn);
+        await SplashContent.FadeToAsync(0, 250, Easing.CubicIn);
     }
 }
