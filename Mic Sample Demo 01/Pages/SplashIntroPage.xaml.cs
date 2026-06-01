@@ -19,9 +19,6 @@ public partial class SplashIntroPage : ContentPage
         _appShell = appShell;
         _login = login;
         _authGateService = authGateService;
-
-        // Suscribirse al evento de autenticación exitosa
-        Login.AuthenticationSucceeded += OnAuthenticationSucceeded;
     }
 
     protected override async void OnAppearing()
@@ -48,12 +45,6 @@ public partial class SplashIntroPage : ContentPage
         {
             SetRootPage(_appShell);
         }
-    }
-
-    private void OnAuthenticationSucceeded(object? sender, EventArgs e)
-    {
-        System.Diagnostics.Debug.WriteLine("SplashIntroPage.OnAuthenticationSucceeded: Navigating to AppShell");
-        SetRootPage(_appShell);
     }
 
     private static void SetRootPage(Page page)
