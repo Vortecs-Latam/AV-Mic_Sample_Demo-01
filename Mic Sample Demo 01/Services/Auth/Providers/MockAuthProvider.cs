@@ -14,28 +14,31 @@ public sealed class MockAuthProvider : IAuthProvider
 
     public AuthProviderKind ProviderKind => AuthProviderKind.Mock;
 
-    public Task<AuthResult> SignInWithEmailAsync(
-        string email,
-        string password,
-        CancellationToken cancellationToken = default)
+    public async Task<AuthResult> SignInWithEmailAsync(
+    string email,
+    string password,
+    CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (string.IsNullOrWhiteSpace(email))
-            return Task.FromResult(AuthResult.Failure("Email is required."));
+            return AuthResult.Failure("Email is required.");
 
         var session = CreateSession(email, email);
-        return Task.FromResult(AuthResult.Success(session));
+
+        await _authTokenStore.SaveAsync(session, cancellationToken);
+
+        return AuthResult.Success(session);
     }
 
-    public Task<AuthResult> SignInWithProviderAsync(
-        AuthLoginProvider provider,
-        CancellationToken cancellationToken = default)
+    public async Task<AuthResult> SignInWithProviderAsync(
+    AuthLoginProvider provider,
+    CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (provider == AuthLoginProvider.Email)
-            return Task.FromResult(AuthResult.Failure("Email provider requires SignInWithEmailAsync."));
+            return AuthResult.Failure("Email provider requires SignInWithEmailAsync.");
 
         var providerName = provider.ToString();
         var session = CreateSession(
@@ -43,7 +46,9 @@ public sealed class MockAuthProvider : IAuthProvider
             email: null,
             displayName: $"Mock {providerName} User");
 
-        return Task.FromResult(AuthResult.Success(session));
+        await _authTokenStore.SaveAsync(session, cancellationToken);
+
+        return AuthResult.Success(session);
     }
 
     public Task<AuthSession?> RestoreSessionAsync(CancellationToken cancellationToken = default)

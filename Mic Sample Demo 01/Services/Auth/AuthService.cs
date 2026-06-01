@@ -79,6 +79,9 @@ public sealed class AuthService : IAuthService
             return;
 
         _currentSession = result.Session;
-        await _authTokenStore.SaveAsync(result.Session, cancellationToken);
+        //await _authTokenStore.SaveAsync(result.Session, cancellationToken);
+        // TEMPORARY MOCK TEST:
+        // Skip SecureAuthTokenStore while validating login navigation.
+        await Task.CompletedTask;
     }
 }

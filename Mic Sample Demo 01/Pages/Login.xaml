@@ -7,25 +7,40 @@
     NavigationPage.HasNavigationBar="False"
     Shell.NavBarIsVisible="False">
 
-    <Grid Padding="24">
-        <VerticalStackLayout
+	<Grid Padding="24">
+		<VerticalStackLayout
             VerticalOptions="Center"
             HorizontalOptions="Center"
             Spacing="16"
             WidthRequest="320">
 
-            <Label
+			<Label
                 Text="Avecion Login"
                 FontSize="28"
                 FontAttributes="Bold"
                 TextColor="#1A1A1A"
                 HorizontalTextAlignment="Center" />
 
-            <Label
-                Text="Authentication UI placeholder. Supabase-backed login will be wired in the auth patch."
-                FontSize="14"
+			<Entry
+                x:Name="EmailEntry"
+                Placeholder="Email"
+                Keyboard="Email" />
+
+			<Entry
+                x:Name="PasswordEntry"
+                Placeholder="Password"
+                IsPassword="True" />
+
+			<Button
+                Text="Sign in"
+                Clicked="OnSignInClicked" />
+
+			<Label
+                x:Name="StatusLabel"
+                FontSize="13"
                 TextColor="#6B7280"
                 HorizontalTextAlignment="Center" />
-        </VerticalStackLayout>
-    </Grid>
+
+		</VerticalStackLayout>
+	</Grid>
 </ContentPage>

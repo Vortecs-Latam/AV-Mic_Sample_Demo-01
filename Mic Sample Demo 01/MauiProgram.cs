@@ -29,6 +29,7 @@ namespace Mic_Sample_Demo_01
     {
         public static MauiApp CreateMauiApp()
         {
+            const bool UseMockAuthProvider = true;
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -81,9 +82,21 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IWavExportService, WavExportService>();
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
+
             builder.Services.AddSingleton(new SupabaseAuthOptions());
+#if DEBUG
+            builder.Services.AddSingleton<IAuthTokenStore, InMemoryAuthTokenStore>();
+#else
             builder.Services.AddSingleton<IAuthTokenStore, SecureAuthTokenStore>();
-            builder.Services.AddSingleton<IAuthProvider, SupabaseAuthProvider>();
+#endif
+            if (UseMockAuthProvider)
+            {
+                builder.Services.AddSingleton<IAuthProvider, MockAuthProvider>();
+            }
+            else
+            {
+                builder.Services.AddSingleton<IAuthProvider, SupabaseAuthProvider>();
+            }
             builder.Services.AddSingleton<IAuthService, AuthService>();
             builder.Services.AddSingleton<AuthGateService>();
 
@@ -92,7 +105,7 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<MainPage>();
             builder.Services.AddTransient<Login>();
             builder.Services.AddTransient<SplashIntroPage>();
-            builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddTransient<AppShell>();
 
             return builder.Build();
         }
