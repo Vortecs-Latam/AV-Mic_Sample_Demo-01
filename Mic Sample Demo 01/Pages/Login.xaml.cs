@@ -19,7 +19,7 @@ public partial class Login : ContentPage
         _serviceProvider = serviceProvider;
     }
 
-    private void OnSignInClicked(object sender, EventArgs e)
+    private async void OnSignInClicked(object sender, EventArgs e)
     {
         if (_isSigningIn)
             return;
@@ -27,7 +27,7 @@ public partial class Login : ContentPage
         _isSigningIn = true;
         StatusLabel.Text = "Signing in...";
 
-        Task.Run(async () => await PerformSignInAsync());
+        await PerformSignInAsync();
     }
 
     private async Task PerformSignInAsync()
@@ -37,46 +37,48 @@ public partial class Login : ContentPage
             var email = EmailEntry.Text?.Trim() ?? string.Empty;
             var password = PasswordEntry.Text ?? string.Empty;
 
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Sign-in requested.");
+
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
+                System.Diagnostics.Debug.WriteLine("[LOGIN] BLOCKED: Email or password is empty.");
                 StatusLabel.Text = "Email and password are required.";
                 _isSigningIn = false;
                 return;
             }
 
-            System.Diagnostics.Debug.WriteLine("Login.PerformSignInAsync: Starting authentication");
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Calling IAuthService.SignInWithEmailAsync.");
 
-            var result = await _authService.SignInWithEmailAsync(email, password)
-                .ConfigureAwait(false);
+            var result = await _authService.SignInWithEmailAsync(email, password);
 
-            System.Diagnostics.Debug.WriteLine($"Login.PerformSignInAsync: Auth succeeded = {result.Succeeded}");
+            System.Diagnostics.Debug.WriteLine($"[LOGIN] Auth completed. Succeeded: {result.Succeeded}");
 
             if (!result.Succeeded)
             {
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    StatusLabel.Text = result.ErrorMessage ?? "Sign in failed.";
-                    _isSigningIn = false;
-                });
+                StatusLabel.Text = result.ErrorMessage ?? "Sign in failed.";
+                _isSigningIn = false;
                 return;
             }
 
-            System.Diagnostics.Debug.WriteLine("Login.PerformSignInAsync: Getting AppShell");
+            StatusLabel.Text = "Sign in complete. Opening app...";
+
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Resolving AppShell from IServiceProvider.");
+
             var appShell = _serviceProvider.GetRequiredService<AppShell>();
 
-            System.Diagnostics.Debug.WriteLine("Login.PerformSignInAsync: Calling NavigationService");
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Calling INavigationService.NavigateToAppShell.");
+
             _navigationService.NavigateToAppShell(appShell);
+
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Navigation request completed.");
 
             _isSigningIn = false;
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Login.PerformSignInAsync: Exception - {ex.Message}");
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                StatusLabel.Text = $"Error: {ex.Message}";
-                _isSigningIn = false;
-            });
+            System.Diagnostics.Debug.WriteLine($"[LOGIN] EXCEPTION: {ex}");
+            StatusLabel.Text = $"Error: {ex.Message}";
+            _isSigningIn = false;
         }
     }
 }

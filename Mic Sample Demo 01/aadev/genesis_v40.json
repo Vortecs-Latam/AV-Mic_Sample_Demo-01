@@ -1,0 +1,109 @@
+{
+  "sequence": 40,
+  "version_label": "genesis_v040",
+  "status": "auth_login_navigation_roadblock",
+  "previous": "genesis_v039",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "auth_direction": "Provider model authorization layer",
+    "selected_auth_provider_for_mvp": "Supabase",
+    "temporary_test_provider": "MockAuthProvider",
+    "mock_provider_status": "Auth provider succeeds",
+    "current_roadblock": "Login completes auth but app remains visually stuck on Login screen",
+    "preferred_navigation_direction": "Create small app-level navigation service instead of scattering root-page replacement logic"
+  },
+  "completed_steps": [
+    "Auth provider model foundation exists.",
+    "AuthLoginProvider includes Email, Google, Meta, Apple, and TwitterX/X; GitHub remains removed.",
+    "MockAuthProvider exists and returns AuthResult.Success(session) for email login.",
+    "AuthService stores successful sessions through IAuthTokenStore.",
+    "Login.xaml placeholder was identified as the reason no login action was available.",
+    "Login.xaml was updated conceptually to include EmailEntry, PasswordEntry, Sign in button, and StatusLabel.",
+    "Login.xaml.cs was updated conceptually to call IAuthService.SignInWithEmailAsync.",
+    "Auth pipeline was verified because status reached '5. AppShell set'.",
+    "Temporary bypass of token persistence allowed app display, confirming SecureAuthTokenStore can block/debug-hang in current environment.",
+    "InMemoryAuthTokenStore was proposed for DEBUG/mock testing.",
+    "Root replacement using Application.Current.MainPage was rejected because it is obsolete.",
+    "Root replacement using Window.Page / Application.Current.Windows[0].Page did not visually switch reliably from Login."
+  ],
+  "important_findings": [
+    {
+      "finding": "The stuck login screen is no longer an auth-provider issue.",
+      "evidence": "Login status reached '5. AppShell set', meaning SignInWithEmailAsync completed successfully."
+    },
+    {
+      "finding": "The current failure area is navigation/root-page handoff after successful login.",
+      "evidence": "Auth completed but UI remained on Login."
+    },
+    {
+      "finding": "SecureAuthTokenStore may still be problematic for Windows/debug testing.",
+      "evidence": "Skipping StoreSuccessfulSessionAsync initially allowed the app to display."
+    },
+    {
+      "finding": "Using obsolete Application.Current.MainPage is not preferred.",
+      "decision": "Avoid obsolete MAUI navigation APIs."
+    },
+    {
+      "finding": "A small navigation service is now justified.",
+      "decision": "Add INavigationService / MauiNavigationService to centralize Login/AppShell root switching."
+    }
+  ],
+  "current_files_involved": [
+    "MauiProgram.cs",
+    "Pages/Login.xaml",
+    "Pages/Login.xaml.cs",
+    "Pages/SplashIntroPage.xaml.cs",
+    "Services/Auth/AuthService.cs",
+    "Services/Auth/Providers/MockAuthProvider.cs",
+    "Services/Auth/Providers/IAuthProvider.cs",
+    "Services/Auth/Storage/IAuthTokenStore.cs",
+    "Services/Auth/Storage/SecureAuthTokenStore.cs",
+    "Services/Auth/Storage/InMemoryAuthTokenStore.cs"
+  ],
+  "recommended_next_patch": {
+    "goal": "Resolve successful-login UI roadblock using a centralized modern navigation service.",
+    "add_files": [
+      "Services/Navigation/INavigationService.cs",
+      "Services/Navigation/MauiNavigationService.cs"
+    ],
+    "modify_files": [
+      "MauiProgram.cs",
+      "Pages/Login.xaml.cs",
+      "Pages/SplashIntroPage.xaml.cs"
+    ],
+    "expected_change": [
+      "Register INavigationService -> MauiNavigationService.",
+      "Register AppShell as transient if root switching creates/reuses shell incorrectly.",
+      "Move root page switching into MauiNavigationService.",
+      "Login.xaml.cs should call navigationService.GoToAppShellAsync() after successful login.",
+      "SplashIntroPage.xaml.cs should call navigationService.GoToAppShellAsync() or GoToLoginAsync() instead of duplicating SetRootPage logic.",
+      "Avoid Application.Current.MainPage because it is obsolete.",
+      "Prefer Application.Current.Windows.FirstOrDefault().Page where available."
+    ]
+  },
+  "mock_auth_testing_state": {
+    "UseMockAuthProvider": true,
+    "mock_email_login_expected": "Any non-empty email should succeed.",
+    "password_validation": "Mock provider does not validate password.",
+    "session_persistence": "Use InMemoryAuthTokenStore for DEBUG/mock testing if SecureAuthTokenStore hangs on Windows.",
+    "expected_after_fix": [
+      "SplashIntroPage routes unauthenticated users to Login.",
+      "Login mock email sign-in succeeds.",
+      "Navigation service switches active window root to AppShell.",
+      "AppShell displays MainPage."
+    ]
+  },
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  },
+  "next_chat_instruction": "Use strict patch mode. Inspect repo first. Focus on the current roadblock: successful mock login remains visually stuck on Login screen. Add a small navigation service only if repo inspection confirms no existing equivalent. Avoid obsolete Application.Current.MainPage. Prefer centralized Application.Current.Windows root switching. Provide complete file replacements only for files modified."
+}

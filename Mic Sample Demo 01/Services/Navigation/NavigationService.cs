@@ -9,34 +9,60 @@ public class NavigationService : INavigationService
 {
     public void NavigateToAppShell(AppShell appShell)
     {
-        System.Diagnostics.Debug.WriteLine("NavigationService.NavigateToAppShell: Starting");
-        System.Diagnostics.Debug.WriteLine($"NavigationService.NavigateToAppShell: Windows count = {Application.Current?.Windows.Count}");
-        System.Diagnostics.Debug.WriteLine($"NavigationService.NavigateToAppShell: Current page before = {Application.Current?.Windows[0]?.Page?.GetType().Name}");
+        System.Diagnostics.Debug.WriteLine("[NAV] NavigateToAppShell requested.");
 
         try
         {
+            if (appShell is null)
+            {
+                System.Diagnostics.Debug.WriteLine("[NAV] BLOCKED: AppShell instance is null.");
+                return;
+            }
+
+            if (MainThread.IsMainThread)
+            {
+                SetAppShell(appShell);
+                return;
+            }
+
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                System.Diagnostics.Debug.WriteLine("NavigationService.NavigateToAppShell: On MainThread");
-
-                if (Application.Current?.Windows.Count > 0)
-                {
-                    var window = Application.Current.Windows[0];
-                    System.Diagnostics.Debug.WriteLine($"NavigationService.NavigateToAppShell: Setting page to {appShell.GetType().Name}");
-
-                    window.Page = appShell;
-
-                    System.Diagnostics.Debug.WriteLine($"NavigationService.NavigateToAppShell: Current page after = {window.Page?.GetType().Name}");
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine("NavigationService.NavigateToAppShell: ERROR - No windows!");
-                }
+                System.Diagnostics.Debug.WriteLine("[NAV] Switched to MAUI main thread.");
+                SetAppShell(appShell);
             });
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"NavigationService.NavigateToAppShell: Exception - {ex.Message}\n{ex.StackTrace}");
+            System.Diagnostics.Debug.WriteLine($"[NAV] EXCEPTION: {ex}");
         }
+    }
+
+    private static void SetAppShell(AppShell appShell)
+    {
+        var application = Application.Current;
+
+        if (application is null)
+        {
+            System.Diagnostics.Debug.WriteLine("[NAV] BLOCKED: Application.Current is null.");
+            return;
+        }
+
+        var windowsCount = application.Windows.Count;
+        System.Diagnostics.Debug.WriteLine($"[NAV] Windows count: {windowsCount}");
+
+        if (windowsCount <= 0)
+        {
+            System.Diagnostics.Debug.WriteLine("[NAV] BLOCKED: No active MAUI window found.");
+            return;
+        }
+
+        var window = application.Windows[0];
+
+        System.Diagnostics.Debug.WriteLine($"[NAV] Current root before: {window.Page?.GetType().FullName ?? "<null>"}");
+        System.Diagnostics.Debug.WriteLine($"[NAV] New root target: {appShell.GetType().FullName}");
+
+        window.Page = appShell;
+
+        System.Diagnostics.Debug.WriteLine($"[NAV] Current root after: {window.Page?.GetType().FullName ?? "<null>"}");
     }
 }
