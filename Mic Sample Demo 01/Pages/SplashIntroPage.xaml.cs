@@ -1,4 +1,5 @@
 ﻿using Mic_Sample_Demo_01.Services.Auth;
+using Mic_Sample_Demo_01.Services.Navigation;
 using System.Threading.Tasks;
 
 namespace Mic_Sample_Demo_01.Pages;
@@ -8,17 +9,20 @@ public partial class SplashIntroPage : ContentPage
     private readonly AppShell _appShell;
     private readonly Login _login;
     private readonly AuthGateService _authGateService;
+    private readonly INavigationService _navigationService;
     private bool _hasNavigated;
 
     public SplashIntroPage(
         AppShell appShell,
         Login login,
-        AuthGateService authGateService)
+        AuthGateService authGateService,
+        INavigationService navigationService)
     {
         InitializeComponent();
         _appShell = appShell;
         _login = login;
         _authGateService = authGateService;
+        _navigationService = navigationService;
     }
 
     protected override async void OnAppearing()
@@ -43,42 +47,15 @@ public partial class SplashIntroPage : ContentPage
             System.Diagnostics.Debug.WriteLine($"[SPLASH] Has usable session: {hasUsableSession}");
 
             if (hasUsableSession)
-                SetRootPage(_appShell);
+                _navigationService.NavigateToAppShell(_appShell);
             else
-                SetRootPage(_login);
+                _navigationService.NavigateToLogin(_login);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[SPLASH] EXCEPTION: {ex}");
-            SetRootPage(_appShell);
+            _navigationService.NavigateToAppShell(_appShell);
         }
-    }
-
-    private static void SetRootPage(Page page)
-    {
-        System.Diagnostics.Debug.WriteLine($"[SPLASH] Root switch requested. Target: {page.GetType().FullName}");
-
-        var application = Application.Current;
-
-        if (application is null)
-        {
-            System.Diagnostics.Debug.WriteLine("[SPLASH] BLOCKED: Application.Current is null.");
-            return;
-        }
-
-        if (application.Windows.Count <= 0)
-        {
-            System.Diagnostics.Debug.WriteLine("[SPLASH] BLOCKED: No active MAUI window found.");
-            return;
-        }
-
-        var window = application.Windows[0];
-
-        System.Diagnostics.Debug.WriteLine($"[SPLASH] Current root before: {window.Page?.GetType().FullName ?? "<null>"}");
-
-        window.Page = page;
-
-        System.Diagnostics.Debug.WriteLine($"[SPLASH] Current root after: {window.Page?.GetType().FullName ?? "<null>"}");
     }
 
     private async Task RunIntroAsync()

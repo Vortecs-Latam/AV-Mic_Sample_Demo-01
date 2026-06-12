@@ -1,0 +1,96 @@
+{
+  "sequence": 42,
+  "version_label": "genesis_v042",
+  "status": "mock_login_navigation_stable_ready_for_supabase",
+  "previous": "genesis_v041",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "auth_direction": "Provider model authorization layer",
+    "selected_auth_provider_for_mvp": "Supabase",
+    "temporary_test_provider": "MockAuthProvider",
+    "mock_provider_status": "Functional",
+    "navigation_architecture": "Centralized",
+    "root_navigation_owner": "INavigationService",
+    "session_persistence_owner": "AuthService",
+    "auth_provider_responsibility": "Authentication only",
+    "current_result": "Mock login, logout, and second login cycle now work",
+    "next_step": "Switch login provider from MockAuthProvider to SupabaseAuthProvider"
+  },
+  "completed_sprint": {
+    "id": "sprint_40",
+    "name": "Mock Login Navigation Stabilization",
+    "status": "completed"
+  },
+  "completed_steps": [
+    "Confirmed login auth flow succeeds before navigation.",
+    "Identified Windows Window.Page root replacement failure.",
+    "Added Windows fallback using OpenWindow(new Window(page)) and CloseWindow(oldWindow).",
+    "Confirmed first Login -> AppShell transition works.",
+    "Added user display elements to AppShell flyout.",
+    "Added logout MenuItem to AppShell.",
+    "Connected logout to AuthService.SignOutAsync and NavigationService.NavigateToLogin.",
+    "Discovered blank screen after logout and second login.",
+    "Identified visual page singleton reuse as cause of second-cycle blank screen.",
+    "Changed MainPage lifetime from singleton to transient.",
+    "Changed DiagnosticsSettingsPage lifetime from singleton to transient.",
+    "Confirmed Login User A -> Logout -> Login User B works.",
+    "Confirmed navigation and visual page lifecycle are stable with mock auth."
+  ],
+  "stable_lifetimes": {
+    "singleton": [
+      "IAuthService/AuthService",
+      "AuthGateService",
+      "INavigationService/NavigationService",
+      "IAuthProvider",
+      "IAuthTokenStore",
+      "Backend services",
+      "Audio services",
+      "Non-visual services"
+    ],
+    "transient": [
+      "SplashIntroPage",
+      "Login",
+      "AppShell",
+      "MainPage",
+      "DiagnosticsSettingsPage"
+    ]
+  },
+  "known_open_items": [
+    {
+      "priority": "high",
+      "item": "Replace MockAuthProvider with SupabaseAuthProvider."
+    },
+    {
+      "priority": "high",
+      "item": "Configure SupabaseAuthOptions with real project URL and anon key."
+    },
+    {
+      "priority": "high",
+      "item": "Validate Supabase email/password login."
+    },
+    {
+      "priority": "medium",
+      "item": "Re-test SecureAuthTokenStore after Supabase login works."
+    },
+    {
+      "priority": "medium",
+      "item": "Validate session restore through SplashIntroPage and AuthGateService."
+    }
+  ],
+  "recommended_next_sprint": {
+    "id": "sprint_41",
+    "name": "Supabase Login Activation"
+  },
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  }
+}

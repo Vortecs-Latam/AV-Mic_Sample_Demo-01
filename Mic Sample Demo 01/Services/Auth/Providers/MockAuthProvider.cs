@@ -1,44 +1,34 @@
 using Mic_Sample_Demo_01.Services.Auth.Models;
-using Mic_Sample_Demo_01.Services.Auth.Storage;
 
 namespace Mic_Sample_Demo_01.Services.Auth.Providers;
 
 public sealed class MockAuthProvider : IAuthProvider
 {
-    private readonly IAuthTokenStore _authTokenStore;
-
-    public MockAuthProvider(IAuthTokenStore authTokenStore)
-    {
-        _authTokenStore = authTokenStore;
-    }
-
     public AuthProviderKind ProviderKind => AuthProviderKind.Mock;
 
-    public async Task<AuthResult> SignInWithEmailAsync(
-    string email,
-    string password,
-    CancellationToken cancellationToken = default)
+    public Task<AuthResult> SignInWithEmailAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (string.IsNullOrWhiteSpace(email))
-            return AuthResult.Failure("Email is required.");
+            return Task.FromResult(AuthResult.Failure("Email is required."));
 
         var session = CreateSession(email, email);
 
-        await _authTokenStore.SaveAsync(session, cancellationToken);
-
-        return AuthResult.Success(session);
+        return Task.FromResult(AuthResult.Success(session));
     }
 
-    public async Task<AuthResult> SignInWithProviderAsync(
-    AuthLoginProvider provider,
-    CancellationToken cancellationToken = default)
+    public Task<AuthResult> SignInWithProviderAsync(
+        AuthLoginProvider provider,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (provider == AuthLoginProvider.Email)
-            return AuthResult.Failure("Email provider requires SignInWithEmailAsync.");
+            return Task.FromResult(AuthResult.Failure("Email provider requires SignInWithEmailAsync."));
 
         var providerName = provider.ToString();
         var session = CreateSession(
@@ -46,19 +36,19 @@ public sealed class MockAuthProvider : IAuthProvider
             email: null,
             displayName: $"Mock {providerName} User");
 
-        await _authTokenStore.SaveAsync(session, cancellationToken);
-
-        return AuthResult.Success(session);
+        return Task.FromResult(AuthResult.Success(session));
     }
 
     public Task<AuthSession?> RestoreSessionAsync(CancellationToken cancellationToken = default)
     {
-        return _authTokenStore.LoadAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult<AuthSession?>(null);
     }
 
     public Task SignOutAsync(CancellationToken cancellationToken = default)
     {
-        return _authTokenStore.ClearAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.CompletedTask;
     }
 
     private static AuthSession CreateSession(

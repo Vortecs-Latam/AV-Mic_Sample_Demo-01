@@ -98,16 +98,20 @@ namespace Mic_Sample_Demo_01
             {
                 builder.Services.AddSingleton<IAuthProvider, SupabaseAuthProvider>();
             }
+
             builder.Services.AddSingleton<IAuthService, AuthService>();
             builder.Services.AddSingleton<AuthGateService>();
 
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
             builder.Services.AddSingleton<INavigationService, NavigationService>();
-            builder.Services.AddSingleton<DiagnosticsSettingsPage>();
-            builder.Services.AddSingleton<MainPage>();
+
+            builder.Services.AddTransient<DiagnosticsSettingsPage>();
+            builder.Services.AddTransient<MainPage>();
+
+            builder.Services.AddTransient<AppShell>();
             builder.Services.AddTransient<Login>();
             builder.Services.AddTransient<SplashIntroPage>();
-            builder.Services.AddSingleton<AppShell>();
+            
 
             return builder.Build();
         }

@@ -1,0 +1,121 @@
+{
+  "sequence": 41,
+  "version_label": "genesis_v041",
+  "status": "navigation_architecture_consolidated",
+  "previous": "genesis_v040",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+
+    "auth_direction": "Provider model authorization layer",
+    "selected_auth_provider_for_mvp": "Supabase",
+    "temporary_test_provider": "MockAuthProvider",
+
+    "navigation_architecture": "Centralized",
+
+    "root_navigation_owner": "INavigationService",
+
+    "session_persistence_owner": "AuthService",
+
+    "auth_provider_responsibility": "Authentication only",
+
+    "appshell_lifetime": "Transient",
+
+    "login_lifetime": "Transient",
+
+    "splash_lifetime": "Transient"
+  },
+
+  "completed_sprint": {
+    "id": "sprint_40",
+    "name": "Navigation Architecture Consolidation",
+    "status": "completed"
+  },
+
+  "completed_steps": [
+    "Reviewed actual repository bootstrap sequence.",
+    "Mapped MAUI startup flow from MauiProgram through App.CreateWindow.",
+    "Confirmed SplashIntroPage acts as initial application root.",
+    "Confirmed AuthGateService determines authenticated state.",
+    "Confirmed successful login occurs before navigation failure.",
+    "Identified duplicate root-switching logic in SplashIntroPage and NavigationService.",
+    "Centralized root-page switching into NavigationService.",
+    "Removed page-owned root switching responsibilities.",
+    "Converted SplashIntroPage into auth-gate orchestration only.",
+    "Converted NavigationService into single root-page authority.",
+    "Moved session persistence responsibility back into AuthService.",
+    "Removed session persistence responsibility from MockAuthProvider.",
+    "Changed AppShell registration to transient lifetime.",
+    "Changed Login registration to transient lifetime.",
+    "Changed SplashIntroPage registration to transient lifetime.",
+    "Preserved repository naming and existing symbols."
+  ],
+
+  "architecture_state": {
+    "startup_flow": [
+      "MauiProgram",
+      "App.CreateWindow",
+      "SplashIntroPage",
+      "AuthGateService",
+      "INavigationService",
+      "Login or AppShell"
+    ],
+
+    "login_flow": [
+      "Login",
+      "IAuthService.SignInWithEmailAsync",
+      "AuthService",
+      "StoreSuccessfulSessionAsync",
+      "INavigationService.NavigateToAppShell"
+    ],
+
+    "root_switching_location": [
+      "NavigationService only"
+    ],
+
+    "session_storage_location": [
+      "AuthService only"
+    ]
+  },
+
+  "known_open_items": [
+    {
+      "priority": "high",
+      "item": "Verify visual root switching works correctly after transient AppShell conversion."
+    },
+    {
+      "priority": "high",
+      "item": "Validate successful Login -> AppShell transition on Windows."
+    },
+    {
+      "priority": "high",
+      "item": "Validate Splash -> Login transition on fresh launch."
+    },
+    {
+      "priority": "medium",
+      "item": "Re-enable SecureAuthTokenStore after navigation validation."
+    },
+    {
+      "priority": "medium",
+      "item": "Verify session restoration path through AuthGateService."
+    }
+  ],
+
+  "recommended_next_sprint": {
+    "id": "sprint_41",
+    "name": "Navigation Validation And Session Restoration"
+  },
+
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  }
+}

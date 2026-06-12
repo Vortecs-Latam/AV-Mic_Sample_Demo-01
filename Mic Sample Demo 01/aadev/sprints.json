@@ -1,0 +1,65 @@
+{
+  "project": {
+    "name": "Avecion MAUI Edge DOA Demo",
+    "file": "sprints.json",
+    "timestamp_local": "2026-06-12T00:00:00",
+    "timezone": "America/Panama"
+  },
+  "sprints": [
+    {
+      "id": "sprint_40",
+      "name": "Mock Login Navigation Stabilization",
+      "status": "completed",
+      "goal": "Stabilize the mock-auth login, logout, and relogin lifecycle before activating Supabase authentication.",
+      "achievements": [
+        "Verified auth provider was not the cause of the original stuck login issue.",
+        "Confirmed login authentication completed successfully before navigation.",
+        "Centralized root-page switching through NavigationService.",
+        "Identified Windows Window.Page assignment did not reliably replace the root page.",
+        "Added Windows-specific fallback using OpenWindow and CloseWindow.",
+        "Confirmed Login -> AppShell transition works.",
+        "Added signed-in user display to AppShell flyout.",
+        "Added logout MenuItem to AppShell.",
+        "Connected logout to AuthService.SignOutAsync.",
+        "Connected logout navigation to NavigationService.NavigateToLogin.",
+        "Identified blank screen after second login as visual page singleton reuse.",
+        "Changed MainPage lifetime from singleton to transient.",
+        "Changed DiagnosticsSettingsPage lifetime from singleton to transient.",
+        "Confirmed Login User A -> Logout -> Login User B works."
+      ],
+      "files_modified": [
+        "Services/Navigation/NavigationService.cs",
+        "Pages/SplashIntroPage.xaml.cs",
+        "MauiProgram.cs",
+        "Services/Auth/AuthService.cs",
+        "Services/Auth/Providers/MockAuthProvider.cs",
+        "AppShell.xaml",
+        "AppShell.xaml.cs"
+      ],
+      "validation_completed": [
+        "Mock email login succeeds.",
+        "Login transitions to AppShell.",
+        "User information appears in AppShell flyout.",
+        "Logout returns to Login.",
+        "Second login after logout works.",
+        "Different mock user can log in after logout."
+      ]
+    }
+  ],
+  "current_sprint": {
+    "id": "sprint_41",
+    "name": "Supabase Login Activation",
+    "status": "ready_to_start",
+    "objectives": [
+      "Switch UseMockAuthProvider from true to false.",
+      "Configure SupabaseAuthOptions.",
+      "Validate SupabaseAuthProvider.SignInWithEmailAsync.",
+      "Confirm successful Supabase login transitions to AppShell.",
+      "Confirm Supabase user email appears in AppShell flyout.",
+      "Validate Supabase logout.",
+      "Validate login with a second Supabase user.",
+      "Re-test SecureAuthTokenStore after Supabase login is functional.",
+      "Validate session restoration on app restart."
+    ]
+  }
+}

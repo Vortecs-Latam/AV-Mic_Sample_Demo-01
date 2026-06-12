@@ -6,6 +6,29 @@
     Title="Mic_Sample_Demo_01"
     FlyoutBehavior="Flyout">
 
+    <Shell.FlyoutHeader>
+        <Grid Padding="20,24,20,16" RowDefinitions="Auto,Auto,Auto">
+            <Label
+                Text="Signed in"
+                FontSize="12"
+                Opacity="0.7" />
+
+            <Label
+                x:Name="UserDisplayNameLabel"
+                Grid.Row="1"
+                Text="User"
+                FontSize="18"
+                FontAttributes="Bold" />
+
+            <Label
+                x:Name="UserEmailLabel"
+                Grid.Row="2"
+                Text=""
+                FontSize="13"
+                Opacity="0.75" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
     <FlyoutItem Title="Home" Route="home">
         <ShellContent
             x:Name="HomeShellContent"
@@ -19,4 +42,8 @@
             Title="Diagnostics View"
             Route="diagnostics-settings" />
     </FlyoutItem>
+
+    <MenuItem
+        Text="Log out"
+        Clicked="OnLogoutMenuItemClicked" />
 </Shell>
