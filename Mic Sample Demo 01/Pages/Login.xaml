@@ -7,40 +7,70 @@
     NavigationPage.HasNavigationBar="False"
     Shell.NavBarIsVisible="False">
 
-	<Grid Padding="24">
-		<VerticalStackLayout
+    <Grid Padding="24">
+        <VerticalStackLayout
             VerticalOptions="Center"
             HorizontalOptions="Center"
             Spacing="16"
             WidthRequest="320">
 
-			<Label
+            <Label
                 Text="Avecion Login"
                 FontSize="28"
                 FontAttributes="Bold"
                 TextColor="#1A1A1A"
                 HorizontalTextAlignment="Center" />
 
-			<Entry
+            <Entry
                 x:Name="EmailEntry"
                 Placeholder="Email"
                 Keyboard="Email" />
 
-			<Entry
+            <Entry
                 x:Name="PasswordEntry"
                 Placeholder="Password"
                 IsPassword="True" />
 
-			<Button
+            <Button
+                x:Name="EmailSignInButton"
                 Text="Sign in"
                 Clicked="OnSignInClicked" />
 
-			<Label
+            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+                <BoxView
+                    Grid.Column="0"
+                    HeightRequest="1"
+                    BackgroundColor="#D1D5DB"
+                    VerticalOptions="Center" />
+                <Label
+                    Grid.Column="1"
+                    Text="or"
+                    FontSize="12"
+                    TextColor="#6B7280"
+                    VerticalTextAlignment="Center" />
+                <BoxView
+                    Grid.Column="2"
+                    HeightRequest="1"
+                    BackgroundColor="#D1D5DB"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <Button
+                x:Name="GoogleSignInButton"
+                Text="Continue with Google"
+                Clicked="OnGoogleSignInClicked" />
+
+            <Button
+                x:Name="TwitterXSignInButton"
+                Text="Continue with X / Twitter"
+                Clicked="OnTwitterXSignInClicked" />
+
+            <Label
                 x:Name="StatusLabel"
                 FontSize="13"
                 TextColor="#6B7280"
                 HorizontalTextAlignment="Center" />
 
-		</VerticalStackLayout>
-	</Grid>
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

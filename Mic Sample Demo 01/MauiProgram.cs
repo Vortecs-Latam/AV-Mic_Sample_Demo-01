@@ -30,7 +30,7 @@ namespace Mic_Sample_Demo_01
     {
         public static MauiApp CreateMauiApp()
         {
-            const bool UseMockAuthProvider = true;
+            const bool UseMockAuthProvider = false;
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -84,7 +84,12 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton(new HttpClient());
             builder.Services.AddSingleton<AudioUploadService>();
 
-            builder.Services.AddSingleton(new SupabaseAuthOptions());
+            builder.Services.AddSingleton(new SupabaseAuthOptions
+            {
+                SupabaseUrl = "https://cycbsntmfjxkcckdqyti.supabase.co",
+                SupabaseAnonKey = "sb_publishable_MQg6Jqvh5OhJ-UqHF_Maog_F6W5r6i3",
+                RedirectUri = "com.companyname.micsampledemo01://auth-callback"
+            });
 #if DEBUG
             builder.Services.AddSingleton<IAuthTokenStore, InMemoryAuthTokenStore>();
 #else

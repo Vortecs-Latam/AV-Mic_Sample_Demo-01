@@ -1,4 +1,5 @@
 using Mic_Sample_Demo_01.Services.Auth;
+using Mic_Sample_Demo_01.Services.Auth.Models;
 using Mic_Sample_Demo_01.Services.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,26 +25,40 @@ public partial class Login : ContentPage
         if (_isSigningIn)
             return;
 
-        _isSigningIn = true;
-        StatusLabel.Text = "Signing in...";
-
-        await PerformSignInAsync();
+        await PerformEmailSignInAsync();
     }
 
-    private async Task PerformSignInAsync()
+    private async void OnGoogleSignInClicked(object sender, EventArgs e)
     {
+        if (_isSigningIn)
+            return;
+
+        await PerformProviderSignInAsync(AuthLoginProvider.Google);
+    }
+
+    private async void OnTwitterXSignInClicked(object sender, EventArgs e)
+    {
+        if (_isSigningIn)
+            return;
+
+        await PerformProviderSignInAsync(AuthLoginProvider.TwitterX);
+    }
+
+    private async Task PerformEmailSignInAsync()
+    {
+        SetSigningInState(true, "Signing in...");
+
         try
         {
             var email = EmailEntry.Text?.Trim() ?? string.Empty;
             var password = PasswordEntry.Text ?? string.Empty;
 
-            System.Diagnostics.Debug.WriteLine("[LOGIN] Sign-in requested.");
+            System.Diagnostics.Debug.WriteLine("[LOGIN] Email sign-in requested.");
 
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
                 System.Diagnostics.Debug.WriteLine("[LOGIN] BLOCKED: Email or password is empty.");
-                StatusLabel.Text = "Email and password are required.";
-                _isSigningIn = false;
+                SetSigningInState(false, "Email and password are required.");
                 return;
             }
 
@@ -51,34 +66,80 @@ public partial class Login : ContentPage
 
             var result = await _authService.SignInWithEmailAsync(email, password);
 
-            System.Diagnostics.Debug.WriteLine($"[LOGIN] Auth completed. Succeeded: {result.Succeeded}");
-
-            if (!result.Succeeded)
-            {
-                StatusLabel.Text = result.ErrorMessage ?? "Sign in failed.";
-                _isSigningIn = false;
-                return;
-            }
-
-            StatusLabel.Text = "Sign in complete. Opening app...";
-
-            System.Diagnostics.Debug.WriteLine("[LOGIN] Resolving AppShell from IServiceProvider.");
-
-            var appShell = _serviceProvider.GetRequiredService<AppShell>();
-
-            System.Diagnostics.Debug.WriteLine("[LOGIN] Calling INavigationService.NavigateToAppShell.");
-
-            _navigationService.NavigateToAppShell(appShell);
-
-            System.Diagnostics.Debug.WriteLine("[LOGIN] Navigation request completed.");
-
-            _isSigningIn = false;
+            await CompleteSignInAsync(result);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[LOGIN] EXCEPTION: {ex}");
-            StatusLabel.Text = $"Error: {ex.Message}";
-            _isSigningIn = false;
+            SetSigningInState(false, $"Error: {ex.Message}");
         }
+    }
+
+    private async Task PerformProviderSignInAsync(AuthLoginProvider provider)
+    {
+        SetSigningInState(true, $"Opening {GetProviderDisplayName(provider)} sign-in...");
+
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"[LOGIN] Provider sign-in requested: {provider}.");
+
+            var result = await _authService.SignInWithProviderAsync(provider);
+
+            await CompleteSignInAsync(result);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[LOGIN] PROVIDER EXCEPTION: {ex}");
+            SetSigningInState(false, $"Error: {ex.Message}");
+        }
+    }
+
+    private async Task CompleteSignInAsync(AuthResult result)
+    {
+        System.Diagnostics.Debug.WriteLine($"[LOGIN] Auth completed. Succeeded: {result.Succeeded}");
+
+        if (!result.Succeeded)
+        {
+            SetSigningInState(false, result.ErrorMessage ?? "Sign in failed.");
+            return;
+        }
+
+        StatusLabel.Text = "Sign in complete. Opening app...";
+
+        System.Diagnostics.Debug.WriteLine("[LOGIN] Resolving AppShell from IServiceProvider.");
+
+        var appShell = _serviceProvider.GetRequiredService<AppShell>();
+
+        System.Diagnostics.Debug.WriteLine("[LOGIN] Calling INavigationService.NavigateToAppShell.");
+
+        _navigationService.NavigateToAppShell(appShell);
+
+        System.Diagnostics.Debug.WriteLine("[LOGIN] Navigation request completed.");
+
+        SetSigningInState(false, string.Empty);
+
+        await Task.CompletedTask;
+    }
+
+    private void SetSigningInState(bool isSigningIn, string statusText)
+    {
+        _isSigningIn = isSigningIn;
+        StatusLabel.Text = statusText;
+
+        EmailSignInButton.IsEnabled = !isSigningIn;
+        GoogleSignInButton.IsEnabled = !isSigningIn;
+        TwitterXSignInButton.IsEnabled = !isSigningIn;
+    }
+
+    private static string GetProviderDisplayName(AuthLoginProvider provider)
+    {
+        return provider switch
+        {
+            AuthLoginProvider.Google => "Google",
+            AuthLoginProvider.TwitterX => "X / Twitter",
+            AuthLoginProvider.Meta => "Meta",
+            AuthLoginProvider.Apple => "Apple",
+            _ => provider.ToString()
+        };
     }
 }
