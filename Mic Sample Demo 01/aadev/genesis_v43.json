@@ -1,0 +1,141 @@
+{
+  "sequence": 43,
+  "version_label": "genesis_v043",
+  "status": "supabase_provider_integrated_ready_for_live_auth_testing",
+  "previous": "genesis_v042",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+
+    "auth_direction": "Provider model authorization layer",
+
+    "selected_auth_provider_for_mvp": "Supabase",
+
+    "temporary_test_provider": "MockAuthProvider",
+
+    "current_provider_selection": "Configurable (Mock or Supabase)",
+
+    "navigation_architecture": "Centralized",
+
+    "root_navigation_owner": "INavigationService",
+
+    "session_persistence_owner": "AuthService",
+
+    "auth_provider_responsibility": "Authentication only",
+
+    "authorization_responsibility": "Future AuthorizationService",
+
+    "current_result": "Supabase provider integrated while preserving provider abstraction.",
+
+    "next_step": "Enable Supabase provider and validate first live email/password authentication."
+  },
+
+  "completed_sprint": {
+    "id": "sprint_40",
+    "name": "Mock Login Navigation Stabilization",
+    "status": "completed"
+  },
+
+  "current_sprint": {
+    "id": "sprint_41",
+    "name": "Supabase Login Activation",
+    "status": "in_progress"
+  },
+
+  "completed_steps": [
+    "Confirmed login auth flow succeeds before navigation.",
+    "Stabilized Windows root navigation replacement.",
+    "Validated Login -> AppShell transition.",
+    "Added authenticated user information to AppShell flyout.",
+    "Implemented logout flow.",
+    "Resolved blank screen after second login.",
+    "Changed visual pages from singleton to transient.",
+    "Validated repeated login/logout cycles using MockAuthProvider.",
+
+    "Created SupabaseAuthProvider.",
+    "Created SupabaseAuthOptions.",
+    "Integrated Supabase authentication provider into DI.",
+    "Added configurable provider selection (Mock/Supabase).",
+    "Preserved provider abstraction without modifying AuthService.",
+    "Preserved centralized navigation architecture."
+  ],
+
+  "stable_lifetimes": {
+    "singleton": [
+      "IAuthService/AuthService",
+      "AuthGateService",
+      "INavigationService/NavigationService",
+      "IAuthProvider",
+      "IAuthTokenStore",
+      "Backend services",
+      "Audio services",
+      "Supabase Client",
+      "Non-visual services"
+    ],
+
+    "transient": [
+      "SplashIntroPage",
+      "Login",
+      "AppShell",
+      "MainPage",
+      "DiagnosticsSettingsPage"
+    ]
+  },
+
+  "known_open_items": [
+    {
+      "priority": "high",
+      "item": "Switch provider selection from MockAuthProvider to SupabaseAuthProvider."
+    },
+    {
+      "priority": "high",
+      "item": "Configure production Supabase URL and Publishable (Anon) Key."
+    },
+    {
+      "priority": "high",
+      "item": "Validate live Supabase email/password authentication."
+    },
+    {
+      "priority": "medium",
+      "item": "Validate logout using Supabase session."
+    },
+    {
+      "priority": "medium",
+      "item": "Validate second login cycle using Supabase."
+    },
+    {
+      "priority": "medium",
+      "item": "Validate SecureAuthTokenStore with Supabase session."
+    },
+    {
+      "priority": "medium",
+      "item": "Validate SplashIntroPage automatic session restoration."
+    },
+    {
+      "priority": "low",
+      "item": "Begin Google OAuth provider validation."
+    },
+    {
+      "priority": "low",
+      "item": "Begin X OAuth provider validation."
+    }
+  ],
+
+  "recommended_next_sprint": {
+    "id": "sprint_42",
+    "name": "OAuth Providers Validation"
+  },
+
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  }
+}

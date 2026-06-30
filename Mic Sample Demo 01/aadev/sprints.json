@@ -2,7 +2,7 @@
   "project": {
     "name": "Avecion MAUI Edge DOA Demo",
     "file": "sprints.json",
-    "timestamp_local": "2026-06-12T00:00:00",
+    "timestamp_local": "2026-06-30T00:00:00",
     "timezone": "America/Panama"
   },
   "sprints": [
@@ -44,22 +44,50 @@
         "Second login after logout works.",
         "Different mock user can log in after logout."
       ]
+    },
+    {
+      "id": "sprint_41",
+      "name": "Supabase Login Activation",
+      "status": "in_progress",
+      "goal": "Replace the mock authentication provider with the Supabase provider while preserving the provider abstraction and centralized navigation architecture.",
+      "achievements": [
+        "Implemented SupabaseAuthProvider.",
+        "Implemented SupabaseAuthOptions.",
+        "Integrated Supabase authentication into dependency injection.",
+        "Added configurable provider selection between MockAuthProvider and SupabaseAuthProvider.",
+        "Preserved AuthService provider abstraction.",
+        "Preserved AuthGateService architecture.",
+        "Preserved centralized NavigationService ownership.",
+        "Configured Supabase project for Email, Google and X authentication providers."
+      ],
+      "files_modified": [
+        "MauiProgram.cs",
+        "Services/Auth/Providers/SupabaseAuthProvider.cs",
+        "Services/Auth/SupabaseAuthOptions.cs"
+      ],
+      "validation_completed": [
+        "Project compiles with Supabase provider integrated.",
+        "Provider abstraction preserved.",
+        "Mock provider remains available for regression testing."
+      ]
     }
   ],
   "current_sprint": {
     "id": "sprint_41",
     "name": "Supabase Login Activation",
-    "status": "ready_to_start",
+    "status": "in_progress",
     "objectives": [
       "Switch UseMockAuthProvider from true to false.",
-      "Configure SupabaseAuthOptions.",
+      "Configure production Supabase URL and Publishable (Anon) Key.",
+      "Create and validate a test email/password user.",
       "Validate SupabaseAuthProvider.SignInWithEmailAsync.",
       "Confirm successful Supabase login transitions to AppShell.",
       "Confirm Supabase user email appears in AppShell flyout.",
       "Validate Supabase logout.",
-      "Validate login with a second Supabase user.",
-      "Re-test SecureAuthTokenStore after Supabase login is functional.",
-      "Validate session restoration on app restart."
+      "Validate Login → Logout → Login with a second Supabase user.",
+      "Re-test SecureAuthTokenStore using Supabase session tokens.",
+      "Validate session restoration through SplashIntroPage and AuthGateService.",
+      "Prepare Sprint 42 for Google and X OAuth validation."
     ]
   }
 }
