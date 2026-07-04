@@ -48,27 +48,22 @@
     {
       "id": "sprint_41",
       "name": "Supabase Login Activation",
-      "status": "in_progress",
-      "goal": "Replace the mock authentication provider with the Supabase provider while preserving the provider abstraction and centralized navigation architecture.",
+      "status": "completed",
+      "goal": "Replace the mock authentication provider with the production Supabase provider while preserving the authentication architecture.",
       "achievements": [
-        "Implemented SupabaseAuthProvider.",
-        "Implemented SupabaseAuthOptions.",
-        "Integrated Supabase authentication into dependency injection.",
-        "Added configurable provider selection between MockAuthProvider and SupabaseAuthProvider.",
-        "Preserved AuthService provider abstraction.",
-        "Preserved AuthGateService architecture.",
-        "Preserved centralized NavigationService ownership.",
-        "Configured Supabase project for Email, Google and X authentication providers."
-      ],
-      "files_modified": [
-        "MauiProgram.cs",
-        "Services/Auth/Providers/SupabaseAuthProvider.cs",
-        "Services/Auth/SupabaseAuthOptions.cs"
-      ],
-      "validation_completed": [
-        "Project compiles with Supabase provider integrated.",
-        "Provider abstraction preserved.",
-        "Mock provider remains available for regression testing."
+        "Integrated Supabase authentication provider.",
+        "Preserved provider abstraction.",
+        "Maintained centralized navigation architecture.",
+        "Validated live email/password authentication.",
+        "Validated authenticated session persistence.",
+        "Validated splash automatic session restoration.",
+        "Implemented cross-platform OAuth callback pipeline.",
+        "Validated Google OAuth on Android.",
+        "Validated X/Twitter OAuth on Android.",
+        "Confirmed Supabase user creation.",
+        "Confirmed email authentication flow.",
+        "Maintained AuthService ownership of session lifecycle.",
+        "Maintained INavigationService ownership of navigation."
       ]
     }
   ],

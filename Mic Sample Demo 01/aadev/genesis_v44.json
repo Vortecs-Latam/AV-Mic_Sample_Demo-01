@@ -1,0 +1,112 @@
+{
+  "sequence": 44,
+  "version_label": "genesis_v044",
+  "status": "supabase_authentication_mvp_completed",
+  "previous": "genesis_v043",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+
+    "auth_direction": "Provider model authorization layer",
+
+    "selected_auth_provider_for_mvp": "Supabase",
+
+    "temporary_test_provider": "MockAuthProvider",
+
+    "current_provider_selection": "Configurable (Mock or Supabase)",
+
+    "navigation_architecture": "Centralized",
+
+    "root_navigation_owner": "INavigationService",
+
+    "session_persistence_owner": "AuthService",
+
+    "auth_provider_responsibility": "Authentication only",
+
+    "authorization_responsibility": "Future AuthorizationService",
+
+    "oauth_architecture": "Cross-platform provider callback",
+
+    "current_result": "Supabase authentication fully validated on Android using the provider abstraction.",
+
+    "next_step": "Polish UI and continue platform validation."
+  },
+
+  "completed_sprint": {
+    "id": "sprint_41",
+    "name": "Supabase Login Activation",
+    "status": "completed"
+  },
+
+  "current_sprint": {
+    "id": "sprint_42",
+    "name": "Authentication Polish and Platform Validation",
+    "status": "ready"
+  },
+
+  "completed_steps": [
+    "Validated repeated login/logout cycles using MockAuthProvider.",
+    "Integrated SupabaseAuthProvider.",
+    "Provider abstraction preserved.",
+    "Configurable provider selection implemented.",
+    "Live email/password authentication validated.",
+    "Secure session persistence validated.",
+    "Splash session restoration validated.",
+    "Google OAuth validated on Android.",
+    "X/Twitter OAuth validated on Android.",
+    "Supabase user creation validated.",
+    "Email authentication validated.",
+    "Cross-platform OAuth callback architecture implemented.",
+    "Navigation ownership preserved through INavigationService.",
+    "Session ownership preserved through AuthService."
+  ],
+
+  "known_open_items": [
+    {
+      "priority": "medium",
+      "item": "Finalize Windows custom protocol registration for OAuth callback."
+    },
+    {
+      "priority": "low",
+      "item": "Validate Apple Sign-In provider."
+    },
+    {
+      "priority": "low",
+      "item": "Validate Meta provider."
+    }
+  ],
+
+  "stable_lifetimes": {
+    "singleton": [
+      "IAuthService/AuthService",
+      "AuthGateService",
+      "INavigationService/NavigationService",
+      "IAuthProvider",
+      "IAuthTokenStore",
+      "Supabase Client",
+      "Backend services",
+      "Audio services",
+      "Non-visual services"
+    ],
+    "transient": [
+      "SplashIntroPage",
+      "Login",
+      "AppShell",
+      "MainPage",
+      "DiagnosticsSettingsPage"
+    ]
+  },
+
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  }
+}

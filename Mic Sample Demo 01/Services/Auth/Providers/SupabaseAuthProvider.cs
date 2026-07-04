@@ -233,7 +233,7 @@ public sealed class SupabaseAuthProvider : IAuthProvider
         return provider switch
         {
             AuthLoginProvider.Google => "google",
-            AuthLoginProvider.TwitterX => "twitter",
+            AuthLoginProvider.TwitterX => "x",
             AuthLoginProvider.Meta => "facebook",
             AuthLoginProvider.Apple => "apple",
             _ => null
