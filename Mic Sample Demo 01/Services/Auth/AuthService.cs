@@ -54,6 +54,15 @@ public sealed class AuthService : IAuthService
         return result;
     }
 
+    public async Task<AuthResult> CompleteProviderSignInAsync(
+        Uri callbackUri,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _authProvider.CompleteProviderSignInAsync(callbackUri, cancellationToken);
+        await StoreSuccessfulSessionAsync(result, cancellationToken);
+        return result;
+    }
+
     public async Task SignOutAsync(CancellationToken cancellationToken = default)
     {
         _currentSession = null;

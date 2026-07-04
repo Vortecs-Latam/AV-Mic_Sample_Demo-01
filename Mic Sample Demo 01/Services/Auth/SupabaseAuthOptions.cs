@@ -6,7 +6,7 @@ public sealed class SupabaseAuthOptions
 
     public string SupabaseAnonKey { get; init; } = string.Empty;
 
-    public string RedirectUri { get; init; } = "com.companyname.micsampledemo01://auth-callback";
+    public string RedirectUri { get; init; } = "com.avecion.micsampledemo://auth-callback";
 
     public Uri AuthTokenEndpoint => new($"{NormalizedSupabaseUrl}/auth/v1/token?grant_type=password");
 

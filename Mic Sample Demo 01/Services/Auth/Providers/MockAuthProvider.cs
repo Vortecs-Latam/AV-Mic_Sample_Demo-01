@@ -39,6 +39,14 @@ public sealed class MockAuthProvider : IAuthProvider
         return Task.FromResult(AuthResult.Success(session));
     }
 
+    public Task<AuthResult> CompleteProviderSignInAsync(
+        Uri callbackUri,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(AuthResult.Failure("MockAuthProvider does not use OAuth callbacks."));
+    }
+
     public Task<AuthSession?> RestoreSessionAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

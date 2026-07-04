@@ -14,6 +14,7 @@ using Mic_Sample_Demo_01.Services.Ui;
 using Mic_Sample_Demo_01.Services.Auth;
 using Mic_Sample_Demo_01.Services.Auth.Providers;
 using Mic_Sample_Demo_01.Services.Auth.Storage;
+using Mic_Sample_Demo_01.Services.Auth.OAuth;
 
 
 #if ANDROID
@@ -28,6 +29,8 @@ namespace Mic_Sample_Demo_01
 {
     public static class MauiProgram
     {
+        private static IServiceProvider? _services;
+
         public static MauiApp CreateMauiApp()
         {
             const bool UseMockAuthProvider = false;
@@ -88,7 +91,7 @@ namespace Mic_Sample_Demo_01
             {
                 SupabaseUrl = "https://cycbsntmfjxkcckdqyti.supabase.co",
                 SupabaseAnonKey = "sb_publishable_MQg6Jqvh5OhJ-UqHF_Maog_F6W5r6i3",
-                RedirectUri = "com.companyname.micsampledemo01://auth-callback"
+                RedirectUri = "com.avecion.micsampledemo://auth-callback"
             });
 #if DEBUG
             builder.Services.AddSingleton<IAuthTokenStore, InMemoryAuthTokenStore>();
@@ -106,6 +109,7 @@ namespace Mic_Sample_Demo_01
 
             builder.Services.AddSingleton<IAuthService, AuthService>();
             builder.Services.AddSingleton<AuthGateService>();
+            builder.Services.AddSingleton<IOAuthCallbackService, OAuthCallbackService>();
 
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
             builder.Services.AddSingleton<INavigationService, NavigationService>();
@@ -118,7 +122,34 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddTransient<SplashIntroPage>();
             
 
-            return builder.Build();
+            var app = builder.Build();
+            _services = app.Services;
+            return app;
+        }
+
+        public static async Task HandleOAuthCallbackAsync(Uri callbackUri)
+        {
+            try
+            {
+                if (_services is null)
+                {
+                    System.Diagnostics.Debug.WriteLine("[OAUTH] BLOCKED: Maui services are not ready.");
+                    return;
+                }
+
+                var callbackService = _services.GetService<IOAuthCallbackService>();
+                if (callbackService is null)
+                {
+                    System.Diagnostics.Debug.WriteLine("[OAUTH] BLOCKED: IOAuthCallbackService is not registered.");
+                    return;
+                }
+
+                await callbackService.HandleCallbackAsync(callbackUri);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[OAUTH] Callback dispatch exception: {ex}");
+            }
         }
     }
 }

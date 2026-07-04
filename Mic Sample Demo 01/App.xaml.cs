@@ -6,11 +6,14 @@ public partial class App : Application
 {
     private readonly SplashIntroPage _splashIntroPage;
 
-    public App(SplashIntroPage splashIntroPage)
+    public App(SplashIntroPage splashIntroPage, IServiceProvider serviceProvider)
     {
         InitializeComponent();
         _splashIntroPage = splashIntroPage;
+        Services = serviceProvider;
     }
+
+    public static IServiceProvider? Services { get; private set; }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {

@@ -15,6 +15,10 @@ public interface IAuthService
         AuthLoginProvider provider,
         CancellationToken cancellationToken = default);
 
+    Task<AuthResult> CompleteProviderSignInAsync(
+        Uri callbackUri,
+        CancellationToken cancellationToken = default);
+
     Task SignOutAsync(CancellationToken cancellationToken = default);
 
     Task<string?> GetAccessTokenAsync(CancellationToken cancellationToken = default);

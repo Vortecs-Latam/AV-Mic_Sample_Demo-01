@@ -79,7 +79,48 @@ public sealed class SupabaseAuthProvider : IAuthProvider
 
         await Browser.Default.OpenAsync(authorizeUri, BrowserLaunchMode.SystemPreferred);
 
-        return AuthResult.Failure($"Opened {provider} sign-in in the browser. OAuth callback session exchange is the next implementation step.");
+        return AuthResult.Failure($"Opened {provider} sign-in in the browser. Waiting for OAuth callback.");
+    }
+
+    public Task<AuthResult> CompleteProviderSignInAsync(
+        Uri callbackUri,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (callbackUri is null)
+            return Task.FromResult(AuthResult.Failure("OAuth callback URI was empty."));
+
+        if (!IsExpectedCallback(callbackUri))
+            return Task.FromResult(AuthResult.Failure($"OAuth callback URI does not match configured redirect URI: {callbackUri}"));
+
+        var values = ReadCallbackValues(callbackUri);
+
+        if (values.TryGetValue("error_description", out var errorDescription) && !string.IsNullOrWhiteSpace(errorDescription))
+            return Task.FromResult(AuthResult.Failure(Uri.UnescapeDataString(errorDescription)));
+
+        if (values.TryGetValue("error", out var error) && !string.IsNullOrWhiteSpace(error))
+            return Task.FromResult(AuthResult.Failure(Uri.UnescapeDataString(error)));
+
+        if (!values.TryGetValue("access_token", out var accessToken) || string.IsNullOrWhiteSpace(accessToken))
+            return Task.FromResult(AuthResult.Failure("OAuth callback did not include an access token."));
+
+        values.TryGetValue("refresh_token", out var refreshToken);
+        values.TryGetValue("expires_in", out var expiresInText);
+        values.TryGetValue("expires_at", out var expiresAtText);
+
+        var expiresAtUtc = ReadExpiresAtUtc(expiresAtText, expiresInText);
+
+        var session = new AuthSession(
+            User: new AuthUser("supabase-oauth-user", null, "Supabase OAuth User"),
+            AccessToken: accessToken,
+            RefreshToken: refreshToken,
+            ExpiresAtUtc: expiresAtUtc,
+            Permissions: AuthPermissionSet.StandardUser);
+
+        _currentSession = session;
+
+        return Task.FromResult(AuthResult.Success(session));
     }
 
     public Task<AuthSession?> RestoreSessionAsync(CancellationToken cancellationToken = default)
@@ -129,6 +170,62 @@ public sealed class SupabaseAuthProvider : IAuthProvider
             query.Select(item => $"{Uri.EscapeDataString(item.Key)}={Uri.EscapeDataString(item.Value ?? string.Empty)}"));
 
         return new Uri($"{_options.AuthAuthorizeEndpoint}?{queryString}");
+    }
+
+    private bool IsExpectedCallback(Uri callbackUri)
+    {
+        if (!Uri.TryCreate(_options.RedirectUri, UriKind.Absolute, out var expectedUri))
+            return false;
+
+        return string.Equals(callbackUri.Scheme, expectedUri.Scheme, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(callbackUri.Host, expectedUri.Host, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static Dictionary<string, string> ReadCallbackValues(Uri callbackUri)
+    {
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        AddPairs(values, callbackUri.Query);
+        AddPairs(values, callbackUri.Fragment);
+
+        return values;
+    }
+
+    private static void AddPairs(Dictionary<string, string> values, string? rawPart)
+    {
+        if (string.IsNullOrWhiteSpace(rawPart))
+            return;
+
+        var part = rawPart.TrimStart('?', '#');
+        if (string.IsNullOrWhiteSpace(part))
+            return;
+
+        foreach (var pair in part.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var splitIndex = pair.IndexOf('=');
+            if (splitIndex < 0)
+            {
+                values[Uri.UnescapeDataString(pair)] = string.Empty;
+                continue;
+            }
+
+            var key = Uri.UnescapeDataString(pair[..splitIndex]);
+            var value = Uri.UnescapeDataString(pair[(splitIndex + 1)..]);
+
+            if (!string.IsNullOrWhiteSpace(key))
+                values[key] = value;
+        }
+    }
+
+    private static DateTimeOffset ReadExpiresAtUtc(string? expiresAtText, string? expiresInText)
+    {
+        if (long.TryParse(expiresAtText, out var expiresAtUnix))
+            return DateTimeOffset.FromUnixTimeSeconds(expiresAtUnix);
+
+        if (int.TryParse(expiresInText, out var expiresInSeconds))
+            return DateTimeOffset.UtcNow.AddSeconds(expiresInSeconds);
+
+        return DateTimeOffset.UtcNow.AddHours(1);
     }
 
     private static string? ToSupabaseProviderName(AuthLoginProvider provider)

@@ -85,7 +85,14 @@ public partial class Login : ContentPage
 
             var result = await _authService.SignInWithProviderAsync(provider);
 
-            await CompleteSignInAsync(result);
+            if (result.Succeeded)
+            {
+                await CompleteSignInAsync(result);
+                return;
+            }
+
+            System.Diagnostics.Debug.WriteLine($"[LOGIN] Provider sign-in opened: {result.ErrorMessage}");
+            SetSigningInState(false, result.ErrorMessage ?? "Complete sign-in in the browser.");
         }
         catch (Exception ex)
         {

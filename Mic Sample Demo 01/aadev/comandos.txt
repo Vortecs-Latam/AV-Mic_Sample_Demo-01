@@ -1,4 +1,13 @@
-dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="D:\Desarrollo\VORTECS\Avecion\avecion-demo01-release.keystore" -p:AndroidSigningKeyAlias="avecionkey"   -p:AndroidSigningStorePass="rceX1M2g2!" -p:AndroidSidogningKeyPass="rceX1M2g2!"
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="D:\Desarrollo\VORTECS\Avecion\avecion-demo01-release.keystore" -p:AndroidSigningKeyAlias="avecionkey"   -p:AndroidSigningStorePass="rceX1M2g2!" -p:AndroidSigningKeyPass="rceX1M2g2!"
+
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="D:\Desarrollo\VORTECS\Avecion\avecion-demo01-release2.keystore" -p:AndroidSigningKeyAlias="avecion02key" -p:AndroidSigningStorePass="rceX1M2g2" -p:AndroidSigningKeyPass="rceX1M2g2"
 
 C:\"Program Files (x86)"\Android\android-sdk\build-tools\36.0.0\apksigner verify --verbose --print-certs com.avecion.mic_sample_demo-Signed.apk
 
+
+C:\"Program Files (x86)"\Android\android-sdk\build-tools\36.0.0\apksigner.bat sign --ks "D:\Desarrollo\VORTECS\Avecion\avecion-demo01-release2.keystore" --ks-key-alias "avecion02key" --ks-pass pass:rceX1M2g2 --key-pass pass:rceX1M2g2 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out "M:\DL\newSigned.apk" "D:\Desarrollo\VORTECS\Avecion\Mic Sample Demo 01\Mic Sample Demo 01\bin\Release\net10.0-android\com.avecion.mic_sample_demo-Signed.apk"
+  
+set AndroidSdkDirectory=C:\Program Files (x86)\Android\android-sdk
+set ANDROID_SDK_ROOT=C:\Program Files (x86)\Android\android-sdk
+set ANDROID_HOME=C:\Program Files (x86)\Android\android-sdk
+set PATH=%ANDROID_SDK_ROOT%\platform-tools;%ANDROID_SDK_ROOT%\build-tools\36.0.0;%PATH%
