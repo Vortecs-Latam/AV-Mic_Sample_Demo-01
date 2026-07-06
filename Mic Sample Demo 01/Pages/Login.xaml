@@ -3,12 +3,17 @@
     x:Class="Mic_Sample_Demo_01.Pages.Login"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    BackgroundColor="#F8FAFA"
+    xmlns:controls="clr-namespace:Mic_Sample_Demo_01.Controls"
+    BackgroundColor="{DynamicResource AvecionPageBackground}"
     NavigationPage.HasNavigationBar="False"
     Shell.NavBarIsVisible="False">
 
-    <Grid Padding="24">
-        <VerticalStackLayout
+    <controls:EdgeCard
+    Margin="24">
+
+        <Grid
+        Padding="24">
+            <VerticalStackLayout
             VerticalOptions="Center"
             HorizontalOptions="Center"
             Spacing="16"
@@ -18,7 +23,7 @@
                 Text="Avecion Login"
                 FontSize="28"
                 FontAttributes="Bold"
-                TextColor="#1A1A1A"
+                TextColor="{DynamicResource AvecionTextPrimary}"
                 HorizontalTextAlignment="Center" />
 
             <Entry
@@ -31,12 +36,12 @@
                 Placeholder="Password"
                 IsPassword="True" />
 
-            <Button
-                x:Name="EmailSignInButton"
-                Text="Sign in"
-                Clicked="OnSignInClicked" />
+                <controls:EdgePrimaryButton
+    x:Name="EmailSignInButton"
+    Text="Sign in"
+    Clicked="OnSignInClicked" />
 
-            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
                 <BoxView
                     Grid.Column="0"
                     HeightRequest="1"
@@ -72,5 +77,6 @@
                 HorizontalTextAlignment="Center" />
 
         </VerticalStackLayout>
-    </Grid>
+        </Grid>
+    </controls:EdgeCard>
 </ContentPage>
