@@ -112,6 +112,7 @@ namespace Mic_Sample_Demo_01
             builder.Services.AddSingleton<IOAuthCallbackService, OAuthCallbackService>();
 
             builder.Services.AddSingleton<DiagnosticsVisibilityService>();
+            builder.Services.AddSingleton<IThemeService, ThemeService>();
             builder.Services.AddSingleton<INavigationService, NavigationService>();
 
             builder.Services.AddTransient<DiagnosticsSettingsPage>();

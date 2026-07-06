@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Typography foundation. Uses existing bundled OpenSans fonts for Sprint 42. -->
+    <Style x:Key="AvecionH1LabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextPrimary}, Dark={StaticResource AvecionDarkTextPrimary}}" />
+    </Style>
+
+    <Style x:Key="AvecionH2LabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextPrimary}, Dark={StaticResource AvecionDarkTextPrimary}}" />
+    </Style>
+
+    <Style x:Key="AvecionH3LabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextPrimary}, Dark={StaticResource AvecionDarkTextPrimary}}" />
+    </Style>
+
+    <Style x:Key="AvecionBodyLabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextPrimary}, Dark={StaticResource AvecionDarkTextPrimary}}" />
+    </Style>
+
+    <Style x:Key="AvecionSecondaryLabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextSecondary}, Dark={StaticResource AvecionDarkTextSecondary}}" />
+    </Style>
+
+    <Style x:Key="AvecionCaptionLabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AvecionLightTextMuted}, Dark={StaticResource AvecionDarkTextMuted}}" />
+    </Style>
+</ResourceDictionary>

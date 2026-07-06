@@ -2,7 +2,7 @@
   "project": {
     "name": "Avecion MAUI Edge DOA Demo",
     "file": "sprints.json",
-    "timestamp_local": "2026-06-30T00:00:00",
+    "timestamp_local": "2026-07-05T00:00:00",
     "timezone": "America/Panama"
   },
   "sprints": [
@@ -65,24 +65,242 @@
         "Maintained AuthService ownership of session lifecycle.",
         "Maintained INavigationService ownership of navigation."
       ]
+    },
+    {
+      "id": "sprint_42",
+      "name": "Design System Foundation",
+      "status": "ready",
+      "goal": "Create the reusable theme foundation for Avecion dark and light futuristic UI modes.",
+      "deliverables": [
+        "Create dark theme ResourceDictionary.",
+        "Create light theme ResourceDictionary.",
+        "Create shared typography resources.",
+        "Create shared color tokens.",
+        "Create gradient resources.",
+        "Create spacing resources.",
+        "Create corner radius resources.",
+        "Create border and shadow resources.",
+        "Prepare runtime theme switching architecture."
+      ],
+      "definition_of_done": [
+        "Theme resources are centralized.",
+        "Dark and light palettes are both declared.",
+        "Pages can consume theme resources without hardcoded colors.",
+        "No authentication, navigation, or service logic is changed."
+      ]
+    },
+    {
+      "id": "sprint_43",
+      "name": "Shared Controls Library",
+      "status": "planned",
+      "goal": "Create reusable branded controls that consume the shared theme system.",
+      "deliverables": [
+        "EdgeCard",
+        "EdgePrimaryButton",
+        "EdgeSecondaryButton",
+        "EdgeTextField",
+        "EdgePasswordField",
+        "EdgeStatusChip",
+        "EdgeDivider",
+        "EdgeSectionHeader",
+        "EdgeBottomNavigation",
+        "EdgeToolbar",
+        "EdgePageHeader"
+      ],
+      "definition_of_done": [
+        "Shared controls are reusable across pages.",
+        "Controls use theme resources only.",
+        "Controls support both dark and light futuristic themes."
+      ]
+    },
+    {
+      "id": "sprint_44",
+      "name": "Visual Asset Integration",
+      "status": "planned",
+      "goal": "Add and organize visual assets for both dark and light futuristic themes.",
+      "deliverables": [
+        "Add dark hero wave asset.",
+        "Add light hero wave asset.",
+        "Add dark radar asset.",
+        "Add light radar asset.",
+        "Add dark waveform asset.",
+        "Add light waveform asset.",
+        "Add provider logo assets.",
+        "Organize images under Resources/Images.",
+        "Reference assets through centralized theme resources where practical."
+      ],
+      "definition_of_done": [
+        "Required UI assets are available in the MAUI project.",
+        "Assets are named consistently.",
+        "Assets can be consumed by Login and Dashboard redesigns."
+      ]
+    },
+    {
+      "id": "sprint_45",
+      "name": "Login Experience Redesign",
+      "status": "planned",
+      "goal": "Rebuild the Login page using the shared design system and dual-theme resources.",
+      "deliverables": [
+        "Apply hero artwork.",
+        "Apply modern logo layout.",
+        "Apply themed typography.",
+        "Apply modern input fields.",
+        "Apply gradient sign-in button.",
+        "Apply provider buttons.",
+        "Improve spacing and hierarchy.",
+        "Validate mobile, tablet, and desktop layouts."
+      ],
+      "definition_of_done": [
+        "Login page matches the new Avecion visual language.",
+        "Login page works in both dark and light themes.",
+        "Existing authentication behavior remains unchanged."
+      ]
+    },
+    {
+      "id": "sprint_46",
+      "name": "Dashboard Redesign",
+      "status": "planned",
+      "goal": "Rebuild the Home/Main dashboard using the shared design system and dual-theme resources.",
+      "deliverables": [
+        "Modern header.",
+        "Status card.",
+        "Radar visual card.",
+        "Recording waveform card.",
+        "Quick action rows.",
+        "Replay card.",
+        "Bottom navigation styling.",
+        "Notification icon placeholder."
+      ],
+      "definition_of_done": [
+        "Dashboard matches the new Avecion visual language.",
+        "Dashboard works in both dark and light themes.",
+        "Existing app navigation remains unchanged."
+      ]
+    },
+    {
+      "id": "sprint_47",
+      "name": "Diagnostics Experience",
+      "status": "planned",
+      "goal": "Modernize the diagnostics workflow screens and recording states.",
+      "deliverables": [
+        "Diagnostics recording view.",
+        "Processing view.",
+        "Results view.",
+        "Live waveform presentation.",
+        "Progress indicators.",
+        "Diagnostics result cards."
+      ],
+      "definition_of_done": [
+        "Diagnostics screens use shared controls.",
+        "Diagnostics screens support both themes.",
+        "Existing diagnostics logic remains unchanged."
+      ]
+    },
+    {
+      "id": "sprint_48",
+      "name": "History and Replay",
+      "status": "planned",
+      "goal": "Modernize playback, history, and event marker experiences.",
+      "deliverables": [
+        "Replay player layout.",
+        "Event marker chips.",
+        "History list cards.",
+        "Search affordance.",
+        "Filter affordance.",
+        "Status indicators for completed, uploading, and failed samples."
+      ],
+      "definition_of_done": [
+        "Replay and history screens use the shared design language.",
+        "Replay and history screens support both themes."
+      ]
+    },
+    {
+      "id": "sprint_49",
+      "name": "Settings and Profile",
+      "status": "planned",
+      "goal": "Modernize configuration pages and expose theme selection.",
+      "deliverables": [
+        "Theme selector.",
+        "Account section.",
+        "Provider management section.",
+        "Diagnostics settings section.",
+        "Audio settings section.",
+        "About section."
+      ],
+      "definition_of_done": [
+        "User can select dark, light, or system theme.",
+        "Settings page matches the new design system."
+      ]
+    },
+    {
+      "id": "sprint_50",
+      "name": "Motion and Microinteractions",
+      "status": "planned",
+      "goal": "Add refined animations and UI polish.",
+      "deliverables": [
+        "Card entrance animations.",
+        "Button press animations.",
+        "Loading animations.",
+        "Status transitions.",
+        "Radar animation candidate.",
+        "Waveform animation candidate.",
+        "Skeleton loading candidate."
+      ],
+      "definition_of_done": [
+        "Animations improve perceived quality without hurting responsiveness.",
+        "Animations are optional or gracefully degradable."
+      ]
+    },
+    {
+      "id": "sprint_51",
+      "name": "Cross-Platform UX Validation",
+      "status": "planned",
+      "goal": "Validate visual consistency across supported platforms.",
+      "deliverables": [
+        "Android validation.",
+        "Windows validation.",
+        "Responsive layout review.",
+        "High-DPI asset review.",
+        "Font rendering review.",
+        "Navigation consistency review."
+      ],
+      "definition_of_done": [
+        "UI remains usable and consistent on Android and Windows.",
+        "Known platform-specific issues are documented."
+      ]
+    },
+    {
+      "id": "sprint_52",
+      "name": "UI Production Readiness",
+      "status": "planned",
+      "goal": "Finalize the dual-theme UI system for demos and production readiness.",
+      "deliverables": [
+        "Accessibility review.",
+        "Color contrast review.",
+        "Performance review.",
+        "Image optimization.",
+        "Resource cleanup.",
+        "Theme cleanup.",
+        "Design documentation."
+      ],
+      "definition_of_done": [
+        "Dual-theme support is complete.",
+        "Design system is reusable.",
+        "UI is demo-ready.",
+        "No obsolete experimental UI resources remain."
+      ]
     }
   ],
   "current_sprint": {
-    "id": "sprint_41",
-    "name": "Supabase Login Activation",
-    "status": "in_progress",
+    "id": "sprint_42",
+    "name": "Design System Foundation",
+    "status": "ready",
     "objectives": [
-      "Switch UseMockAuthProvider from true to false.",
-      "Configure production Supabase URL and Publishable (Anon) Key.",
-      "Create and validate a test email/password user.",
-      "Validate SupabaseAuthProvider.SignInWithEmailAsync.",
-      "Confirm successful Supabase login transitions to AppShell.",
-      "Confirm Supabase user email appears in AppShell flyout.",
-      "Validate Supabase logout.",
-      "Validate Login → Logout → Login with a second Supabase user.",
-      "Re-test SecureAuthTokenStore using Supabase session tokens.",
-      "Validate session restoration through SplashIntroPage and AuthGateService.",
-      "Prepare Sprint 42 for Google and X OAuth validation."
+      "Create shared design tokens for colors, typography, spacing, radii, gradients, borders, and shadows.",
+      "Create dark futuristic theme resources.",
+      "Create light futuristic theme resources.",
+      "Prepare runtime theme switching without duplicating pages.",
+      "Preserve existing authentication, navigation, and service behavior."
     ]
   }
 }

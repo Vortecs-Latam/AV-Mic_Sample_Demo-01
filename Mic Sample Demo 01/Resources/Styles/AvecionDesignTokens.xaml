@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:sys="clr-namespace:System;assembly=netstandard">
+
+    <!-- Theme-aware colors used by future pages and shared controls. -->
+    <SolidColorBrush x:Key="AvecionBackgroundBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightBackground}, Dark={StaticResource AvecionDarkBackground}}" />
+    <SolidColorBrush x:Key="AvecionSurfaceBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightSurface}, Dark={StaticResource AvecionDarkSurface}}" />
+    <SolidColorBrush x:Key="AvecionSurfaceElevatedBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightSurfaceElevated}, Dark={StaticResource AvecionDarkSurfaceElevated}}" />
+    <SolidColorBrush x:Key="AvecionBorderBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightBorder}, Dark={StaticResource AvecionDarkBorder}}" />
+    <SolidColorBrush x:Key="AvecionTextPrimaryBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightTextPrimary}, Dark={StaticResource AvecionDarkTextPrimary}}" />
+    <SolidColorBrush x:Key="AvecionTextSecondaryBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightTextSecondary}, Dark={StaticResource AvecionDarkTextSecondary}}" />
+    <SolidColorBrush x:Key="AvecionTextMutedBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightTextMuted}, Dark={StaticResource AvecionDarkTextMuted}}" />
+    <SolidColorBrush x:Key="AvecionPrimaryBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightPrimary}, Dark={StaticResource AvecionDarkPrimary}}" />
+    <SolidColorBrush x:Key="AvecionPrimaryDarkBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightPrimaryDark}, Dark={StaticResource AvecionDarkPrimaryDark}}" />
+    <SolidColorBrush x:Key="AvecionAccentBlueBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightAccentBlue}, Dark={StaticResource AvecionDarkAccentBlue}}" />
+    <SolidColorBrush x:Key="AvecionSuccessBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightSuccess}, Dark={StaticResource AvecionDarkSuccess}}" />
+    <SolidColorBrush x:Key="AvecionWarningBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightWarning}, Dark={StaticResource AvecionDarkWarning}}" />
+    <SolidColorBrush x:Key="AvecionErrorBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightError}, Dark={StaticResource AvecionDarkError}}" />
+
+    <LinearGradientBrush x:Key="AvecionPrimaryGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#5B21B6" Offset="0.0" />
+        <GradientStop Color="#7C3AED" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <sys:Double x:Key="AvecionSpacingXs">4</sys:Double>
+    <sys:Double x:Key="AvecionSpacingSm">8</sys:Double>
+    <sys:Double x:Key="AvecionSpacingMd">12</sys:Double>
+    <sys:Double x:Key="AvecionSpacingLg">16</sys:Double>
+    <sys:Double x:Key="AvecionSpacingXl">24</sys:Double>
+    <sys:Double x:Key="AvecionSpacingXxl">32</sys:Double>
+
+    <sys:Double x:Key="AvecionRadiusSm">8</sys:Double>
+    <sys:Double x:Key="AvecionRadiusMd">12</sys:Double>
+    <sys:Double x:Key="AvecionRadiusLg">16</sys:Double>
+    <sys:Double x:Key="AvecionRadiusXl">24</sys:Double>
+
+    <Thickness x:Key="AvecionPagePadding">20</Thickness>
+    <Thickness x:Key="AvecionCardPadding">16</Thickness>
+    <Thickness x:Key="AvecionInputPadding">14,10</Thickness>
+</ResourceDictionary>
