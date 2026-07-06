@@ -1,0 +1,113 @@
+{
+  "sequence": 45,
+  "version_label": "genesis_v045",
+  "status": "ui_theme_foundation_and_controls_started",
+  "previous": "genesis_v044",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "auth_status": "Supabase authentication MVP completed",
+    "ui_direction": "Dual-theme futuristic design system",
+    "themes": [
+      "Dark Futuristic",
+      "Light Futuristic"
+    ],
+    "theme_strategy": "Single page structure with theme-driven resources",
+    "current_result": "Sprint 42 theme foundation compiles; Sprint 43 initial shared controls compile after namespace fixes.",
+    "next_step": "Continue UI modernization using smaller repo-aware patches, one component or page phase at a time."
+  },
+
+  "completed_sprints": [
+    {
+      "id": "sprint_41",
+      "name": "Supabase Login Activation",
+      "status": "completed"
+    },
+    {
+      "id": "sprint_42",
+      "name": "Design System Foundation",
+      "status": "completed"
+    }
+  ],
+
+  "current_sprint": {
+    "id": "sprint_43",
+    "name": "Shared Controls Library",
+    "status": "in_progress"
+  },
+
+  "completed_steps": [
+    "Created dark futuristic theme resources.",
+    "Created light futuristic theme resources.",
+    "Created shared design tokens.",
+    "Created typography resources.",
+    "Created theme service foundation.",
+    "Registered theme service in dependency injection.",
+    "Merged theme resources through App.xaml.",
+    "Applied startup theme initialization.",
+    "Created initial reusable controls foundation.",
+    "Resolved compile issue caused by EdgeProviderButton deriving from sealed EdgeSecondaryButton.",
+    "Resolved missing Ellipse namespace.",
+    "Resolved missing RoundRectangle namespace in EdgeCard and EdgeTextField.",
+    "Confirmed Sprint 42 and current Sprint 43 controls compile."
+  ],
+
+  "known_open_items": [
+    {
+      "priority": "high",
+      "item": "Continue Sprint 43 using smaller repo-aware patches only."
+    },
+    {
+      "priority": "high",
+      "item": "Avoid broad multi-control patches until each control compiles independently."
+    },
+    {
+      "priority": "medium",
+      "item": "Begin Login UI modernization only after shared controls are stable."
+    },
+    {
+      "priority": "medium",
+      "item": "Finalize Windows custom protocol registration for OAuth callback."
+    },
+    {
+      "priority": "low",
+      "item": "Validate Apple Sign-In provider."
+    },
+    {
+      "priority": "low",
+      "item": "Validate Meta provider."
+    }
+  ],
+
+  "ui_patch_policy": {
+    "patch_size": "small",
+    "preferred_order": [
+      "One control at a time",
+      "Compile",
+      "One typography/resource improvement at a time",
+      "Compile",
+      "One page modernization phase at a time",
+      "Compile"
+    ],
+    "rules": [
+      "Inspect repository before patching.",
+      "Do not duplicate pages for themes.",
+      "Do not hardcode colors, font sizes, radii, or spacing when theme resources exist.",
+      "Use complete file replacements only for modified files.",
+      "Do not change authentication, navigation, or service logic during UI patches unless explicitly required."
+    ]
+  },
+
+  "strict_patch_constraints": {
+    "do_not_rename_existing_symbols": true,
+    "do_not_replace_existing_repo_structure": true,
+    "do_not_invent_existing_symbols": true,
+    "new_names_must_be_declared_before_use": true,
+    "repo_wins_over_genesis": true,
+    "complete_file_replacements_only_for_modified_files": true,
+    "avoid_obsolete_maui_apis_when_modern_equivalent_exists": true
+  }
+}

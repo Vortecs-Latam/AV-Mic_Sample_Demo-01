@@ -69,7 +69,7 @@
     {
       "id": "sprint_42",
       "name": "Design System Foundation",
-      "status": "ready",
+      "status": "completed",
       "goal": "Create the reusable theme foundation for Avecion dark and light futuristic UI modes.",
       "deliverables": [
         "Create dark theme ResourceDictionary.",
@@ -92,8 +92,15 @@
     {
       "id": "sprint_43",
       "name": "Shared Controls Library",
-      "status": "planned",
-      "goal": "Create reusable branded controls that consume the shared theme system.",
+      "status": "in_progress",
+      "goal": "Create reusable branded controls that consume the shared theme system through small, repository-aware patches.",
+      "achievements": [
+        "Created initial shared controls foundation.",
+        "Resolved sealed inheritance issue in EdgeProviderButton.",
+        "Resolved missing Ellipse namespace.",
+        "Resolved missing RoundRectangle namespace.",
+        "Confirmed project compiles after control fixes."
+      ],
       "deliverables": [
         "EdgeCard",
         "EdgePrimaryButton",
@@ -108,8 +115,9 @@
         "EdgePageHeader"
       ],
       "definition_of_done": [
-        "Shared controls are reusable across pages.",
-        "Controls use theme resources only.",
+        "Each control is introduced through an independent repository-aware patch.",
+        "Each patch compiles successfully before the next begins.",
+        "Controls consume only shared theme resources.",
         "Controls support both dark and light futuristic themes."
       ]
     },
@@ -292,15 +300,35 @@
     }
   ],
   "current_sprint": {
-    "id": "sprint_42",
-    "name": "Design System Foundation",
-    "status": "ready",
-    "objectives": [
-      "Create shared design tokens for colors, typography, spacing, radii, gradients, borders, and shadows.",
-      "Create dark futuristic theme resources.",
-      "Create light futuristic theme resources.",
-      "Prepare runtime theme switching without duplicating pages.",
-      "Preserve existing authentication, navigation, and service behavior."
+    "id": "sprint_43",
+    "name": "Shared Controls Library",
+    "status": "in_progress",
+    "goal": "Create reusable branded controls that consume the shared theme system through small, repository-aware patches.",
+    "achievements": [
+      "Created initial shared controls foundation.",
+      "Resolved sealed inheritance issue in EdgeProviderButton.",
+      "Resolved missing Ellipse namespace.",
+      "Resolved missing RoundRectangle namespace.",
+      "Confirmed project compiles after control fixes."
+    ],
+    "deliverables": [
+      "EdgeCard",
+      "EdgePrimaryButton",
+      "EdgeSecondaryButton",
+      "EdgeTextField",
+      "EdgePasswordField",
+      "EdgeStatusChip",
+      "EdgeDivider",
+      "EdgeSectionHeader",
+      "EdgeBottomNavigation",
+      "EdgeToolbar",
+      "EdgePageHeader"
+    ],
+    "definition_of_done": [
+      "Each control is introduced through an independent repository-aware patch.",
+      "Each patch compiles successfully before the next begins.",
+      "Controls consume only shared theme resources.",
+      "Controls support both dark and light futuristic themes."
     ]
   }
 }

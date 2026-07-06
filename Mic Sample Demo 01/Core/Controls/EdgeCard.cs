@@ -1,3 +1,6 @@
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+
 namespace Mic_Sample_Demo_01.Controls;
 
 public sealed class EdgeCard : Border
