@@ -19,19 +19,19 @@
             Spacing="16"
             WidthRequest="320">
 
-            <Label
+                <Label
                 Text="Avecion Login"
                 FontSize="28"
                 FontAttributes="Bold"
                 TextColor="{DynamicResource AvecionTextPrimary}"
                 HorizontalTextAlignment="Center" />
 
-            <Entry
+                <controls:EdgeTextField
                 x:Name="EmailEntry"
                 Placeholder="Email"
                 Keyboard="Email" />
 
-            <Entry
+                <Entry
                 x:Name="PasswordEntry"
                 Placeholder="Password"
                 IsPassword="True" />
@@ -42,41 +42,41 @@
     Clicked="OnSignInClicked" />
 
                 <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
-                <BoxView
+                    <BoxView
                     Grid.Column="0"
                     HeightRequest="1"
                     BackgroundColor="#D1D5DB"
                     VerticalOptions="Center" />
-                <Label
+                    <Label
                     Grid.Column="1"
                     Text="or"
                     FontSize="12"
                     TextColor="#6B7280"
                     VerticalTextAlignment="Center" />
-                <BoxView
+                    <BoxView
                     Grid.Column="2"
                     HeightRequest="1"
                     BackgroundColor="#D1D5DB"
                     VerticalOptions="Center" />
-            </Grid>
+                </Grid>
 
-            <Button
+                <controls:EdgeProviderButton
                 x:Name="GoogleSignInButton"
                 Text="Continue with Google"
                 Clicked="OnGoogleSignInClicked" />
 
-            <Button
+                <controls:EdgeProviderButton
                 x:Name="TwitterXSignInButton"
                 Text="Continue with X / Twitter"
                 Clicked="OnTwitterXSignInClicked" />
 
-            <Label
+                <Label
                 x:Name="StatusLabel"
                 FontSize="13"
                 TextColor="#6B7280"
                 HorizontalTextAlignment="Center" />
 
-        </VerticalStackLayout>
+            </VerticalStackLayout>
         </Grid>
     </controls:EdgeCard>
 </ContentPage>

@@ -27,9 +27,7 @@ public sealed class EdgeProviderButton : EdgeSecondaryButton
     private string? _normalText;
 
     public EdgeProviderButton()
-    {
-        HeightRequest = 48;
-        FontSize = 15;
+    { 
     }
 
     public ImageSource? ProviderIconSource
