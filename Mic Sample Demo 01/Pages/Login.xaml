@@ -31,34 +31,16 @@
                 Placeholder="Email"
                 Keyboard="Email" />
 
-                <Entry
+                <controls:EdgePasswordField
                 x:Name="PasswordEntry"
-                Placeholder="Password"
-                IsPassword="True" />
+                Placeholder="Password" />
 
                 <controls:EdgePrimaryButton
     x:Name="EmailSignInButton"
     Text="Sign in"
     Clicked="OnSignInClicked" />
 
-                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
-                    <BoxView
-                    Grid.Column="0"
-                    HeightRequest="1"
-                    BackgroundColor="#D1D5DB"
-                    VerticalOptions="Center" />
-                    <Label
-                    Grid.Column="1"
-                    Text="or"
-                    FontSize="12"
-                    TextColor="#6B7280"
-                    VerticalTextAlignment="Center" />
-                    <BoxView
-                    Grid.Column="2"
-                    HeightRequest="1"
-                    BackgroundColor="#D1D5DB"
-                    VerticalOptions="Center" />
-                </Grid>
+                <controls:EdgeDivider Text="or" />
 
                 <controls:EdgeProviderButton
                 x:Name="GoogleSignInButton"
@@ -70,11 +52,9 @@
                 Text="Continue with X / Twitter"
                 Clicked="OnTwitterXSignInClicked" />
 
-                <Label
-                x:Name="StatusLabel"
-                FontSize="13"
-                TextColor="#6B7280"
-                HorizontalTextAlignment="Center" />
+                <controls:EdgeStatusChip
+                x:Name="LoginStatusChip"
+                HorizontalOptions="Center" />
 
             </VerticalStackLayout>
         </Grid>

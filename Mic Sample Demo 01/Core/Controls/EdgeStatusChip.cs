@@ -22,14 +22,14 @@ public sealed class EdgeStatusChip : ContentView
         nameof(Text),
         typeof(string),
         typeof(EdgeStatusChip),
-        "Ready",
+        string.Empty,
         propertyChanged: OnVisualPropertyChanged);
 
     public static readonly BindableProperty StatusKindProperty = BindableProperty.Create(
         nameof(StatusKind),
         typeof(EdgeStatusKind),
         typeof(EdgeStatusChip),
-        EdgeStatusKind.Ready,
+        EdgeStatusKind.Neutral,
         propertyChanged: OnVisualPropertyChanged);
 
     public EdgeStatusChip()
@@ -99,6 +99,8 @@ public sealed class EdgeStatusChip : ContentView
     private void UpdateVisualState()
     {
         _label.Text = Text;
+        IsVisible = !string.IsNullOrWhiteSpace(Text);
+
         _dot.Fill = StatusKind switch
         {
             EdgeStatusKind.Ready => GetBrushResource("AvecionAccentBlueBrush", Colors.DeepSkyBlue),

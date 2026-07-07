@@ -1,3 +1,4 @@
+using Mic_Sample_Demo_01.Controls;
 using Mic_Sample_Demo_01.Services.Auth;
 using Mic_Sample_Demo_01.Services.Auth.Models;
 using Mic_Sample_Demo_01.Services.Navigation;
@@ -92,7 +93,7 @@ public partial class Login : ContentPage
             }
 
             System.Diagnostics.Debug.WriteLine($"[LOGIN] Provider sign-in opened: {result.ErrorMessage}");
-            SetSigningInState(false, result.ErrorMessage ?? "Complete sign-in in the browser.");
+            SetSigningInState(false, result.ErrorMessage ?? "Complete sign-in in the browser.", EdgeStatusKind.Warning);
         }
         catch (Exception ex)
         {
@@ -111,7 +112,7 @@ public partial class Login : ContentPage
             return;
         }
 
-        StatusLabel.Text = "Sign in complete. Opening app...";
+        SetStatus("Sign in complete. Opening app...", EdgeStatusKind.Success);
 
         System.Diagnostics.Debug.WriteLine("[LOGIN] Resolving AppShell from IServiceProvider.");
 
@@ -128,14 +129,28 @@ public partial class Login : ContentPage
         await Task.CompletedTask;
     }
 
-    private void SetSigningInState(bool isSigningIn, string statusText)
+    private void SetSigningInState(
+        bool isSigningIn,
+        string statusText,
+        EdgeStatusKind? statusKind = null)
     {
         _isSigningIn = isSigningIn;
-        StatusLabel.Text = statusText;
+
+        SetStatus(
+            statusText,
+            statusKind ?? (isSigningIn ? EdgeStatusKind.Processing : EdgeStatusKind.Error));
 
         EmailSignInButton.IsEnabled = !isSigningIn;
         GoogleSignInButton.IsEnabled = !isSigningIn;
         TwitterXSignInButton.IsEnabled = !isSigningIn;
+    }
+
+    private void SetStatus(string statusText, EdgeStatusKind statusKind)
+    {
+        LoginStatusChip.Text = statusText;
+        LoginStatusChip.StatusKind = string.IsNullOrWhiteSpace(statusText)
+            ? EdgeStatusKind.Neutral
+            : statusKind;
     }
 
     private static string GetProviderDisplayName(AuthLoginProvider provider)
