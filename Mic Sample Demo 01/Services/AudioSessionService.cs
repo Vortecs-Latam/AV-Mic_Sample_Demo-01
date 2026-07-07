@@ -7,6 +7,8 @@ namespace Mic_Sample_Demo_01.Services;
 
 public sealed class AudioSessionService
 {
+    private const double MinimumAcceptableCaptureRatio = 0.95;
+
     private readonly ILogger<AudioSessionService> _log;
     private EventHandler<InferenceTick>? _tickHandler;
     private int _tickCount;
@@ -65,7 +67,8 @@ public sealed class AudioSessionService
 
     public async Task StopAsync(CancellationToken ct = default)
     {
-        if (Engine is null) return;
+        if (Engine is null)
+            return;
 
         _log.LogInformation("Audio session stop requested. Engine={EngineType}", Engine.GetType().Name);
 
@@ -90,25 +93,89 @@ public sealed class AudioSessionService
 
         var captured = await Engine.CaptureRecentAudioAsync(duration, ct);
 
-        int expectedMinFrames = (int)(captured.SampleRate * duration.TotalSeconds * 0.98);
-        int actualFrames = captured.InterleavedPcm.Length / Math.Max(captured.ChannelCount, 1);
+        if (captured.InterleavedPcm is null || captured.InterleavedPcm.Length == 0)
+            throw new InvalidOperationException("Captured audio is empty.");
 
-        if (actualFrames < expectedMinFrames)
+        if (captured.SampleRate <= 0)
+            throw new InvalidOperationException("Captured audio sample rate is invalid.");
+
+        if (captured.ChannelCount <= 0)
+            throw new InvalidOperationException("Captured audio channel count is invalid.");
+
+        int expectedFrames = (int)Math.Round(
+            captured.SampleRate * duration.TotalSeconds,
+            MidpointRounding.AwayFromZero);
+
+        int minimumAcceptableFrames = (int)Math.Floor(expectedFrames * MinimumAcceptableCaptureRatio);
+        int actualFrames = captured.InterleavedPcm.Length / captured.ChannelCount;
+
+        if (actualFrames < minimumAcceptableFrames)
         {
             throw new InvalidOperationException(
-                $"Captured audio too short. Expected about {expectedMinFrames} frames, got {actualFrames}.");
+                $"Captured audio too short. Expected about {expectedFrames} frames, got {actualFrames}.");
         }
 
-        _log.LogInformation(
-            "Raw capture completed. RequestedMs={RequestedMs}, ActualMs={ActualMs}, Samples={Samples}, SampleRate={SampleRate}, Channels={Channels}, Provider={Provider}",
-            duration.TotalMilliseconds,
-            captured.Duration.TotalMilliseconds,
-            captured.InterleavedPcm.Length,
-            captured.SampleRate,
-            captured.ChannelCount,
-            captured.SourceProvider);
+        var normalized = EnsureExactFrameCount(captured, expectedFrames);
 
-        return captured;
+        _log.LogInformation(
+            "Raw capture completed. RequestedMs={RequestedMs}, ActualMs={ActualMs}, Frames={Frames}, ExpectedFrames={ExpectedFrames}, Samples={Samples}, SampleRate={SampleRate}, Channels={Channels}, Provider={Provider}",
+            duration.TotalMilliseconds,
+            normalized.Duration.TotalMilliseconds,
+            normalized.InterleavedPcm.Length / normalized.ChannelCount,
+            expectedFrames,
+            normalized.InterleavedPcm.Length,
+            normalized.SampleRate,
+            normalized.ChannelCount,
+            normalized.SourceProvider);
+
+        return normalized;
     }
 
+    private RawCapturedAudioSample EnsureExactFrameCount(RawCapturedAudioSample captured, int expectedFrames)
+    {
+        int expectedSamples = expectedFrames * captured.ChannelCount;
+
+        if (captured.InterleavedPcm.Length == expectedSamples)
+            return captured;
+
+        if (captured.InterleavedPcm.Length > expectedSamples)
+        {
+            var trimmed = new float[expectedSamples];
+            Array.Copy(captured.InterleavedPcm, trimmed, expectedSamples);
+
+            return captured with
+            {
+                InterleavedPcm = trimmed,
+                Duration = TimeSpan.FromSeconds((double)expectedFrames / captured.SampleRate),
+                SourceProvider = AppendCaptureNormalization(captured.SourceProvider, "trimmed")
+            };
+        }
+
+        var padded = new float[expectedSamples];
+        Array.Copy(captured.InterleavedPcm, padded, captured.InterleavedPcm.Length);
+
+        int actualFrames = captured.InterleavedPcm.Length / captured.ChannelCount;
+        int paddedFrames = expectedFrames - actualFrames;
+
+        _log.LogInformation(
+            "Captured audio padded with silence. ActualFrames={ActualFrames}, ExpectedFrames={ExpectedFrames}, PaddedFrames={PaddedFrames}",
+            actualFrames,
+            expectedFrames,
+            paddedFrames);
+
+        return captured with
+        {
+            InterleavedPcm = padded,
+            Duration = TimeSpan.FromSeconds((double)expectedFrames / captured.SampleRate),
+            SourceProvider = AppendCaptureNormalization(captured.SourceProvider, $"padded_zero_frames={paddedFrames}")
+        };
+    }
+
+    private static string AppendCaptureNormalization(string sourceProvider, string normalization)
+    {
+        if (string.IsNullOrWhiteSpace(sourceProvider))
+            return $"unknown | CaptureNormalization={normalization}";
+
+        return $"{sourceProvider} | CaptureNormalization={normalization}";
+    }
 }
