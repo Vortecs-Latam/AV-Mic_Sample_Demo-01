@@ -60,6 +60,14 @@ public sealed class EdgeControlsShowcasePage : ContentPage
             IsEnabled = false
         };
 
+        var toolbar = new EdgeToolbar
+        {
+            LeadingText = "‹",
+            Title = "Diagnostics",
+            Subtitle = "Toolbar smoke test",
+            ActionText = "Refresh"
+        };
+
         var card = new EdgeCard
         {
             Content = new VerticalStackLayout
@@ -70,8 +78,9 @@ public sealed class EdgeControlsShowcasePage : ContentPage
                     new EdgeSectionHeader
                     {
                         Title = "Shared Controls",
-                        Subtitle = "Card, text fields, primary, secondary, provider and disabled states."
+                        Subtitle = "Card, toolbar, text fields, primary, secondary, provider and disabled states."
                     },
+                    toolbar,
                     textField,
                     passwordField,
                     primaryButton,

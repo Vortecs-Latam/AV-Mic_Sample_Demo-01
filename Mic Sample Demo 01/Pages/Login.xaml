@@ -19,12 +19,8 @@
             Spacing="16"
             WidthRequest="320">
 
-                <Label
-                Text="Avecion Login"
-                FontSize="28"
-                FontAttributes="Bold"
-                TextColor="{DynamicResource AvecionTextPrimary}"
-                HorizontalTextAlignment="Center" />
+                <controls:EdgePageHeader
+                Title="Avecion Login" />
 
                 <controls:EdgeTextField
                 x:Name="EmailEntry"
@@ -36,9 +32,9 @@
                 Placeholder="Password" />
 
                 <controls:EdgePrimaryButton
-    x:Name="EmailSignInButton"
-    Text="Sign in"
-    Clicked="OnSignInClicked" />
+                x:Name="EmailSignInButton"
+                Text="Sign in"
+                Clicked="OnSignInClicked" />
 
                 <controls:EdgeDivider Text="or" />
 
