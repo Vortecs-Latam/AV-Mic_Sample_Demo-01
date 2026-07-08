@@ -1,0 +1,340 @@
+{
+  "project": {
+    "name": "Avecion Design Studio",
+    "parent_project": "Avecion MAUI Edge DOA Demo",
+    "purpose": "Create production-quality visual assets for the Avecion Edge DOA app, one asset at a time, before MAUI integration.",
+    "timezone": "America/Panama",
+    "version_label": "resources_genesis_v02",
+    "previous_version": "resources_genesis_v01",
+    "updated_local_date": "2026-07-08"
+  },
+  "source_of_truth": {
+    "development_thread": "Avecion MAUI Edge DOA Demo engineering thread",
+    "design_thread_role": "Visual asset generation, review, refinement, and approval only",
+    "repo_integration_rule": "Do not integrate assets into MAUI in the design thread. Final approved assets are handed back to the development thread for Resources/Images wiring.",
+    "no_crop_policy": true,
+    "reason": "Composite boards lose detail and cropping cannot recover resolution. Assets must be generated individually at full canvas size.",
+    "asset_acceptance_rule": "Good-enough production assets should be approved and moved forward; avoid perfectionism when the asset already supports the MVP/demo identity."
+  },
+  "current_app_state": {
+    "auth_status": "Supabase authentication MVP completed",
+    "theme_status": "Dark Futuristic and Light Futuristic theme infrastructure exists",
+    "shared_controls_status": "Core reusable controls validated incrementally",
+    "validated_controls": [
+      "EdgeCard",
+      "EdgePrimaryButton",
+      "EdgeSecondaryButton",
+      "EdgeProviderButton",
+      "EdgeTextField",
+      "EdgePasswordField",
+      "EdgeDivider",
+      "EdgeStatusChip",
+      "EdgePageHeader",
+      "EdgeToolbar",
+      "EdgeBottomNavigation"
+    ],
+    "design_bottleneck": "Production-quality visual assets and cohesive art direction",
+    "current_design_progress_estimate": "Core reusable visual identity is approximately 75-80% complete. Remaining work should focus on missing reusable backgrounds, particles, neural/hex textures, and final integration-ready naming."
+  },
+  "visual_direction": {
+    "product_identity": "Premium medical AI diagnostics product, not gaming RGB or generic sci-fi UI",
+    "keywords": [
+      "futuristic",
+      "clinical",
+      "premium",
+      "calm intelligence",
+      "diagnostic precision",
+      "holographic",
+      "neon but restrained",
+      "dark glassmorphism",
+      "dual-theme capable"
+    ],
+    "avoid": [
+      "overly busy collage assets",
+      "low-detail cropped boards",
+      "cartoon style",
+      "cheap gaming neon",
+      "random inconsistent colors",
+      "text embedded inside reusable visual assets unless explicitly needed",
+      "generic analytics dashboards that do not map to a current MVP screen"
+    ]
+  },
+  "palette": {
+    "primary_purple": "#8A5CF6",
+    "deep_purple": "#5B2BE2",
+    "electric_blue": "#18C4FF",
+    "cyan": "#00E0D1",
+    "success_green": "#22D67B",
+    "dark_surface": "#0D0F16",
+    "card_surface": "#141722",
+    "light_surface": "#F5F7FB",
+    "muted_text": "#A7AABD"
+  },
+  "asset_generation_rules": {
+    "generate_one_asset_at_a_time": true,
+    "approve_before_next_asset": true,
+    "preferred_transparent_background": true,
+    "avoid_embedded_text": true,
+    "consistent_lighting_direction": "soft top-left plus subtle center glow",
+    "consistent_style": "purple/blue/cyan holographic medical diagnostics",
+    "output_goal": "standalone production asset, not concept collage",
+    "practical_mvp_rule": "When an asset is good enough and visually coherent, approve it and continue to the next asset rather than over-refining."
+  },
+  "approved_assets": [
+    {
+      "asset_id": "asset_001",
+      "asset_name": "HeroWave_Dark",
+      "approved": true,
+      "recommended_filename": "hero_wave_dark.png",
+      "target_maui_path": "Resources/Images/hero_wave_dark.png",
+      "notes": "Dark holographic purple-blue-cyan wave approved for login, splash, dashboard hero, and decorative headers. Strong premium identity and negative space."
+    },
+    {
+      "asset_id": "asset_002",
+      "asset_name": "HeroWave_Light",
+      "approved": true,
+      "recommended_filename": "hero_wave_light.png",
+      "target_maui_path": "Resources/Images/hero_wave_light.png",
+      "notes": "Light theme hero wave approved. Soft pastel cyan/lavender/blue, suitable for light theme splash/login/dashboard hero areas."
+    },
+    {
+      "asset_id": "asset_003",
+      "asset_name": "Radar_Dark",
+      "approved": true,
+      "recommended_filename": "radar_dark.png",
+      "target_maui_path": "Resources/Images/radar_dark.png",
+      "notes": "Dark radar/HUD diagnostic visual approved. Best version includes strong circular radar, cyan beam, purple/blue accents, and high-tech diagnostic feel."
+    },
+    {
+      "asset_id": "asset_004",
+      "asset_name": "Radar_Light",
+      "approved": true,
+      "recommended_filename": "radar_light.png",
+      "target_maui_path": "Resources/Images/radar_light.png",
+      "notes": "Light radar approved after refinement. Soft holographic radar with readable circular structure for light theme diagnostic/status cards."
+    },
+    {
+      "asset_id": "asset_005",
+      "asset_name": "Waveform_Purple",
+      "approved": true,
+      "recommended_filename": "waveform_purple.png",
+      "target_maui_path": "Resources/Images/waveform_purple.png",
+      "notes": "Waveform family approved as good enough. Use for recording/replay/audio visualization. Purple/lavender emphasis."
+    },
+    {
+      "asset_id": "asset_006",
+      "asset_name": "Waveform_Cyan",
+      "approved": true,
+      "recommended_filename": "waveform_cyan.png",
+      "target_maui_path": "Resources/Images/waveform_cyan.png",
+      "notes": "Cyan/blue waveform approved. Use for active/processed/analysis waveform states."
+    },
+    {
+      "asset_id": "asset_extra_001",
+      "asset_name": "CircularProgress_Dark",
+      "approved": true,
+      "recommended_filename": "circular_progress_dark.png",
+      "target_maui_path": "Resources/Images/circular_progress_dark.png",
+      "notes": "Dark circular progress/status asset approved. Contains 75% text, so use only where static progress decoration is acceptable or regenerate textless if needed."
+    },
+    {
+      "asset_id": "asset_extra_002",
+      "asset_name": "CircularProgress_Light",
+      "approved": true,
+      "recommended_filename": "circular_progress_light.png",
+      "target_maui_path": "Resources/Images/circular_progress_light.png",
+      "notes": "Light circular progress/status asset approved. Contains 75% text, so use only where static progress decoration is acceptable or regenerate textless if needed."
+    },
+    {
+      "asset_id": "asset_012",
+      "asset_name": "CardBackground_Processing_Dark",
+      "approved": true,
+      "recommended_filename": "card_background_processing_dark.png",
+      "target_maui_path": "Resources/Images/card_background_processing_dark.png",
+      "notes": "Dark processing card background approved. Strong cyan wave, neural/hex particles, rounded card shape. Good for AI processing/diagnostic cards."
+    },
+    {
+      "asset_id": "asset_extra_003",
+      "asset_name": "CardBackground_Light",
+      "approved": true,
+      "recommended_filename": "card_background_light.png",
+      "target_maui_path": "Resources/Images/card_background_light.png",
+      "notes": "Light reusable card background approved. Soft pastel, rounded rectangle, subtle particles and glow."
+    },
+    {
+      "asset_id": "asset_016",
+      "asset_name": "PulseRing",
+      "approved": true,
+      "recommended_filename": "pulse_ring.png",
+      "target_maui_path": "Resources/Images/pulse_ring.png",
+      "notes": "Pulse ring approved. Useful around microphone, recording, listening, AI processing, loading, and diagnostic status states."
+    },
+    {
+      "asset_id": "asset_008_to_010",
+      "asset_name": "Glow_Strips_Set",
+      "approved": true,
+      "recommended_filenames": [
+        "glow_purple.png",
+        "glow_cyan.png",
+        "glow_blue.png"
+      ],
+      "target_maui_paths": [
+        "Resources/Images/glow_purple.png",
+        "Resources/Images/glow_cyan.png",
+        "Resources/Images/glow_blue.png"
+      ],
+      "notes": "Three subtle horizontal glow strips approved as reusable accent overlays. May need separation/export as individual files if current generated image contains all three in one canvas."
+    }
+  ],
+  "skipped_assets": [
+    {
+      "asset_name": "AnalyticsDashboard_Holographic",
+      "reason": "Visually nice but does not serve a purpose in the current app MVP. Ignore unless a future analytics/report screen needs decorative art."
+    }
+  ],
+  "remaining_core_assets": [
+    {
+      "id": "asset_007",
+      "name": "Waveform_Muted",
+      "target_size": "wide horizontal, high resolution",
+      "background": "transparent",
+      "purpose": "Replay or inactive waveform",
+      "priority": "medium"
+    },
+    {
+      "id": "asset_011",
+      "name": "CardBackground_Idle",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Idle diagnostics card decoration",
+      "priority": "high"
+    },
+    {
+      "id": "asset_013",
+      "name": "CardBackground_Completed",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Completed diagnostics card decoration with calm success feeling",
+      "priority": "high"
+    },
+    {
+      "id": "asset_014",
+      "name": "CardBackground_Uploading",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Backend submission/uploading card decoration",
+      "priority": "high"
+    },
+    {
+      "id": "asset_015",
+      "name": "ParticleField_Dark",
+      "target_size": "wide or square high resolution",
+      "background": "transparent or dark-safe",
+      "purpose": "Subtle page background texture",
+      "priority": "high"
+    },
+    {
+      "id": "asset_extra_004",
+      "name": "ParticleField_Light",
+      "target_size": "wide or square high resolution",
+      "background": "transparent or light-safe",
+      "purpose": "Subtle light theme page background texture",
+      "priority": "medium"
+    },
+    {
+      "id": "asset_017",
+      "name": "NeuralNet_Decoration",
+      "target_size": "square or wide transparent PNG",
+      "background": "transparent",
+      "purpose": "AI/analysis visual accent",
+      "priority": "high"
+    },
+    {
+      "id": "asset_018",
+      "name": "HexGrid_Decoration",
+      "target_size": "tileable or large transparent PNG",
+      "background": "transparent",
+      "purpose": "Subtle technical texture at low opacity",
+      "priority": "high"
+    }
+  ],
+  "new_optional_assets_to_consider": [
+    {
+      "name": "MedicalCross_Glow",
+      "purpose": "Tiny subtle holographic medical cross for branding and empty states",
+      "priority": "low"
+    },
+    {
+      "name": "DNA_Ribbon",
+      "purpose": "Elegant futuristic medical/biometric accent, not literal or cartoonish DNA",
+      "priority": "medium"
+    },
+    {
+      "name": "AI_NodeCluster",
+      "purpose": "Small connected node cluster for AI inference/analysis cards",
+      "priority": "medium"
+    },
+    {
+      "name": "ParticleBurst_Success",
+      "purpose": "Reusable completion/success visual effect",
+      "priority": "medium"
+    },
+    {
+      "name": "EnergyRibbon",
+      "purpose": "Flowing ribbon alternative to waveform for hero/status sections",
+      "priority": "medium"
+    },
+    {
+      "name": "GlassHUD_Corners",
+      "purpose": "Four independent corner decorations for cards and panels",
+      "priority": "high"
+    },
+    {
+      "name": "MicrophoneHalo",
+      "purpose": "Dedicated microphone aura for recording/listening UI",
+      "priority": "high"
+    }
+  ],
+  "recommended_next_steps_for_next_chat": [
+    {
+      "step": 1,
+      "action": "Continue with remaining core assets, starting with CardBackground_Idle or CardBackground_Completed.",
+      "reason": "Card backgrounds will be reused across diagnostic states and immediately improve the app."
+    },
+    {
+      "step": 2,
+      "action": "Create ParticleField_Dark and HexGrid_Decoration.",
+      "reason": "These subtle textures are the foundation for page backgrounds and card overlays."
+    },
+    {
+      "step": 3,
+      "action": "Create NeuralNet_Decoration and MicrophoneHalo.",
+      "reason": "These fill obvious app-specific visual needs: AI analysis and recording."
+    },
+    {
+      "step": 4,
+      "action": "After 3-5 more assets, stop generating and assemble one full screen concept using only approved assets.",
+      "reason": "Screen assembly will reveal whether the assets balance well together before further asset generation."
+    },
+    {
+      "step": 5,
+      "action": "Create a final handoff manifest mapping approved filenames to Resources/Images paths for the engineering thread.",
+      "reason": "Integration should happen in the development thread only, not the design thread."
+    }
+  ],
+  "first_task_for_next_design_thread": {
+    "asset_id": "asset_011",
+    "asset_name": "CardBackground_Idle",
+    "instruction": "Generate only the idle diagnostics card background as a standalone production asset. Do not create a collage. No embedded text. No icons. Use a card ratio high-resolution canvas. Dark and transparent-safe preferred. Style: premium medical AI, calm dark glassmorphism, very subtle purple-blue-cyan holographic glow, minimal particles, faint neural or hex texture, plenty of empty center space for real UI content."
+  },
+  "handoff_format": {
+    "approved_asset_record": {
+      "asset_id": "asset_011",
+      "asset_name": "CardBackground_Idle",
+      "approved": true,
+      "notes": "Describe why approved and any integration considerations.",
+      "recommended_filename": "card_background_idle.png",
+      "target_maui_path": "Resources/Images/card_background_idle.png"
+    }
+  }
+}

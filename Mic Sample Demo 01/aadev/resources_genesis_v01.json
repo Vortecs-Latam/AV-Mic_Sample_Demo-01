@@ -1,0 +1,219 @@
+{
+  "project": {
+    "name": "Avecion Design Studio",
+    "parent_project": "Avecion MAUI Edge DOA Demo",
+    "purpose": "Create production-quality visual assets for the Avecion Edge DOA app, one asset at a time, before MAUI integration.",
+    "timezone": "America/Panama"
+  },
+  "source_of_truth": {
+    "development_thread": "Avecion MAUI Edge DOA Demo engineering thread",
+    "design_thread_role": "Visual asset generation, review, refinement, and approval only",
+    "repo_integration_rule": "Do not integrate assets into MAUI in the design thread. Final approved assets are handed back to the development thread for Resources/Images wiring.",
+    "no_crop_policy": true,
+    "reason": "Composite boards lose detail and cropping cannot recover resolution. Assets must be generated individually at full canvas size."
+  },
+  "current_app_state": {
+    "auth_status": "Supabase authentication MVP completed",
+    "theme_status": "Dark Futuristic and Light Futuristic theme infrastructure exists",
+    "shared_controls_status": "Core reusable controls validated incrementally",
+    "validated_controls": [
+      "EdgeCard",
+      "EdgePrimaryButton",
+      "EdgeSecondaryButton",
+      "EdgeProviderButton",
+      "EdgeTextField",
+      "EdgePasswordField",
+      "EdgeDivider",
+      "EdgeStatusChip",
+      "EdgePageHeader",
+      "EdgeToolbar",
+      "EdgeBottomNavigation"
+    ],
+    "design_bottleneck": "Production-quality visual assets and cohesive art direction"
+  },
+  "visual_direction": {
+    "product_identity": "Premium medical AI diagnostics product, not gaming RGB or generic sci-fi UI",
+    "keywords": [
+      "futuristic",
+      "clinical",
+      "premium",
+      "calm intelligence",
+      "diagnostic precision",
+      "holographic",
+      "neon but restrained",
+      "dark glassmorphism",
+      "dual-theme capable"
+    ],
+    "avoid": [
+      "overly busy collage assets",
+      "low-detail cropped boards",
+      "cartoon style",
+      "cheap gaming neon",
+      "random inconsistent colors",
+      "text embedded inside reusable visual assets unless explicitly needed"
+    ]
+  },
+  "palette": {
+    "primary_purple": "#8A5CF6",
+    "deep_purple": "#5B2BE2",
+    "electric_blue": "#18C4FF",
+    "cyan": "#00E0D1",
+    "success_green": "#22D67B",
+    "dark_surface": "#0D0F16",
+    "card_surface": "#141722",
+    "light_surface": "#F5F7FB",
+    "muted_text": "#A7AABD"
+  },
+  "asset_generation_rules": {
+    "generate_one_asset_at_a_time": true,
+    "approve_before_next_asset": true,
+    "preferred_transparent_background": true,
+    "avoid_embedded_text": true,
+    "consistent_lighting_direction": "soft top-left plus subtle center glow",
+    "consistent_style": "purple/blue/cyan holographic medical diagnostics",
+    "output_goal": "standalone production asset, not concept collage"
+  },
+  "asset_backlog_order": [
+    {
+      "id": "asset_001",
+      "name": "HeroWave_Dark",
+      "target_size": "wide banner, high resolution",
+      "background": "transparent or dark-safe",
+      "purpose": "Login, splash, dashboard hero decoration"
+    },
+    {
+      "id": "asset_002",
+      "name": "HeroWave_Light",
+      "target_size": "wide banner, high resolution",
+      "background": "transparent or light-safe",
+      "purpose": "Light theme hero decoration"
+    },
+    {
+      "id": "asset_003",
+      "name": "Radar_Dark",
+      "target_size": "square, high resolution",
+      "background": "transparent",
+      "purpose": "Dashboard diagnostics status card"
+    },
+    {
+      "id": "asset_004",
+      "name": "Radar_Light",
+      "target_size": "square, high resolution",
+      "background": "transparent or light-safe",
+      "purpose": "Light theme diagnostics status card"
+    },
+    {
+      "id": "asset_005",
+      "name": "Waveform_Purple",
+      "target_size": "wide horizontal, high resolution",
+      "background": "transparent",
+      "purpose": "Recording and replay visual"
+    },
+    {
+      "id": "asset_006",
+      "name": "Waveform_Cyan",
+      "target_size": "wide horizontal, high resolution",
+      "background": "transparent",
+      "purpose": "Alternate active/processed waveform"
+    },
+    {
+      "id": "asset_007",
+      "name": "Waveform_Muted",
+      "target_size": "wide horizontal, high resolution",
+      "background": "transparent",
+      "purpose": "Replay or inactive waveform"
+    },
+    {
+      "id": "asset_008",
+      "name": "Glow_Purple",
+      "target_size": "large transparent PNG",
+      "background": "transparent",
+      "purpose": "Reusable accent glow"
+    },
+    {
+      "id": "asset_009",
+      "name": "Glow_Blue",
+      "target_size": "large transparent PNG",
+      "background": "transparent",
+      "purpose": "Reusable accent glow"
+    },
+    {
+      "id": "asset_010",
+      "name": "Glow_Cyan",
+      "target_size": "large transparent PNG",
+      "background": "transparent",
+      "purpose": "Reusable accent glow"
+    },
+    {
+      "id": "asset_011",
+      "name": "CardBackground_Idle",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Idle diagnostics card decoration"
+    },
+    {
+      "id": "asset_012",
+      "name": "CardBackground_Processing",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Processing diagnostics card decoration"
+    },
+    {
+      "id": "asset_013",
+      "name": "CardBackground_Completed",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Completed diagnostics card decoration"
+    },
+    {
+      "id": "asset_014",
+      "name": "CardBackground_Uploading",
+      "target_size": "card ratio, high resolution",
+      "background": "dark and transparent-safe",
+      "purpose": "Backend submission card decoration"
+    },
+    {
+      "id": "asset_015",
+      "name": "ParticleField_Dark",
+      "target_size": "wide or square high resolution",
+      "background": "transparent or dark-safe",
+      "purpose": "Subtle page background texture"
+    },
+    {
+      "id": "asset_016",
+      "name": "PulseRing",
+      "target_size": "square transparent PNG",
+      "background": "transparent",
+      "purpose": "Status, diagnostics, and loading decoration"
+    },
+    {
+      "id": "asset_017",
+      "name": "NeuralNet_Decoration",
+      "target_size": "square or wide transparent PNG",
+      "background": "transparent",
+      "purpose": "AI/analysis visual accent"
+    },
+    {
+      "id": "asset_018",
+      "name": "HexGrid_Decoration",
+      "target_size": "tileable or large transparent PNG",
+      "background": "transparent",
+      "purpose": "Subtle technical texture"
+    }
+  ],
+  "first_task_for_design_thread": {
+    "asset_id": "asset_001",
+    "asset_name": "HeroWave_Dark",
+    "instruction": "Generate only the dark hero wave as a standalone production asset. Do not create a collage. Use the full canvas for the wave. No text. No UI mockup. Purple-blue-cyan holographic particle wave, premium medical AI style, transparent background preferred or dark-safe background if transparency is not possible."
+  },
+  "handoff_format": {
+    "approved_asset_record": {
+      "asset_id": "asset_001",
+      "asset_name": "HeroWave_Dark",
+      "approved": true,
+      "notes": "Describe why approved and any integration considerations.",
+      "recommended_filename": "hero_wave_dark.png",
+      "target_maui_path": "Resources/Images/hero_wave_dark.png"
+    }
+  }
+}

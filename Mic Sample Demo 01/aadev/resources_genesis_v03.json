@@ -1,0 +1,165 @@
+{
+  "project": {
+    "name": "Avecion Design Studio",
+    "parent_project": "Avecion MAUI Edge DOA Demo",
+    "purpose": "Production visual asset library for the Avecion Edge DOA application.",
+    "timezone": "America/Panama",
+    "version_label": "resources_genesis_v03",
+    "previous_version": "resources_genesis_v02",
+    "updated_local_date": "2026-07-08"
+  },
+
+  "current_status": {
+    "phase": "Design Integration",
+    "asset_library_status": "MVP Complete",
+    "design_generation_status": "Paused",
+    "next_owner": "Engineering Thread"
+  },
+
+  "design_philosophy": {
+    "identity": "Premium AI medical diagnostics platform",
+    "style": [
+      "clinical",
+      "calm intelligence",
+      "dark glassmorphism",
+      "restrained holographic lighting",
+      "purple/cyan primary identity",
+      "dual theme support"
+    ],
+
+    "important_decision": {
+      "green_primary_theme": false,
+      "reason": "A green-based light theme was evaluated through complete screen concepts. Although visually clean, it reduced Avecion's unique identity and resembled a generic healthcare application. Purple/cyan remains the official brand identity. Green is reserved for success and health status accents only."
+    }
+  },
+
+  "asset_library_status": {
+    "complete_for_mvp": true,
+
+    "approved_assets": [
+
+      "HeroWave_Dark",
+      "HeroWave_Light",
+
+      "Radar_Dark",
+      "Radar_Light",
+
+      "Waveform_Purple",
+      "Waveform_Cyan",
+      "Waveform_Muted",
+
+      "PulseRing",
+
+      "MicrophoneHalo_Dark",
+      "MicrophoneHalo_Light",
+
+      "CircularProgress_Dark",
+      "CircularProgress_Light",
+
+      "Glow_Purple",
+      "Glow_Cyan",
+      "Glow_Blue",
+
+      "CardBackground_Idle_Dark",
+      "CardBackground_Idle_Light",
+
+      "CardBackground_Processing_Dark",
+      "CardBackground_Processing_Light",
+
+      "CardBackground_Completed_Dark",
+      "CardBackground_Completed_Light",
+
+      "ParticleField_Dark",
+      "ParticleField_Light"
+    ]
+  },
+
+  "deferred_assets": [
+    {
+      "name": "NeuralNet_Decoration",
+      "status": "Deferred",
+      "reason": "No longer required after completing the reusable asset library. Can be created later if a real screen demonstrates the need."
+    },
+    {
+      "name": "HexGrid_Decoration",
+      "status": "Deferred",
+      "reason": "Existing card backgrounds and microphone halo already provide sufficient technical visual language."
+    },
+    {
+      "name": "GlassHUD_Corners",
+      "status": "Future Enhancement"
+    },
+    {
+      "name": "AI_NodeCluster",
+      "status": "Future Enhancement"
+    },
+    {
+      "name": "DNA_Ribbon",
+      "status": "Future Enhancement"
+    },
+    {
+      "name": "ParticleBurst_Success",
+      "status": "Future Enhancement"
+    },
+    {
+      "name": "EnergyRibbon",
+      "status": "Future Enhancement"
+    },
+    {
+      "name": "MedicalCross_Glow",
+      "status": "Future Enhancement"
+    }
+  ],
+
+  "design_review_summary": {
+    "overall_result": "Approved",
+
+    "conclusion": "The reusable visual language is considered coherent, production quality, and sufficient for the MVP. Additional decorative assets should only be generated if integration into the application reveals an actual design need.",
+
+    "visual_consistency": [
+      "Consistent purple/cyan holographic language",
+      "Dark and Light themes validated",
+      "Medical AI identity maintained",
+      "Premium rather than gaming aesthetic",
+      "Reusable asset-first approach",
+      "Large negative-space philosophy preserved"
+    ]
+  },
+
+  "integration_rules": {
+    "asset_generation_paused": true,
+
+    "new_priority": [
+      "Integrate approved assets into MAUI",
+      "Replace placeholder graphics",
+      "Tune spacing",
+      "Tune opacity",
+      "Tune responsive scaling",
+      "Validate Windows",
+      "Validate Android"
+    ],
+
+    "new_asset_rule": "Generate additional assets only after integration identifies an actual visual gap."
+  },
+
+  "engineering_handoff": {
+    "asset_location": "Resources/Images",
+
+    "engineering_thread_should": [
+      "Use approved filenames.",
+      "Do not redesign assets.",
+      "Replace placeholder graphics incrementally.",
+      "Prefer opacity adjustments before regenerating assets.",
+      "Use ParticleField as low-opacity page decoration.",
+      "Use CardBackground_* assets for diagnostic state cards.",
+      "Use MicrophoneHalo for recording/listening screens.",
+      "Use HeroWave for login, splash and hero sections."
+    ]
+  },
+
+  "next_design_phase": {
+    "name": "Design Integration Support",
+
+    "responsibility": "Support engineering with visual refinements discovered during MAUI integration rather than proactively generating new assets."
+  }
+}
