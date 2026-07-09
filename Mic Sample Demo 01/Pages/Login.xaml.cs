@@ -2,6 +2,7 @@ using Mic_Sample_Demo_01.Controls;
 using Mic_Sample_Demo_01.Services.Auth;
 using Mic_Sample_Demo_01.Services.Auth.Models;
 using Mic_Sample_Demo_01.Services.Navigation;
+using Mic_Sample_Demo_01.Services.Ui;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Mic_Sample_Demo_01.Pages;
@@ -12,15 +13,23 @@ public partial class Login : ContentPage
     private readonly INavigationService _navigationService;
     private readonly IServiceProvider _serviceProvider;
     private bool _isSigningIn;
+   
 
-    public Login(IAuthService authService, INavigationService navigationService, IServiceProvider serviceProvider)
+    public Login(
+    IAuthService authService,
+    INavigationService navigationService,
+    IServiceProvider serviceProvider)
+   
     {
         InitializeComponent();
+
         _authService = authService;
         _navigationService = navigationService;
         _serviceProvider = serviceProvider;
-    }
+       
 
+    }
+ 
     private async void OnSignInClicked(object sender, EventArgs e)
     {
         if (_isSigningIn)

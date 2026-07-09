@@ -3,11 +3,18 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:models="clr-namespace:Mic_Sample_Demo_01.Controls"
+    xmlns:controls="clr-namespace:Mic_Sample_Demo_01.Controls"
     Title="">
-
-    <Shell.TitleView>
+    <Grid>
+        <controls:EdgeThemeToggleButton
+        HorizontalOptions="End"
+        VerticalOptions="Start"
+        Margin="16"
+        ZIndex="99"
+        InputTransparent="False" />
+        <Shell.TitleView>
         <Grid ColumnDefinitions="Auto,*" Padding="8,0" VerticalOptions="Center">
-
+            
             <Image
                 Source="avecion_logo.png"
                 HeightRequest="28"
@@ -462,4 +469,5 @@
 
         </VerticalStackLayout>
     </ScrollView>
+        </Grid>
 </ContentPage>
