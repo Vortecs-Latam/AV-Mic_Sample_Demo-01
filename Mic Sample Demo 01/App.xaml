@@ -10,8 +10,8 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AvecionTheme.Dark.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AvecionTheme.Light.xaml" />
-                <ResourceDictionary Source="Resources/Styles/AvecionDesignTokens.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AvecionTypography.xaml" />
+                <ResourceDictionary Source="Resources/Styles/AvecionDesignTokens.xaml" />
                 <!--<ResourceDictionary Source="Resources/Styles/AppStyles.xaml" />-->
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

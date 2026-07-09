@@ -4,19 +4,29 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Avecion Dark Futuristic Theme Tokens -->
-    <Color x:Key="AvecionDarkBackground">#0B0F1A</Color>
-    <Color x:Key="AvecionDarkSurface">#121826</Color>
-    <Color x:Key="AvecionDarkSurfaceElevated">#1A2033</Color>
-    <Color x:Key="AvecionDarkBorder">#2A3148</Color>
+    <Color x:Key="AvecionDarkBackground">#080C16</Color>
+    <Color x:Key="AvecionDarkSurface">#101629</Color>
+    <Color x:Key="AvecionDarkSurfaceElevated">#18213A</Color>
+    <Color x:Key="AvecionDarkBorder">#35405F</Color>
+
     <Color x:Key="AvecionDarkTextPrimary">#FFFFFF</Color>
-    <Color x:Key="AvecionDarkTextSecondary">#A1A6B8</Color>
-    <Color x:Key="AvecionDarkTextMuted">#6B7280</Color>
-    <Color x:Key="AvecionDarkPrimary">#7C3AED</Color>
+    <Color x:Key="AvecionDarkTextSecondary">#B9C0D6</Color>
+    <Color x:Key="AvecionDarkTextMuted">#7B849D</Color>
+
+    <Color x:Key="AvecionDarkPrimary">#8B5CFF</Color>
     <Color x:Key="AvecionDarkPrimaryDark">#5B21B6</Color>
     <Color x:Key="AvecionDarkAccentBlue">#00E5FF</Color>
+
     <Color x:Key="AvecionDarkSuccess">#22C55E</Color>
     <Color x:Key="AvecionDarkWarning">#F59E0B</Color>
     <Color x:Key="AvecionDarkError">#FF4D4F</Color>
+
+    <LinearGradientBrush x:Key="AvecionPrimaryGradientBrush"
+                     StartPoint="0,0"
+                     EndPoint="1,0">
+        <GradientStop Color="#8B5CFF" Offset="0"/>
+        <GradientStop Color="#00E5FF" Offset="1"/>
+    </LinearGradientBrush>
 
     <SolidColorBrush x:Key="AvecionDarkBackgroundBrush" Color="{StaticResource AvecionDarkBackground}" />
     <SolidColorBrush x:Key="AvecionDarkSurfaceBrush" Color="{StaticResource AvecionDarkSurface}" />
@@ -26,4 +36,5 @@
     <SolidColorBrush x:Key="AvecionDarkTextSecondaryBrush" Color="{StaticResource AvecionDarkTextSecondary}" />
     <SolidColorBrush x:Key="AvecionDarkPrimaryBrush" Color="{StaticResource AvecionDarkPrimary}" />
     <SolidColorBrush x:Key="AvecionDarkAccentBlueBrush" Color="{StaticResource AvecionDarkAccentBlue}" />
+
 </ResourceDictionary>

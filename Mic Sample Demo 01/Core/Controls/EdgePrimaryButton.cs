@@ -16,7 +16,7 @@ public sealed class EdgePrimaryButton : Button
 
         SetDynamicResource(BackgroundProperty, "AvecionPrimaryGradientBrush");
         SetDynamicResource(TextColorProperty, "AvecionPrimaryButtonTextColor");
-
+        
         Pressed += OnPressed;
         Released += OnReleased;
     }

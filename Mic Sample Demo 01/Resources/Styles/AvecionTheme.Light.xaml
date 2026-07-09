@@ -4,19 +4,29 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Avecion Light Futuristic Theme Tokens -->
-    <Color x:Key="AvecionLightBackground">#F7F9FC</Color>
+    <Color x:Key="AvecionLightBackground">#F6F8FF</Color>
     <Color x:Key="AvecionLightSurface">#FFFFFF</Color>
-    <Color x:Key="AvecionLightSurfaceElevated">#F1F5F9</Color>
-    <Color x:Key="AvecionLightBorder">#E5E7EB</Color>
-    <Color x:Key="AvecionLightTextPrimary">#1E293B</Color>
-    <Color x:Key="AvecionLightTextSecondary">#64748B</Color>
-    <Color x:Key="AvecionLightTextMuted">#94A3B8</Color>
+    <Color x:Key="AvecionLightSurfaceElevated">#EEF4FF</Color>
+    <Color x:Key="AvecionLightBorder">#C9D7F0</Color>
+
+    <Color x:Key="AvecionLightTextPrimary">#172033</Color>
+    <Color x:Key="AvecionLightTextSecondary">#52627A</Color>
+    <Color x:Key="AvecionLightTextMuted">#8290A8</Color>
+
     <Color x:Key="AvecionLightPrimary">#6E5CFF</Color>
-    <Color x:Key="AvecionLightPrimaryDark">#5B21B6</Color>
-    <Color x:Key="AvecionLightAccentBlue">#38BDF8</Color>
+    <Color x:Key="AvecionLightPrimaryDark">#4C1D95</Color>
+    <Color x:Key="AvecionLightAccentBlue">#00B8E6</Color>
+
     <Color x:Key="AvecionLightSuccess">#16A34A</Color>
     <Color x:Key="AvecionLightWarning">#D97706</Color>
     <Color x:Key="AvecionLightError">#DC2626</Color>
+
+    <LinearGradientBrush x:Key="AvecionPrimaryGradientBrush"
+                 StartPoint="0,0"
+                 EndPoint="1,0">
+        <GradientStop Color="#6E5CFF" Offset="0" />
+        <GradientStop Color="#00B8E6" Offset="1" />
+    </LinearGradientBrush>
 
     <SolidColorBrush x:Key="AvecionLightBackgroundBrush" Color="{StaticResource AvecionLightBackground}" />
     <SolidColorBrush x:Key="AvecionLightSurfaceBrush" Color="{StaticResource AvecionLightSurface}" />
@@ -26,4 +36,5 @@
     <SolidColorBrush x:Key="AvecionLightTextSecondaryBrush" Color="{StaticResource AvecionLightTextSecondary}" />
     <SolidColorBrush x:Key="AvecionLightPrimaryBrush" Color="{StaticResource AvecionLightPrimary}" />
     <SolidColorBrush x:Key="AvecionLightAccentBlueBrush" Color="{StaticResource AvecionLightAccentBlue}" />
+
 </ResourceDictionary>

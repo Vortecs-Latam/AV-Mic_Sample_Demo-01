@@ -19,10 +19,7 @@
     <SolidColorBrush x:Key="AvecionWarningBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightWarning}, Dark={StaticResource AvecionDarkWarning}}" />
     <SolidColorBrush x:Key="AvecionErrorBrush" Color="{AppThemeBinding Light={StaticResource AvecionLightError}, Dark={StaticResource AvecionDarkError}}" />
 
-    <LinearGradientBrush x:Key="AvecionPrimaryGradientBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#5B21B6" Offset="0.0" />
-        <GradientStop Color="#7C3AED" Offset="1.0" />
-    </LinearGradientBrush>
+    <Color x:Key="AvecionPrimaryButtonTextColor">#FFFFFF</Color>
 
     <sys:Double x:Key="AvecionSpacingXs">4</sys:Double>
     <sys:Double x:Key="AvecionSpacingSm">8</sys:Double>
