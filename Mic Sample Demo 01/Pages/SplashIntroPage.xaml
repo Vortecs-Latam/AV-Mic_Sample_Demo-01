@@ -16,45 +16,60 @@
             HorizontalOptions="Center"
             Spacing="18">
 
-            <Frame
-                BackgroundColor="White"
-                BorderColor="#E5E7EB"
-                CornerRadius="28"
-                Padding="28"
-                HasShadow="True"
-                HorizontalOptions="Center">
+            <Border
+    Background="White"
+    Padding="28"
+    HorizontalOptions="Center">
+
+                <Border.Stroke>
+                    <SolidColorBrush Color="#E5E7EB" />
+                </Border.Stroke>
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="28" />
+                </Border.StrokeShape>
+
+                <Border.Shadow>
+                    <Shadow
+            Brush="Black"
+            Opacity="0.18"
+            Radius="18"
+            Offset="0,8" />
+                </Border.Shadow>
 
                 <VerticalStackLayout
-                    Spacing="14"
-                    HorizontalOptions="Center">
+        Spacing="14"
+        HorizontalOptions="Center">
 
                     <Image
-                        Source="avecion_splash.png"
-                        HeightRequest="120"
-                        WidthRequest="120"
-                        Aspect="AspectFit"
-                        HorizontalOptions="Center" />
+            Source="avecion_splash.png"
+            HeightRequest="120"
+            WidthRequest="120"
+            Aspect="AspectFit"
+            HorizontalOptions="Center" />
 
                     <Label
-                        Text="Avecion"
-                        FontSize="28"
-                        FontAttributes="Bold"
-                        TextColor="#1A1A1A"
-                        HorizontalTextAlignment="Center" />
+            Text="Avecion"
+            FontSize="28"
+            FontAttributes="Bold"
+            TextColor="#1A1A1A"
+            HorizontalTextAlignment="Center" />
 
                     <Label
-                        Text="Edge DOA Demo"
-                        FontSize="16"
-                        TextColor="#6B7280"
-                        HorizontalTextAlignment="Center" />
+            Text="Edge DOA Demo"
+            FontSize="16"
+            TextColor="#6B7280"
+            HorizontalTextAlignment="Center" />
 
                     <Label
-                        Text="Privacy-aware directional audio processing"
-                        FontSize="13"
-                        TextColor="#9CA3AF"
-                        HorizontalTextAlignment="Center" />
+            Text="Privacy-aware directional audio processing"
+            FontSize="13"
+            TextColor="#9CA3AF"
+            HorizontalTextAlignment="Center" />
+
                 </VerticalStackLayout>
-            </Frame>
+
+            </Border>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

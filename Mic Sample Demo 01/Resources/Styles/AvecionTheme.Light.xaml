@@ -24,8 +24,8 @@
     <LinearGradientBrush x:Key="AvecionPrimaryGradientBrush"
                  StartPoint="0,0"
                  EndPoint="1,0">
-        <GradientStop Color="#6E5CFF" Offset="0" />
-        <GradientStop Color="#00B8E6" Offset="1" />
+        <GradientStop Color="#5B7CFF" Offset="0" />
+        <GradientStop Color="#3FD6FF" Offset="1" />
     </LinearGradientBrush>
 
     <SolidColorBrush x:Key="AvecionLightBackgroundBrush" Color="{StaticResource AvecionLightBackground}" />

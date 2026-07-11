@@ -49,13 +49,55 @@ public class EdgeTextField : ContentView
             ClearButtonVisibility = ClearButtonVisibility.WhileEditing
         };
 
-        entry.SetBinding(Entry.TextProperty, new Binding(nameof(Text), source: this, mode: BindingMode.TwoWay));
-        entry.SetBinding(Entry.PlaceholderProperty, new Binding(nameof(Placeholder), source: this));
-        entry.SetBinding(Entry.IsPasswordProperty, new Binding(nameof(IsPassword), source: this));
-        entry.SetBinding(Entry.KeyboardProperty, new Binding(nameof(Keyboard), source: this));
-        entry.SetBinding(Entry.ReturnTypeProperty, new Binding(nameof(ReturnType), source: this));
-        entry.SetDynamicResource(Entry.TextColorProperty, "AvecionTextPrimary");
-        entry.SetDynamicResource(Entry.PlaceholderColorProperty, "AvecionTextMuted");
+        entry.HandlerChanged += (_, _) =>
+        {
+#if WINDOWS
+    if (entry.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.TextBox textBox)
+    {
+        void RemoveNativeChrome()
+        {
+            textBox.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+            textBox.Background = null;
+        }
+
+        RemoveNativeChrome();
+
+        textBox.GotFocus += (_, _) => RemoveNativeChrome();
+        textBox.LostFocus += (_, _) => RemoveNativeChrome();
+    }
+#endif
+        };
+
+        entry.SetBinding(
+            Entry.TextProperty,
+            new Binding(
+                nameof(Text),
+                source: this,
+                mode: BindingMode.TwoWay));
+
+        entry.SetBinding(
+            Entry.PlaceholderProperty,
+            new Binding(nameof(Placeholder), source: this));
+
+        entry.SetBinding(
+            Entry.IsPasswordProperty,
+            new Binding(nameof(IsPassword), source: this));
+
+        entry.SetBinding(
+            Entry.KeyboardProperty,
+            new Binding(nameof(Keyboard), source: this));
+
+        entry.SetBinding(
+            Entry.ReturnTypeProperty,
+            new Binding(nameof(ReturnType), source: this));
+
+        entry.SetDynamicResource(
+            Entry.TextColorProperty,
+            "AvecionTextPrimary");
+
+        entry.SetDynamicResource(
+            Entry.PlaceholderColorProperty,
+            "AvecionTextMuted");
 
         var border = new Border
         {

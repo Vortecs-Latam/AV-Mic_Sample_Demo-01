@@ -1,0 +1,98 @@
+{
+  "sequence": 48,
+  "version_label": "genesis_v048",
+  "status": "manual_gradient_fix_paused_after_bad_patch_attempts",
+  "previous": "genesis_v047",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+  "updated_local_date": "2026-07-09",
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "user_feedback": "Assistant ignored actual repo structure and made assumption-based patches; do not repeat.",
+    "auth_status": "Supabase authentication MVP completed",
+    "ui_direction": "Dual-theme futuristic design system",
+    "theme_status": "Existing theme switching generally works and should not be redesigned right now.",
+    "asset_status": "Approved dark/light assets are integrated; login visuals mostly work but lifecycle inconsistency remains.",
+    "active_problem": "Primary button LinearGradientBrush is visually applied but stays as dark gradient when switching light/dark themes.",
+    "secondary_observation": "Login frame/card visuals appear correctly after logout but may be too transparent on first boot, suggesting login construction/theme lifecycle timing issue.",
+    "important_boundary": "Do not change App.xaml, ThemeService, navigation, auth, or Login.xaml.cs without inspecting the actual current repo and explaining the exact reason."
+  },
+  "what_went_wrong_in_this_thread": [
+    "Attempted active ResourceDictionary swapping for complete LinearGradientBrush resources, but implementation did not match MAUI/repo behavior and introduced compile errors.",
+    "Used ICollection<ResourceDictionary> as if it were indexable in ThemeService, causing CS0021.",
+    "Over-managed merged dictionaries and created unstable App.xaml/ThemeService changes.",
+    "Switched to manual gradient helper approach without tightly matching existing repo namespace/type structure.",
+    "Mixed Microsoft.Maui.ApplicationModel.AppTheme and Mic_Sample_Demo_01.Services.Ui.AppThemeMode, causing CS1503 compile errors in EdgePrimaryButton.cs and Login.xaml.cs.",
+    "Introduced/modified Login.xaml.cs lifecycle/theme event logic without first verifying the actual IThemeService API.",
+    "Created confusion with EdgeBrushFactory namespace/class wrapper and helper placement.",
+    "Result: user reverted changes and lost trust in generated patches."
+  ],
+  "known_working_facts": [
+    "Theme switching itself works in the app.",
+    "Hardcoded LinearGradientBrush directly in EdgePrimaryButton.cs rendered correctly.",
+    "Resource-based LinearGradientBrush via DynamicResource did not reliably update/render as expected.",
+    "DynamicResource inside GradientStop.Color should be avoided.",
+    "The full LinearGradientBrush likely needs to be replaced as an object whenever theme changes.",
+    "Manual gradient approach is acceptable for MVP if done surgically and repo-aligned."
+  ],
+  "current_recommended_direction": {
+    "name": "Manual gradient inside existing EdgePrimaryButton only",
+    "description": "Keep the existing theme system untouched. Make EdgePrimaryButton choose and replace its own complete LinearGradientBrush based on the current app theme using the repo's actual theme API.",
+    "rules": [
+      "No new helper class unless the repo already has the right namespace/folder pattern and the user approves.",
+      "Prefer a self-contained change in EdgePrimaryButton.cs only.",
+      "Use the repo's actual IThemeService/ThemeService property/event names and AppThemeMode type; do not assume.",
+      "Do not use Application.Current.RequestedTheme as the sole truth if ThemeService owns the toggle state.",
+      "If ThemeService has no reliable event, defer live gradient switching and only apply on construction/OnParentSet until the actual API is inspected."
+    ]
+  },
+  "files_to_inspect_first_next_chat": [
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Services/Ui/IThemeService.cs",
+    "Services/Ui/ThemeService.cs",
+    "Services/Ui/AppThemeMode.cs",
+    "Core/Controls/EdgeThemeToggleButton.cs",
+    "Pages/Login.xaml",
+    "Pages/Login.xaml.cs",
+    "Pages/SplashIntroPage.xaml.cs",
+    "App.xaml"
+  ],
+  "do_not_do": [
+    "Do not provide another zip patch before inspecting the fresh current repo state.",
+    "Do not invent ThemeChanged event signatures.",
+    "Do not invent CurrentMode/CurrentTheme property names.",
+    "Do not mix AppTheme and AppThemeMode without explicit conversion based on repo code.",
+    "Do not modify Login.xaml.cs just to fix EdgePrimaryButton unless repo inspection proves Login owns the button lifecycle.",
+    "Do not touch authentication, navigation, Supabase, AppShell, or logout logic.",
+    "Do not attempt ResourceDictionary swapping again for this MVP issue."
+  ],
+  "next_steps": [
+    "Ask user for the freshly reverted/current repo zip or exact current files before changing code.",
+    "Inspect the actual current files listed above.",
+    "Find where ThemeService stores the selected AppThemeMode and whether it raises an event on toggle.",
+    "Patch only EdgePrimaryButton.cs if possible: create dark/light LinearGradientBrush methods and call ApplyThemeGradient using the actual AppThemeMode source.",
+    "Use deliberately different test light gradient (#FFB000 -> #FF5C7A) first to confirm switching, then restore final Avecion light gradient once verified.",
+    "Validate compile before giving final patch if tooling is available; if not, explicitly say build was not run."
+  ],
+  "test_gradient_values": {
+    "dark": {
+      "start": "#8B5CFF",
+      "end": "#00E5FF"
+    },
+    "light_test_only": {
+      "start": "#FFB000",
+      "end": "#FF5C7A"
+    },
+    "light_final_candidate": {
+      "start": "#7A6BFF",
+      "end": "#18C8FF"
+    }
+  },
+  "communication_style_next_chat": [
+    "Acknowledge the failed assumptions plainly.",
+    "Use micro patches only.",
+    "Show exact file names and exact lines/methods being changed.",
+    "Prefer asking for the current repo over relying on stale uploaded repo if user has reverted/edited files locally."
+  ]
+}

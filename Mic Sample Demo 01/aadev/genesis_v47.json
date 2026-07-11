@@ -1,0 +1,148 @@
+{
+  "sequence": 47,
+  "version_label": "genesis_v047",
+  "status": "linear_gradient_button_fix_in_progress",
+  "previous": "genesis_v046",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "timezone": "America/Panama",
+  "updated_local_date": "2026-07-09",
+  "current_truth": {
+    "strict_patch_mode": true,
+    "repository_is_source_of_truth": true,
+    "auth_status": "Supabase authentication MVP completed",
+    "ui_direction": "Dual-theme futuristic design system",
+    "asset_library_status": "MVP complete; approved assets copied into Resources/Images",
+    "current_focus": "Move linear-gradient button fix to a new chat before continuing asset/page integration",
+    "important_learning": [
+      "Reusable EdgeThemeToggleButton was created and validated on Android.",
+      "Theme selection persists across pages through the existing ThemeService and Preferences.",
+      "ParticleField background was integrated into Login and validated on Windows and Android.",
+      "Platform-specific opacity for ParticleField is acceptable when needed.",
+      "Hardcoded LinearGradientBrush directly in EdgePrimaryButton.cs rendered correctly.",
+      "The same gradient did not render when moved into AvecionDesignTokens.xaml and consumed through DynamicResource.",
+      "DynamicResource inside GradientStop.Color is not reliable in MAUI; the entire LinearGradientBrush should be swapped as one resource.",
+      "The likely fix is active theme dictionary management, not nested dynamic gradient stop colors.",
+      "If active theme dictionary management is too complicated, fallback is hardcoding two complete gradients in code and switching based on current theme."
+    ]
+  },
+  "completed_since_v046": [
+    {
+      "item": "Reusable EdgeThemeToggleButton",
+      "status": "working",
+      "notes": "Sun/moon control works; moon visibility fixed by setting black/white icon color explicitly."
+    },
+    {
+      "item": "Theme toggle across pages",
+      "status": "working",
+      "notes": "Use outer root Grid, main content first, EdgeThemeToggleButton last with high ZIndex and InputTransparent=false."
+    },
+    {
+      "item": "Login ParticleField",
+      "status": "working",
+      "notes": "Use one Image as first child of root Grid, InputTransparent=true. Android needed higher opacity than Windows."
+    },
+    {
+      "item": "Primary button gradient diagnosis",
+      "status": "in_progress",
+      "notes": "Hardcoded gradient works; resource-based gradient still failing."
+    }
+  ],
+  "current_sprint": {
+    "id": "sprint_44",
+    "name": "Incremental Visual Integration and Design-System Stabilization",
+    "status": "in_progress",
+    "active_blocker": "EdgePrimaryButton gradient resource/theme wiring"
+  },
+  "working_observations": {
+    "hardcoded_gradient_in_edgeprimarybutton": {
+      "status": "worked",
+      "sample": "Background = new LinearGradientBrush { StartPoint = new Point(0,0), EndPoint = new Point(1,0), GradientStops = { new GradientStop(Color.FromArgb(\"#8B5CFF\"), 0.0f), new GradientStop(Color.FromArgb(\"#00E5FF\"), 1.0f) } };"
+    },
+    "dynamic_resource_gradient": {
+      "status": "not_working_reliably",
+      "line": "SetDynamicResource(BackgroundProperty, \"AvecionPrimaryGradientBrush\");"
+    },
+    "recommended_defensive_edgeprimarybutton_lines": [
+      "BorderWidth = 0;",
+      "BackgroundColor = Colors.Transparent;",
+      "SetDynamicResource(BackgroundProperty, \"AvecionPrimaryGradientBrush\");",
+      "SetDynamicResource(TextColorProperty, \"AvecionPrimaryButtonTextColor\");"
+    ]
+  },
+  "files_to_inspect_first_in_new_chat": [
+    "App.xaml",
+    "Core/Services/Ui/ThemeService.cs",
+    "Core/Services/Ui/IThemeService.cs",
+    "Core/Services/Ui/AppThemeMode.cs",
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Core/Controls/EdgeSecondaryButton.cs",
+    "Core/Controls/EdgeProviderButton.cs",
+    "Resources/Styles/Styles.xaml",
+    "Resources/Styles/AvecionDesignTokens.xaml",
+    "Resources/Styles/AvecionTheme.Dark.xaml",
+    "Resources/Styles/AvecionTheme.Light.xaml"
+  ],
+  "recommended_solution": {
+    "preferred": {
+      "name": "Active theme dictionary swapping",
+      "description": "ThemeService should remove the previous active Avecion theme dictionary and merge only the selected theme dictionary. Then Dark and Light can both define the same key, e.g. AvecionPrimaryGradientBrush, and the active dictionary wins.",
+      "why": "This supports full LinearGradientBrush resources per theme and avoids unreliable nested DynamicResource inside GradientStop.Color."
+    },
+    "fallback": {
+      "name": "Hardcoded dual gradients in code",
+      "description": "Keep two complete LinearGradientBrush instances in EdgePrimaryButton or a helper and switch them when theme changes.",
+      "why": "The hardcoded gradient already rendered correctly, so this can unblock the MVP if dictionary swapping takes too long."
+    }
+  },
+  "resource_rules_discovered": [
+    "Do not use DynamicResource inside GradientStop.Color.",
+    "Do not build gradients from separate dynamic gradient-stop color resources.",
+    "Define the entire LinearGradientBrush as a resource and swap the full brush.",
+    "Theme-specific colors/brushes/gradients belong in AvecionTheme.Dark.xaml and AvecionTheme.Light.xaml.",
+    "AvecionDesignTokens.xaml should own spacing, radius, typography/layout constants, not theme-dependent visuals.",
+    "The global Button style should be neutral: typography/layout only, no BackgroundColor/TextColor/BorderColor for Edge buttons."
+  ],
+  "target_theme_values": {
+    "dark_primary_gradient": {
+      "key": "AvecionPrimaryGradientBrush",
+      "start": "#8B5CFF",
+      "end": "#00E5FF"
+    },
+    "light_primary_gradient": {
+      "key": "AvecionPrimaryGradientBrush",
+      "start": "#6E5CFF",
+      "end": "#00B8E6"
+    },
+    "primary_text": "#FFFFFF"
+  },
+  "next_steps_for_new_chat": [
+    "Inspect the actual repo before patching.",
+    "Check App.xaml merged dictionary order and whether both theme dictionaries are always loaded.",
+    "Check ThemeService: if it only sets Application.Current.UserAppTheme, add active theme dictionary swapping.",
+    "Move full AvecionPrimaryGradientBrush definitions into AvecionTheme.Dark.xaml and AvecionTheme.Light.xaml with same key.",
+    "Remove theme-dependent gradients from AvecionDesignTokens.xaml.",
+    "Clean implicit Button style in Styles.xaml so custom Edge buttons own their visual identity.",
+    "Restore EdgePrimaryButton.cs to DynamicResource once active theme dictionary swapping is verified.",
+    "Validate Windows first, then Android.",
+    "Only then continue to HeroWave/Login or Recording screen integration."
+  ],
+  "validation_checklist": [
+    "Clean build after deleting bin and obj.",
+    "Sign in button shows rich purple/cyan gradient in dark theme.",
+    "Sign in button shows light-theme gradient in light theme.",
+    "Theme toggle changes the button gradient without app restart.",
+    "Button text remains white/readable.",
+    "Secondary/provider buttons are not made transparent by global Button style.",
+    "Windows and Android both preserve the visual result."
+  ],
+  "ui_patch_policy": {
+    "patch_size": "micro",
+    "rules": [
+      "Inspect repository before patching.",
+      "No authentication changes.",
+      "No navigation changes.",
+      "Repository always wins over Genesis.",
+      "Fix design-system resource architecture before continuing page-level polish."
+    ]
+  }
+}
