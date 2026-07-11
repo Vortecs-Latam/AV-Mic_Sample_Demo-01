@@ -1,0 +1,102 @@
+{
+  "sequence": 49,
+  "version_label": "genesis_v049",
+  "previous": "genesis_v048",
+  "updated_local_date": "2026-07-11",
+  "project": "Avecion MAUI Edge DOA Demo",
+
+  "status": "Primary gradient issue solved with manual control.",
+
+  "current_truth": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+
+    "auth_status": "Completed and working.",
+    "theme_toggle_status": "Working correctly.",
+
+    "confirmed_theme_behavior": {
+      "colors": "AppThemeBinding resources correctly switch between Light and Dark.",
+      "linear_gradient": "Complete LinearGradientBrush resources with identical keys do NOT switch correctly when both theme dictionaries are loaded. The last loaded ResourceDictionary always wins."
+    },
+
+    "confirmed_by_testing": [
+      "Light theme gradient replaced with bright Red->Green.",
+      "Dark theme kept original Purple->Cyan.",
+      "Application remained Red->Green regardless of selected theme.",
+      "Restarting the application produced the same result.",
+      "Therefore the last loaded ResourceDictionary owns the resource."
+    ],
+
+    "accepted_solution": {
+      "approach": "Manual gradient selection inside EdgePrimaryButton.",
+      "reason": "Reliable across platforms and isolated to a single control.",
+      "scope": "EdgePrimaryButton.cs only."
+    },
+
+    "theme_architecture": {
+      "keep": [
+        "ThemeService",
+        "App.xaml",
+        "Theme dictionaries",
+        "AppThemeBinding resources"
+      ],
+
+      "do_not_attempt_again": [
+        "DynamicResource complete LinearGradientBrush replacement.",
+        "ResourceDictionary swapping for gradients.",
+        "GradientStop DynamicResource experiments."
+      ]
+    },
+
+    "windows_status": {
+      "double_textfield_border": "Still present while focused.",
+      "priority": "Low.",
+      "android": "Looks correct.",
+      "decision": "Ignore until polishing phase."
+    },
+
+    "login_status": {
+      "remaining_issue": "Login card/frame still appears visually different on first startup versus logout.",
+      "suspected_area": [
+        "SplashIntroPage lifecycle",
+        "Login creation timing",
+        "Theme lifecycle"
+      ],
+      "not_confirmed": true
+    }
+  },
+
+  "lessons_learned": [
+    "The original dark and light gradients were visually too similar to confidently validate switching.",
+    "Using extreme Red->Green testing eliminated perception bias.",
+    "The issue is not user perception but MAUI resource resolution.",
+    "Small controlled experiments were more effective than architectural rewrites."
+  ],
+
+  "files_modified_this_thread": [
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Pages/SplashIntroPage.xaml.cs (experimental only)",
+    "EdgeTextField.cs (Windows investigation only)"
+  ],
+
+  "final_decisions": [
+    "Keep manual gradient selection.",
+    "Restore normal Light theme gradient values inside XAML even though EdgePrimaryButton no longer consumes them.",
+    "Do not redesign ThemeService.",
+    "Do not redesign App.xaml."
+  ],
+
+  "next_priority": [
+    "Investigate login card lifecycle difference.",
+    "Continue UI polish.",
+    "Replace remaining obsolete Frame controls with Border where appropriate.",
+    "Continue polishing remaining pages."
+  ],
+
+  "communication_rules": [
+    "Inspect repository first.",
+    "Provide micro-patches.",
+    "One subsystem at a time.",
+    "Preserve existing architecture unless evidence proves otherwise."
+  ]
+}
