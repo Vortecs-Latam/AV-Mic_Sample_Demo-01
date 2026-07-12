@@ -36,4 +36,13 @@
     <Thickness x:Key="AvecionPagePadding">20</Thickness>
     <Thickness x:Key="AvecionCardPadding">16</Thickness>
     <Thickness x:Key="AvecionInputPadding">14,10</Thickness>
+
+    <!-- Login presentation tokens. Kept separate from generic cards. -->
+    <sys:Double x:Key="AvecionLoginCardMaxWidth">400</sys:Double>
+    <sys:Double x:Key="AvecionLoginCardRadius">24</sys:Double>
+    <sys:Double x:Key="AvecionLoginCardStroke">1</sys:Double>
+    <sys:Double x:Key="AvecionLoginCardShadowOpacity">0.22</sys:Double>
+    <sys:Double x:Key="AvecionLoginCardShadowRadius">28</sys:Double>
+    <sys:Double x:Key="AvecionLoginCardShadowOffsetY">10</sys:Double>
+    <Thickness x:Key="AvecionLoginCardPadding">24,28</Thickness>
 </ResourceDictionary>

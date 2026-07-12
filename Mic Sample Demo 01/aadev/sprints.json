@@ -2,323 +2,229 @@
   "project": {
     "name": "Avecion MAUI Edge DOA Demo",
     "file": "sprints.json",
-    "timestamp_local": "2026-07-05T00:00:00",
-    "timezone": "America/Panama"
+    "timestamp_local": "2026-07-11T20:00:00",
+    "timezone": "America/Panama",
+    "repository_is_source_of_truth": true,
+    "has_dashboard": false
+  },
+  "roadmap_correction": {
+    "removed_assumption": "Dashboard redesign",
+    "reason": "The repository contains no dashboard. MainPage is the real operational capture, diagnostics, processing, and backend-submission screen.",
+    "replacement": "Main Capture Experience Modernization"
   },
   "sprints": [
     {
       "id": "sprint_40",
       "name": "Mock Login Navigation Stabilization",
       "status": "completed",
-      "goal": "Stabilize the mock-auth login, logout, and relogin lifecycle before activating Supabase authentication.",
+      "goal": "Stabilize login, logout, and relogin lifecycle before production authentication.",
       "achievements": [
-        "Verified auth provider was not the cause of the original stuck login issue.",
-        "Confirmed login authentication completed successfully before navigation.",
         "Centralized root-page switching through NavigationService.",
-        "Identified Windows Window.Page assignment did not reliably replace the root page.",
-        "Added Windows-specific fallback using OpenWindow and CloseWindow.",
-        "Confirmed Login -> AppShell transition works.",
-        "Added signed-in user display to AppShell flyout.",
-        "Added logout MenuItem to AppShell.",
-        "Connected logout to AuthService.SignOutAsync.",
-        "Connected logout navigation to NavigationService.NavigateToLogin.",
-        "Identified blank screen after second login as visual page singleton reuse.",
-        "Changed MainPage lifetime from singleton to transient.",
-        "Changed DiagnosticsSettingsPage lifetime from singleton to transient.",
-        "Confirmed Login User A -> Logout -> Login User B works."
-      ],
-      "files_modified": [
-        "Services/Navigation/NavigationService.cs",
-        "Pages/SplashIntroPage.xaml.cs",
-        "MauiProgram.cs",
-        "Services/Auth/AuthService.cs",
-        "Services/Auth/Providers/MockAuthProvider.cs",
-        "AppShell.xaml",
-        "AppShell.xaml.cs"
-      ],
-      "validation_completed": [
-        "Mock email login succeeds.",
-        "Login transitions to AppShell.",
-        "User information appears in AppShell flyout.",
-        "Logout returns to Login.",
-        "Second login after logout works.",
-        "Different mock user can log in after logout."
+        "Added Windows-specific navigation fallback.",
+        "Added signed-in user display and logout.",
+        "Changed MainPage and DiagnosticsSettingsPage to transient lifetimes.",
+        "Validated repeated login/logout with different users."
       ]
     },
     {
       "id": "sprint_41",
       "name": "Supabase Login Activation",
       "status": "completed",
-      "goal": "Replace the mock authentication provider with the production Supabase provider while preserving the authentication architecture.",
+      "goal": "Activate production authentication while preserving provider and navigation abstractions.",
       "achievements": [
-        "Integrated Supabase authentication provider.",
-        "Preserved provider abstraction.",
-        "Maintained centralized navigation architecture.",
-        "Validated live email/password authentication.",
-        "Validated authenticated session persistence.",
-        "Validated splash automatic session restoration.",
-        "Implemented cross-platform OAuth callback pipeline.",
+        "Integrated Supabase authentication.",
+        "Validated email/password authentication.",
+        "Validated session persistence and splash restoration.",
         "Validated Google OAuth on Android.",
         "Validated X/Twitter OAuth on Android.",
-        "Confirmed Supabase user creation.",
-        "Confirmed email authentication flow.",
-        "Maintained AuthService ownership of session lifecycle.",
-        "Maintained INavigationService ownership of navigation."
+        "Preserved AuthService and NavigationService ownership boundaries."
       ]
     },
     {
       "id": "sprint_42",
       "name": "Design System Foundation",
       "status": "completed",
-      "goal": "Create the reusable theme foundation for Avecion dark and light futuristic UI modes.",
-      "deliverables": [
-        "Create dark theme ResourceDictionary.",
-        "Create light theme ResourceDictionary.",
-        "Create shared typography resources.",
-        "Create shared color tokens.",
-        "Create gradient resources.",
-        "Create spacing resources.",
-        "Create corner radius resources.",
-        "Create border and shadow resources.",
-        "Prepare runtime theme switching architecture."
-      ],
-      "definition_of_done": [
-        "Theme resources are centralized.",
-        "Dark and light palettes are both declared.",
-        "Pages can consume theme resources without hardcoded colors.",
-        "No authentication, navigation, or service logic is changed."
+      "goal": "Create the reusable dual-theme Avecion visual foundation.",
+      "achievements": [
+        "Created dark and light theme dictionaries.",
+        "Created shared design tokens.",
+        "Created typography, spacing, color, radius, border, and shadow resources.",
+        "Implemented persistent runtime theme switching."
       ]
     },
     {
       "id": "sprint_43",
       "name": "Shared Controls Library",
       "status": "completed",
-      "goal": "Create and validate the reusable futuristic UI control library.",
+      "goal": "Create and validate reusable Edge controls.",
       "achievements": [
-        "Validated EdgeCard.",
-        "Validated EdgePrimaryButton.",
-        "Validated EdgeSecondaryButton.",
-        "Validated EdgeProviderButton functional behavior.",
-        "Created Edge Controls Showcase page.",
-        "Verified controls compile on Windows and Android.",
-        "Verified controls integrate successfully into the real Login page.",
-        "Verified DynamicResource usage inside Login.",
-        "Established micro-step validation methodology for UI modernization."
-      ],
-      "lessons_learned": [
-        "Large Login.xaml rewrites caused runtime failures despite compiling.",
-        "Incremental manual migration is significantly safer.",
-        "Theme infrastructure is stable.",
-        "Authentication layer remained untouched."
-      ],
-      "next_sprint": "sprint_44"
+        "Created and validated EdgeCard.",
+        "Created and validated EdgePrimaryButton.",
+        "Created and validated EdgeSecondaryButton.",
+        "Created and validated EdgeProviderButton.",
+        "Created EdgeTextField and EdgePasswordField.",
+        "Created EdgeDivider, EdgeStatusChip, EdgeSectionHeader, EdgePageHeader, and theme-toggle controls.",
+        "Established incremental UI migration methodology."
+      ]
     },
     {
       "id": "sprint_44",
       "name": "Visual Asset Integration",
-      "status": "planned",
-      "goal": "Add and organize visual assets for both dark and light futuristic themes.",
-      "deliverables": [
-        "Add dark hero wave asset.",
-        "Add light hero wave asset.",
-        "Add dark radar asset.",
-        "Add light radar asset.",
-        "Add dark waveform asset.",
-        "Add light waveform asset.",
-        "Add provider logo assets.",
-        "Organize images under Resources/Images.",
-        "Reference assets through centralized theme resources where practical."
-      ],
-      "definition_of_done": [
-        "Required UI assets are available in the MAUI project.",
-        "Assets are named consistently.",
-        "Assets can be consumed by Login and Dashboard redesigns."
+      "status": "completed",
+      "goal": "Create, organize, and integrate the selected dual-theme visual assets.",
+      "achievements": [
+        "Integrated dark and light particle fields.",
+        "Integrated dark and light wave layers.",
+        "Integrated dark and light microphone halos.",
+        "Integrated idle and completed card backgrounds.",
+        "Added Google and X provider-logo assets.",
+        "Skipped neural-network and hex-grid assets because they did not serve the application."
       ]
     },
     {
       "id": "sprint_45",
       "name": "Login Experience Redesign",
-      "status": "planned",
-      "goal": "Rebuild the Login page using the shared design system and dual-theme resources.",
-      "deliverables": [
-        "Apply hero artwork.",
-        "Apply modern logo layout.",
-        "Apply themed typography.",
-        "Apply modern input fields.",
-        "Apply gradient sign-in button.",
-        "Apply provider buttons.",
-        "Improve spacing and hierarchy.",
-        "Validate mobile, tablet, and desktop layouts."
+      "status": "completed",
+      "goal": "Modernize Login using the shared design system without changing authentication behavior.",
+      "achievements": [
+        "Applied themed background and visual assets.",
+        "Applied modern logo and heading hierarchy.",
+        "Applied modern email and password controls.",
+        "Applied manually theme-selected primary gradient.",
+        "Applied provider buttons and Android-visible provider logos.",
+        "Added a login-specific elevated card.",
+        "Improved spacing and control alignment.",
+        "Added a mobile-safe ScrollView layout.",
+        "Validated Android as the primary demo platform."
+      ],
+      "known_deferred_items": [
+        "Windows focused text-field double-border effect.",
+        "Windows provider logos may reserve space without rendering.",
+        "Further login spacing changes require real feedback."
       ],
       "definition_of_done": [
-        "Login page matches the new Avecion visual language.",
-        "Login page works in both dark and light themes.",
-        "Existing authentication behavior remains unchanged."
+        "Login matches the Avecion visual language.",
+        "Dark and light themes work.",
+        "Authentication behavior remains unchanged.",
+        "Android login is demo-ready."
       ]
     },
     {
       "id": "sprint_46",
-      "name": "Dashboard Redesign",
-      "status": "planned",
-      "goal": "Rebuild the Home/Main dashboard using the shared design system and dual-theme resources.",
-      "deliverables": [
-        "Modern header.",
-        "Status card.",
-        "Radar visual card.",
-        "Recording waveform card.",
-        "Quick action rows.",
-        "Replay card.",
-        "Bottom navigation styling.",
-        "Notification icon placeholder."
+      "name": "Main Capture Experience Modernization",
+      "status": "current",
+      "goal": "Modernize the real MainPage capture, diagnostics, processing, and backend-submission workflow using the shared design system.",
+      "scope_guardrails": [
+        "Do not create a dashboard.",
+        "Do not change audio capture logic.",
+        "Do not change processing logic.",
+        "Do not change backend submission logic.",
+        "Do not rename existing x:Name values or event handlers unless strictly necessary.",
+        "Migrate incrementally and validate after each micro-patch."
+      ],
+      "planned_deliverables": [
+        "Replace page-local legacy colors with shared theme resources.",
+        "Modernize the page header and explanatory text.",
+        "Modernize the capture-status card.",
+        "Apply Edge controls to Start, Cancel, Voice Filtering, and Submit actions where behavior permits.",
+        "Integrate the microphone halo into the recording state.",
+        "Polish the waveform container and progress presentation.",
+        "Modernize the backend-response card.",
+        "Modernize session, pipeline, backend, and log diagnostic cards.",
+        "Replace remaining obsolete Frame usage with Border where present.",
+        "Validate dark and light themes on Android."
       ],
       "definition_of_done": [
-        "Dashboard matches the new Avecion visual language.",
-        "Dashboard works in both dark and light themes.",
-        "Existing app navigation remains unchanged."
+        "MainPage visually matches the login and shared Avecion design system.",
+        "The complete capture-to-backend workflow still works.",
+        "All existing diagnostics remain available.",
+        "No dashboard concepts are introduced.",
+        "Android validation passes."
       ]
     },
     {
       "id": "sprint_47",
-      "name": "Diagnostics Experience",
+      "name": "Diagnostics Settings Modernization",
       "status": "planned",
-      "goal": "Modernize the diagnostics workflow screens and recording states.",
-      "deliverables": [
-        "Diagnostics recording view.",
-        "Processing view.",
-        "Results view.",
-        "Live waveform presentation.",
-        "Progress indicators.",
-        "Diagnostics result cards."
+      "goal": "Migrate DiagnosticsSettingsPage from hardcoded legacy styling to the shared dual-theme design system.",
+      "planned_deliverables": [
+        "Apply themed page background and header.",
+        "Replace hardcoded colors with theme resources.",
+        "Modernize the visibility-options card.",
+        "Improve checkbox row spacing and touch targets.",
+        "Preserve all visibility-setting behavior.",
+        "Validate navigation and persistence."
       ],
       "definition_of_done": [
-        "Diagnostics screens use shared controls.",
-        "Diagnostics screens support both themes.",
-        "Existing diagnostics logic remains unchanged."
+        "DiagnosticsSettingsPage matches the Avecion visual language.",
+        "All existing settings continue to work.",
+        "Dark and light themes render correctly."
       ]
     },
     {
       "id": "sprint_48",
-      "name": "History and Replay",
+      "name": "Operational States and Microinteractions",
       "status": "planned",
-      "goal": "Modernize playback, history, and event marker experiences.",
-      "deliverables": [
-        "Replay player layout.",
-        "Event marker chips.",
-        "History list cards.",
-        "Search affordance.",
-        "Filter affordance.",
-        "Status indicators for completed, uploading, and failed samples."
+      "goal": "Polish the visual transitions between idle, recording, processing, submitting, success, cancellation, and error states.",
+      "planned_deliverables": [
+        "Button pressed-state polish.",
+        "Recording-state halo behavior.",
+        "Progress and activity transitions.",
+        "Status-chip transitions.",
+        "Backend-response reveal transition.",
+        "Graceful reduced-motion behavior."
       ],
       "definition_of_done": [
-        "Replay and history screens use the shared design language.",
-        "Replay and history screens support both themes."
+        "Motion improves clarity without changing workflow behavior.",
+        "Animations remain responsive and optional."
       ]
     },
     {
       "id": "sprint_49",
-      "name": "Settings and Profile",
+      "name": "Cross-Platform UX Validation",
       "status": "planned",
-      "goal": "Modernize configuration pages and expose theme selection.",
-      "deliverables": [
-        "Theme selector.",
-        "Account section.",
-        "Provider management section.",
-        "Diagnostics settings section.",
-        "Audio settings section.",
-        "About section."
+      "goal": "Validate and document Android-primary and Windows-secondary visual behavior.",
+      "planned_deliverables": [
+        "Android phone validation.",
+        "Small-screen and tall-screen layout validation.",
+        "Windows visual review.",
+        "Focused text-field border investigation.",
+        "Provider-logo Windows investigation if still valuable.",
+        "High-DPI asset review.",
+        "Theme-switch regression validation."
       ],
       "definition_of_done": [
-        "User can select dark, light, or system theme.",
-        "Settings page matches the new design system."
+        "Android remains demo-ready.",
+        "Windows limitations are either corrected or explicitly documented.",
+        "No platform fix destabilizes the primary Android experience."
       ]
     },
     {
       "id": "sprint_50",
-      "name": "Motion and Microinteractions",
-      "status": "planned",
-      "goal": "Add refined animations and UI polish.",
-      "deliverables": [
-        "Card entrance animations.",
-        "Button press animations.",
-        "Loading animations.",
-        "Status transitions.",
-        "Radar animation candidate.",
-        "Waveform animation candidate.",
-        "Skeleton loading candidate."
-      ],
-      "definition_of_done": [
-        "Animations improve perceived quality without hurting responsiveness.",
-        "Animations are optional or gracefully degradable."
-      ]
-    },
-    {
-      "id": "sprint_51",
-      "name": "Cross-Platform UX Validation",
-      "status": "planned",
-      "goal": "Validate visual consistency across supported platforms.",
-      "deliverables": [
-        "Android validation.",
-        "Windows validation.",
-        "Responsive layout review.",
-        "High-DPI asset review.",
-        "Font rendering review.",
-        "Navigation consistency review."
-      ],
-      "definition_of_done": [
-        "UI remains usable and consistent on Android and Windows.",
-        "Known platform-specific issues are documented."
-      ]
-    },
-    {
-      "id": "sprint_52",
       "name": "UI Production Readiness",
       "status": "planned",
-      "goal": "Finalize the dual-theme UI system for demos and production readiness.",
-      "deliverables": [
-        "Accessibility review.",
-        "Color contrast review.",
+      "goal": "Finalize the implemented application screens for demos and production-oriented review.",
+      "planned_deliverables": [
+        "Accessibility and touch-target review.",
+        "Color-contrast review.",
         "Performance review.",
-        "Image optimization.",
-        "Resource cleanup.",
-        "Theme cleanup.",
-        "Design documentation."
+        "Asset optimization.",
+        "Resource and experimental-code cleanup.",
+        "Design-system documentation.",
+        "Final demo flow validation from splash through backend response."
       ],
       "definition_of_done": [
-        "Dual-theme support is complete.",
-        "Design system is reusable.",
-        "UI is demo-ready.",
-        "No obsolete experimental UI resources remain."
+        "Implemented screens use a coherent reusable design system.",
+        "The core demo flow is stable.",
+        "Known limitations are documented.",
+        "No obsolete experimental resources remain."
       ]
     }
   ],
   "current_sprint": {
-    "id": "sprint_44",
-    "name": "Visual Asset Integration",
-    "status": "planned",
-    "goal": "Add and organize visual assets for both dark and light futuristic themes.",
-    "deliverables": [
-      "EdgeTextField",
-      "EdgePasswordField",
-      "EdgeStatusChip",
-      "EdgeDivider",
-      "EdgeSectionHeader",
-      "EdgeBottomNavigation",
-      "EdgeToolbar",
-      "EdgePageHeader",
-      "Add dark hero wave asset.",
-      "Add light hero wave asset.",
-      "Add dark radar asset.",
-      "Add light radar asset.",
-      "Add dark waveform asset.",
-      "Add light waveform asset.",
-      "Add provider logo assets.",
-      "Organize images under Resources/Images.",
-      "Reference assets through centralized theme resources where practical."
-    ],
-    "definition_of_done": [
-      "Required UI assets are available in the MAUI project.",
-      "Assets are named consistently.",
-      "Assets can be consumed by Login and Dashboard redesigns."
-    ]
+    "id": "sprint_46",
+    "name": "Main Capture Experience Modernization",
+    "status": "current",
+    "first_step": "Inspect MainPage.xaml and MainPage.xaml.cs together, identify the smallest visual-only migration unit, and provide complete updated/new files without changing workflow logic."
   }
 }

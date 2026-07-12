@@ -11,72 +11,99 @@
 
     <Grid>
         <Image
-        Source="{AppThemeBinding Light=ligth_particle_field.png, Dark=dark_particle_field.png}"
-        Aspect="AspectFill"
-        InputTransparent="True">
-        <Image.Opacity>
-            <OnPlatform x:TypeArguments="x:Double">
-                <On Platform="Android" Value="0.45" />
-                <On Platform="WinUI" Value="0.25" />
-                <On Platform="iOS" Value="0.30" />
-            </OnPlatform>
-        </Image.Opacity>
+            Source="{AppThemeBinding Light=ligth_particle_field.png, Dark=dark_particle_field.png}"
+            Aspect="AspectFill"
+            InputTransparent="True">
+            <Image.Opacity>
+                <OnPlatform x:TypeArguments="x:Double">
+                    <On Platform="Android" Value="0.45" />
+                    <On Platform="WinUI" Value="0.25" />
+                    <On Platform="iOS" Value="0.30" />
+                </OnPlatform>
+            </Image.Opacity>
         </Image>
+
         <controls:EdgeThemeToggleButton
-        HorizontalOptions="End"
-        VerticalOptions="Start"
-        Margin="16"
-        ZIndex="99"
-        InputTransparent="False" />
-        <controls:EdgeCard
-            Margin="24"
-            VerticalOptions="Center"
-            HorizontalOptions="Center">
+            Margin="16"
+            HorizontalOptions="End"
+            VerticalOptions="Start"
+            InputTransparent="False"
+            ZIndex="99" />
 
-            <Grid Padding="24">
-                <VerticalStackLayout
-                    VerticalOptions="Center"
-                    HorizontalOptions="Center"
-                    Spacing="16"
-                    WidthRequest="320">
+        <ScrollView
+            Margin="20,72,20,24"
+            VerticalScrollBarVisibility="Never">
 
-                    <controls:EdgePageHeader
-                        Title="Avecion Login" />
+            <Grid
+                MinimumHeightRequest="620"
+                VerticalOptions="Center">
 
-                    <controls:EdgeTextField
-                        x:Name="EmailEntry"
-                        Placeholder="Email"
-                        Keyboard="Email" />
+                <controls:EdgeLoginCard>
+                    <VerticalStackLayout Spacing="0">
 
-                    <controls:EdgePasswordField
-                        x:Name="PasswordEntry"
-                        Placeholder="Password" />
+                        <!-- Small visual anchor that gives the card a branded top edge. -->
+                        <Border
+                            WidthRequest="52"
+                            HeightRequest="4"
+                            Margin="0,0,0,20"
+                            HorizontalOptions="Center"
+                            StrokeThickness="0"
+                            Background="{DynamicResource AvecionAccentBlueBrush}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="2" />
+                            </Border.StrokeShape>
+                        </Border>
 
-                    <controls:EdgePrimaryButton
-                        x:Name="EmailSignInButton"
-                        Text="Sign in"
-                        Clicked="OnSignInClicked" />
+                        <controls:EdgePageHeader
+                            Title="Welcome back"
+                            Subtitle="Sign in to continue to Avecion"
+                            Margin="0,0,0,26" />
 
-                    <controls:EdgeDivider Text="or" />
+                        <VerticalStackLayout Spacing="14">
+                            <controls:EdgeTextField
+                                x:Name="EmailEntry"
+                                Placeholder="Email"
+                                Keyboard="Email"
+                                ReturnType="Next" />
 
-                    <controls:EdgeProviderButton
-                        x:Name="GoogleSignInButton"
-                        Text="Continue with Google"
-                        ProviderIconSource="google_logo.svg"
-                        Clicked="OnGoogleSignInClicked" />
+                            <controls:EdgePasswordField
+                                x:Name="PasswordEntry"
+                                Placeholder="Password"
+                                ReturnType="Go" />
+                        </VerticalStackLayout>
 
-                    <controls:EdgeProviderButton
-                        x:Name="TwitterXSignInButton"
-                        Text="Continue with X"
-                        ProviderIconSource="{AppThemeBinding Light=x_logo_light.svg, Dark=x_logo_dark.svg}"
-                        Clicked="OnTwitterXSignInClicked" />
+                        <controls:EdgePrimaryButton
+                            x:Name="EmailSignInButton"
+                            Text="Sign in"
+                            Margin="8,22,8,0"
+                            Clicked="OnSignInClicked" />
 
-                    <controls:EdgeStatusChip
-                        x:Name="LoginStatusChip"
-                        HorizontalOptions="Center" />
+                        <controls:EdgeDivider
+                            Text="or continue with"
+                            Margin="8,24,8,20" />
 
-                </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="12">
+                            <controls:EdgeProviderButton
+                                x:Name="GoogleSignInButton"
+                                Text="Continue with Google"
+                                ProviderIconSource="google_logo.svg"
+                                Clicked="OnGoogleSignInClicked" />
+
+                            <controls:EdgeProviderButton
+                                x:Name="TwitterXSignInButton"
+                                Text="Continue with X"
+                                ProviderIconSource="{AppThemeBinding Light=x_logo_light.svg, Dark=x_logo_dark.svg}"
+                                Clicked="OnTwitterXSignInClicked" />
+                        </VerticalStackLayout>
+
+                        <controls:EdgeStatusChip
+                            x:Name="LoginStatusChip"
+                            Margin="0,18,0,0"
+                            HorizontalOptions="Center" />
+
+                    </VerticalStackLayout>
+                </controls:EdgeLoginCard>
             </Grid>
-        </controls:EdgeCard>
+        </ScrollView>
     </Grid>
 </ContentPage>

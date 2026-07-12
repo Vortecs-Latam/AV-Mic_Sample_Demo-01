@@ -1,0 +1,150 @@
+{
+  "sequence": 50,
+  "version_label": "genesis_v050",
+  "previous": "genesis_v049",
+  "updated_local_date": "2026-07-11",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "status": "Login experience reached demo quality. Next work moves to the actual MainPage capture and diagnostics workflow.",
+  "current_truth": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+    "application_structure": {
+      "has_dashboard": false,
+      "clarification": "The application has no dashboard screen. MainPage is the operational audio capture, local diagnostics, processing, and backend-submission workflow.",
+      "real_pages": [
+        "Pages/SplashIntroPage.xaml",
+        "Pages/Login.xaml",
+        "Pages/MainPage.xaml",
+        "Pages/DiagnosticsSettingsPage.xaml",
+        "Pages/EdgeControlsShowcasePage.cs"
+      ]
+    },
+    "auth_status": {
+      "overall": "Completed and working.",
+      "email_password": "Working.",
+      "google_oauth_android": "Working.",
+      "x_twitter_oauth_android": "Working.",
+      "session_restore": "Working.",
+      "logout_and_relogin": "Working."
+    },
+    "theme_status": {
+      "theme_toggle": "Working correctly.",
+      "colors": "AppThemeBinding resources correctly switch between Light and Dark.",
+      "linear_gradient": "Complete LinearGradientBrush resources with identical keys do not switch reliably when both theme dictionaries are loaded.",
+      "accepted_solution": "EdgePrimaryButton manually selects the correct complete gradient for the active theme.",
+      "architecture_to_keep": [
+        "ThemeService",
+        "App.xaml",
+        "AvecionTheme.Dark.xaml",
+        "AvecionTheme.Light.xaml",
+        "AppThemeBinding resources",
+        "Manual primary-gradient selection inside EdgePrimaryButton"
+      ],
+      "do_not_attempt_again": [
+        "DynamicResource replacement of a complete LinearGradientBrush",
+        "ResourceDictionary swapping solely to change gradients",
+        "GradientStop DynamicResource experiments"
+      ]
+    },
+    "login_status": {
+      "state": "Demo quality and accepted for now.",
+      "completed": [
+        "Modern dark and light themed composition",
+        "Login-specific elevated card",
+        "Improved spacing and visual hierarchy",
+        "Modern email and password controls",
+        "Gradient primary sign-in button",
+        "Google and X provider buttons",
+        "Provider logos working on Android",
+        "Consistent horizontal control inset",
+        "Scrollable mobile-safe layout",
+        "Particle and supporting visual assets"
+      ],
+      "decision": "Do not chase further perfection without stakeholder or usability feedback.",
+      "revisit_only_if": [
+        "A stakeholder identifies a specific visual issue",
+        "A user has difficulty completing login",
+        "A global design-system adjustment affects the page",
+        "Cross-platform production polish requires it"
+      ]
+    },
+    "platform_status": {
+      "android": {
+        "priority": "Primary",
+        "login_visuals": "Working and accepted.",
+        "provider_logos": "Visible and working."
+      },
+      "windows": {
+        "priority": "Secondary",
+        "known_issues": [
+          "Focused text fields may show a double-border effect.",
+          "Provider-button image space is reserved but provider logos may not render."
+        ],
+        "decision": "Keep the simpler Android-working provider-button implementation and defer Windows-only fixes to cross-platform polish."
+      }
+    },
+    "main_page_status": {
+      "role": "Primary operational screen for audio capture and diagnostics.",
+      "current_visual_state": "Functional but still uses legacy/local page styles and several hardcoded colors.",
+      "existing_workflow": [
+        "Audio capture start and cancel",
+        "Recording level waveform",
+        "Recording progress",
+        "Voice filtering / local processing",
+        "Backend submission",
+        "Backend response display",
+        "Session, pipeline, backend, and log diagnostics"
+      ],
+      "next_design_target": "Modernize MainPage without changing capture, processing, diagnostics, or backend logic."
+    },
+    "diagnostics_settings_status": {
+      "state": "Functional legacy visual implementation.",
+      "next_after_main_page": "Migrate to the shared Avecion design system and dual-theme resources."
+    }
+  },
+  "files_modified_since_genesis_v049": [
+    "Core/Controls/EdgeProviderButton.cs",
+    "Core/Controls/EdgeLoginCard.cs",
+    "Core/Controls/EdgeTextField.cs",
+    "Core/Controls/EdgePasswordField.cs",
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Pages/Login.xaml",
+    "Resources/Styles/AvecionDesignTokens.xaml",
+    "Resources/Images/google_logo.png",
+    "Resources/Images/x_logo_dark.png",
+    "Resources/Images/x_logo_light.png"
+  ],
+  "decisions": [
+    "Login is accepted as demo-ready.",
+    "Do not compress or mathematically optimize login spacing merely to follow the golden ratio.",
+    "Whitespace and hierarchy are intentional design features.",
+    "No dashboard will be invented or added to the roadmap.",
+    "The actual next screen is MainPage, which contains the core capture and diagnostics workflow.",
+    "Preserve all authentication, audio, processing, backend, and navigation behavior while modernizing visuals.",
+    "Android remains the primary demo platform.",
+    "Windows-only visual quirks are deferred unless they block development or demos."
+  ],
+  "lessons_learned": [
+    "Repository inspection must precede roadmap or implementation recommendations.",
+    "The application structure must not be inferred from generic product-design patterns.",
+    "Good-enough, validated UI is preferable to endless polishing.",
+    "Platform-specific renderer issues should not trigger unnecessary architectural rewrites when the primary platform works.",
+    "Small controlled patches remain safer than broad rewrites."
+  ],
+  "next_priority": [
+    "Modernize MainPage as the actual core capture experience.",
+    "Preserve all current MainPage names, handlers, and workflow logic.",
+    "Replace legacy page-local styling with shared Edge controls and theme resources incrementally.",
+    "Modernize DiagnosticsSettingsPage after MainPage.",
+    "Perform Android-first validation after every micro-patch."
+  ],
+  "communication_rules": [
+    "Inspect the latest repository first.",
+    "Treat the repository as the source of truth.",
+    "Provide micro-patches.",
+    "Change one subsystem at a time.",
+    "Provide complete updated or new files, not disconnected snippets, when requested.",
+    "Preserve existing architecture and behavior unless evidence proves a change is necessary.",
+    "Do not invent screens or workflows that are not in the repository."
+  ]
+}
