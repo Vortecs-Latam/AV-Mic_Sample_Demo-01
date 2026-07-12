@@ -11,6 +11,7 @@ public sealed class EdgePrimaryButton : Button
 
     public EdgePrimaryButton()
     {
+        Margin = GetThicknessResource("AvecionControlHorizontalMargin", new Thickness(8, 0));
         HeightRequest = GetDoubleResource("AvecionButtonHeight", 52);
         CornerRadius = (int)GetDoubleResource("AvecionRadiusMd", 12);
         Padding = GetThicknessResource("AvecionButtonPadding", new Thickness(18, 0));

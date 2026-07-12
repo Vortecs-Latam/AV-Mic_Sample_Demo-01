@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
 
 namespace Mic_Sample_Demo_01.Controls;
 
@@ -27,7 +28,31 @@ public sealed class EdgeProviderButton : EdgeSecondaryButton
     private string? _normalText;
 
     public EdgeProviderButton()
-    { 
+    {
+        HorizontalOptions = LayoutOptions.Fill;
+        Margin = new Thickness(10, 0);
+        HeightRequest = 54;
+        FontSize = 15;
+        BorderWidth = 1;
+        Padding = new Thickness(18, 0);
+        ContentLayout = new Button.ButtonContentLayout(
+            Button.ButtonContentLayout.ImagePosition.Left,
+            12);
+
+        this.SetAppThemeColor(
+            BackgroundColorProperty,
+            Color.FromArgb("#EEF4FF"),
+            Color.FromArgb("#18213A"));
+
+        this.SetAppThemeColor(
+            BorderColorProperty,
+            Color.FromArgb("#C9D7F0"),
+            Color.FromArgb("#35405F"));
+
+        this.SetAppThemeColor(
+            TextColorProperty,
+            Color.FromArgb("#172033"),
+            Colors.White);
     }
 
     public ImageSource? ProviderIconSource
@@ -60,22 +85,18 @@ public sealed class EdgeProviderButton : EdgeSecondaryButton
 
     private static void OnProviderIconSourceChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        if (bindable is not EdgeProviderButton button)
+        if (bindable is EdgeProviderButton button)
         {
-            return;
+            button.ImageSource = newValue as ImageSource;
         }
-
-        button.ImageSource = newValue as ImageSource;
     }
 
     private static void OnIsLoadingChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        if (bindable is not EdgeProviderButton button)
+        if (bindable is EdgeProviderButton button)
         {
-            return;
+            button.UpdateLoadingState();
         }
-
-        button.UpdateLoadingState();
     }
 
     private void UpdateLoadingState()

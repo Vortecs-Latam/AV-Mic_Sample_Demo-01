@@ -62,11 +62,13 @@
                     <controls:EdgeProviderButton
                         x:Name="GoogleSignInButton"
                         Text="Continue with Google"
+                        ProviderIconSource="google_logo.svg"
                         Clicked="OnGoogleSignInClicked" />
 
                     <controls:EdgeProviderButton
                         x:Name="TwitterXSignInButton"
-                        Text="Continue with X / Twitter"
+                        Text="Continue with X"
+                        ProviderIconSource="{AppThemeBinding Light=x_logo_light.svg, Dark=x_logo_dark.svg}"
                         Clicked="OnTwitterXSignInClicked" />
 
                     <controls:EdgeStatusChip

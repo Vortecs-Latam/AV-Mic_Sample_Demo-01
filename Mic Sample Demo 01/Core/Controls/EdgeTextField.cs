@@ -39,7 +39,7 @@ public class EdgeTextField : ContentView
     public EdgeTextField()
     {
         HeightRequest = 52;
-
+        Margin = new Thickness(8, 0);
         var entry = new Entry
         {
             BackgroundColor = Colors.Transparent,
