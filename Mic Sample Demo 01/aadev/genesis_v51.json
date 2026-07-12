@@ -1,0 +1,760 @@
+
+ayer 20:56
+
+genesis_v050(1).json
+Archivo
+
+sprints(1).json
+Archivo
+
+AV-Mic_Sample_Demo-01-ModernUI (7).zip
+Archivo Zip
+ok, whats the next 2dos, my guess its the recording screen
+
+hoy 14:44
+hoy 17:14
+Ha pensado durante 53s
+Yes—this is a much better interaction for the top recording area.
+
+I changed it so both buttons occupy the same full-width position, but only one is visible at a time:
+
+Idle state: Record
+
+Recording state: Cancel
+
+After cancellation or completion: Record returns
+
+The Cancel button is now a solid red action, which makes sense because it is only shown during an active recording. It no longer competes visually with the Record button.
+
+Only two files changed:
+
+Pages/MainPage.xaml
+
+Pages/MainPage.xaml.cs
+
+The code-behind change is limited to the existing SetSessionUiState(bool isRunning) method:
+
+StartBtn.IsVisible = !isRunning;
+StopBtn.IsVisible = isRunning;
+No new helper methods, controls, lifecycle overrides, animations, or state systems were added.
+
+
+Individual files:
+
+
+
+The XAML passed XML validation, and the existing names and handlers remain unchanged.
+
+
+ok that works and looks good for the record/cancel button functionality
+
+Excellent. I actually think this is better than the original plan.
+
+From a UX perspective:
+
+✅ There is now one obvious primary action.
+
+✅ The user never has to decide between "Start" and "Cancel" at the same time.
+
+✅ The red Cancel only appears when it is meaningful.
+
+✅ The top of the screen becomes much cleaner.
+
+✅ It matches the storyboard much more closely.
+
+This is one of those changes that improves both aesthetics and usability.
+
+What I'd improve next (still only the top section)
+I'd work on these in this order:
+
+1. Enlarge the microphone halo ⭐⭐⭐⭐⭐
+Right now the eye still goes to the button.
+
+Instead it should go to the microphone.
+
+I'd make the halo about 20–30% larger and allow it to breathe with more whitespace.
+
+Recording
+
+        ( BIG HALO )
+
+      waveform
+
+    timer / status
+
+   [ Record ]
+The halo should be the hero.
+
+2. Merge the timer and status ⭐⭐⭐⭐⭐
+Instead of:
+
+Recording
+
+Status: Idle
+
+00:00
+I'd make it:
+
+Ready to Record
+
+00:00
+
+or
+
+Recording...
+
+00:23
+Much cleaner.
+
+3. Improve the waveform container ⭐⭐⭐⭐☆
+Instead of looking like diagnostics, make it feel like an audio application.
+
+Rounded.
+
+Slight glow.
+
+Less border.
+
+4. Animate the halo ⭐⭐⭐⭐☆
+Very subtle.
+
+Idle:
+slow breathing.
+
+Recording:
+slightly stronger pulse.
+
+Not yet—we can do this later in Sprint 48.
+
+5. Reduce visible diagnostics ⭐⭐⭐⭐☆
+The top should feel like:
+
+I'm recording audio.
+
+Not:
+
+I'm looking at an engineering tool.
+
+The diagnostics are valuable, but they belong lower on the page.
+
+I think we found the design language
+One thing became clear during this patch.
+
+The app doesn't need lots of colorful buttons.
+
+It needs one dominant action at a time.
+
+That principle can guide the entire app:
+
+Login → one dominant Sign In button.
+
+Recording → one dominant Record/Cancel button.
+
+Submit → one dominant Submit button when processing is complete.
+
+That creates a much calmer, more premium interface.
+
+I'd keep following that philosophy as we continue modernizing the MainPage. I think it's much closer to the polished, futuristic experience you're aiming for with Avecion.
+
+
+ok, lets go for this changes, check repo, provide new / changed files
+
+Ha pensado durante 1m 9s
+The top recording section is polished while preserving the working Record/Cancel behavior.
+
+Updated visual treatment
+Enlarged the microphone halo from 176 to 224.
+
+Increased whitespace around the microphone so it becomes the visual focus.
+
+Made the central microphone indicator slightly larger.
+
+Changed the main recording message into a more prominent status line:
+
+Ready to record
+
+Starting recording...
+
+Recording 3.2s / 10s
+
+Finalizing recording...
+
+Recording ready
+
+Changed the small status chip from Idle to Ready.
+
+Refined the waveform container:
+
+larger waveform
+
+softer rounded surface
+
+theme-specific border and background
+
+subtle shadow
+
+improved light and dark waveform colors
+
+Kept the single full-width Record / Cancel action exactly as currently working.
+
+Did not add controls, helper methods, lifecycle overrides, or new state systems.
+
+Changed files
+Pages/MainPage.xaml
+
+Pages/MainPage.xaml.cs
+
+The code-behind changes are display text only. The recording, cancellation, processing, and backend logic remain unchanged.
+
+
+Individual files:
+
+
+
+
+Very important correction, we are NOT recording voice , so im gonna modify all those text saying something on those lines, the goal is to record ambient city sounds, thats why we filter voices as much as we can later... so take note of that... i know the context of the chat has extended, so maybe include it in the genesis json.. so please update genesis json, sprints so we continue after this change in a next chat
+
+Updated both context files with the important correction:
+
+The app records ambient city and environmental sounds, not voice.
+
+Human voices are unwanted interference and are reduced during local processing where possible.
+
+Voice-recorder and speech-capture wording should not be used.
+
+The working single Record / Cancel interaction is documented.
+
+The completed MainPage foundation, recording-card work, and top-section polish are recorded.
+
+Failed button approaches and XAML issues are documented so they are not repeated.
+
+The next step is to inspect your copy-corrected repository and modernize the voice-reduction/local-processing section.
+
+
+ 
+
+
+Biblioteca
+/
+Avecion
+/
+genesis_v051.json
+
+
+{
+  "sequence": 51,
+  "version_label": "genesis_v051",
+  "previous": "genesis_v050",
+  "updated_local_date": "2026-07-12",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "status": "Login remains demo-ready. MainPage modernization is in progress, with the top ambient-city-sound capture section now using a single Record/Cancel action and improved visual hierarchy.",
+  "current_truth": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+    "application_structure": {
+      "has_dashboard": false,
+      "clarification": "The application has no dashboard screen. MainPage is the operational audio capture, local diagnostics, processing, and backend-submission workflow.",
+      "real_pages": [
+        "Pages/SplashIntroPage.xaml",
+        "Pages/Login.xaml",
+        "Pages/MainPage.xaml",
+        "Pages/DiagnosticsSettingsPage.xaml",
+        "Pages/EdgeControlsShowcasePage.cs"
+      ]
+    },
+    "auth_status": {
+      "overall": "Completed and working.",
+      "email_password": "Working.",
+      "google_oauth_android": "Working.",
+      "x_twitter_oauth_android": "Working.",
+      "session_restore": "Working.",
+      "logout_and_relogin": "Working."
+    },
+    "theme_status": {
+      "theme_toggle": "Working correctly.",
+      "colors": "AppThemeBinding resources correctly switch between Light and Dark.",
+      "linear_gradient": "Complete LinearGradientBrush resources with identical keys do not switch reliably when both theme dictionaries are loaded.",
+      "accepted_solution": "EdgePrimaryButton manually selects the correct complete gradient for the active theme.",
+      "architecture_to_keep": [
+        "ThemeService",
+        "App.xaml",
+        "AvecionTheme.Dark.xaml",
+        "AvecionTheme.Light.xaml",
+        "AppThemeBinding resources",
+        "Manual primary-gradient selection inside EdgePrimaryButton"
+      ],
+      "do_not_attempt_again": [
+        "DynamicResource replacement of a complete LinearGradientBrush",
+        "ResourceDictionary swapping solely to change gradients",
+        "GradientStop DynamicResource experiments"
+      ]
+    },
+    "login_status": {
+      "state": "Demo quality and accepted for now.",
+      "completed": [
+        "Modern dark and light themed composition",
+        "Login-specific elevated card",
+        "Improved spacing and visual hierarchy",
+        "Modern email and password controls",
+        "Gradient primary sign-in button",
+        "Google and X provider buttons",
+        "Provider logos working on Android",
+        "Consistent horizontal control inset",
+        "Scrollable mobile-safe layout",
+        "Particle and supporting visual assets"
+      ],
+      "decision": "Do not chase further perfection without stakeholder or usability feedback.",
+      "revisit_only_if": [
+        "A stakeholder identifies a specific visual issue",
+        "A user has difficulty completing login",
+        "A global design-system adjustment affects the page",
+        "Cross-platform production polish requires it"
+      ]
+    },
+    "platform_status": {
+      "android": {
+        "priority": "Primary",
+        "login_visuals": "Working and accepted.",
+        "provider_logos": "Visible and working."
+      },
+      "windows": {
+        "priority": "Secondary",
+        "known_issues": [
+          "Focused text fields may show a double-border effect.",
+          "Provider-button image space is reserved but provider logos may not render."
+        ],
+        "decision": "Keep the simpler Android-working provider-button implementation and defer Windows-only fixes to cross-platform polish."
+      }
+    },
+    "main_page_status": {
+      "role": "Primary operational screen for ambient city-sound capture, local processing, diagnostics, and backend submission.",
+      "capture_subject": "Ambient city and environmental sounds, not voice.",
+      "current_visual_state": "Patch 46.1 page foundation and Patch 46.2 recording-card modernization are working. The top section now has a polished microphone halo, waveform surface, clearer capture status, and a single full-width Record/Cancel action.",
+      "existing_workflow": [
+        "Ambient sound capture start and cancel",
+        "Recording level waveform",
+        "Capture progress",
+        "Voice reduction / local processing",
+        "Backend submission",
+        "Backend response display",
+        "Session, pipeline, backend, and log diagnostics"
+      ],
+      "completed_mainpage_micro_patches": [
+        {
+          "id": "46.1",
+          "name": "Page Foundation",
+          "result": "Working",
+          "details": [
+            "Shared themed page background",
+            "Particle and wave visual layers",
+            "Modern page header",
+            "Improved outer spacing",
+            "Existing workflow preserved"
+          ]
+        },
+        {
+          "id": "46.2",
+          "name": "Top Capture Card Foundation",
+          "result": "Working",
+          "details": [
+            "EdgeCard-based upper capture surface",
+            "Microphone halo integration",
+            "Modernized waveform container",
+            "Improved status hierarchy",
+            "Light and dark theme support"
+          ]
+        },
+        {
+          "id": "46.3",
+          "name": "Single Record/Cancel Action",
+          "result": "Working and accepted",
+          "details": [
+            "Only Record is visible while idle",
+            "Only Cancel is visible while capturing",
+            "Both occupy the same full-width position",
+            "Cancel uses red because it appears only during active capture",
+            "Existing SetSessionUiState(bool isRunning) remains the state source",
+            "No custom button class is required"
+          ]
+        },
+        {
+          "id": "46.3-top-polish",
+          "name": "Top Capture Visual Polish",
+          "result": "Applied; terminology correction pending in repository",
+          "details": [
+            "Larger microphone halo",
+            "More breathing room",
+            "Prominent capture-status message",
+            "Larger, softer waveform surface",
+            "Single-action behavior preserved"
+          ]
+        }
+      ],
+      "next_design_target": "Continue MainPage modernization below the top capture section after all voice-oriented copy is corrected to ambient city-sound terminology."
+    },
+    "diagnostics_settings_status": {
+      "state": "Functional legacy visual implementation.",
+      "next_after_main_page": "Migrate to the shared Avecion design system and dual-theme resources."
+    },
+    "product_capture_purpose": {
+      "primary_goal": "Record ambient city and environmental sounds for the Avecion directional-audio demo.",
+      "not_the_goal": [
+        "Voice recording",
+        "Speech capture",
+        "A voice-memo workflow",
+        "A conversational microphone experience"
+      ],
+      "voice_handling": "Human voices are unwanted foreground interference. The existing local processing step attempts to reduce or filter voices so ambient city sound remains as clean as possible.",
+      "terminology_rules": [
+        "Use 'ambient city sound', 'environmental sound', 'sound capture', or 'ambient recording'.",
+        "Do not describe the workflow as recording voice.",
+        "Do not use voice-recorder, speech-recorder, or voice-memo language.",
+        "Voice Filtering refers to reducing captured human voices, not enhancing them."
+      ],
+      "ui_copy_direction": [
+        "Prefer 'Record', 'Start capture', 'Ready to record', or 'Capturing ambient sound'.",
+        "Descriptions should reference city ambience, environmental sound, directionality, or diagnostics.",
+        "Any currently inaccurate voice-oriented copy may be corrected directly in the repository before the next patch."
+      ]
+    },
+    "implementation_guardrails": {
+      "mainpage": [
+        "Repository remains the source of truth.",
+        "Inspect MainPage.xaml and MainPage.xaml.cs together before every patch.",
+        "Preserve audio capture, cancellation, processing, backend, navigation, and diagnostics behavior.",
+        "Do not add custom button subclasses merely for local styling.",
+        "Do not add lifecycle overrides or helper methods for a visual-only patch.",
+        "Prefer standard MAUI Button controls for the Record/Cancel action unless the repository already proves another control safe.",
+        "Keep SetSessionUiState(bool isRunning) as the source of truth for Record/Cancel visibility.",
+        "Use unique VisualStateGroup names within MainPage resources.",
+        "Make one small subsystem change at a time and validate Android before continuing."
+      ],
+      "known_failed_attempts_to_avoid": [
+        "EdgeDangerButton with extra lifecycle and theme helper methods",
+        "Using EdgeSecondaryButton for Cancel when its asynchronous pressed/released animation conflicted with immediate disabling",
+        "Duplicate VisualStateGroup names such as multiple CommonStates groups in the same page resources",
+        "Theme-specific StaticResource references inside AppThemeBinding when MAUI cannot resolve those keys during XAML parsing"
+      ]
+    }
+  },
+  "files_modified_since_genesis_v049": [
+    "Core/Controls/EdgeProviderButton.cs",
+    "Core/Controls/EdgeLoginCard.cs",
+    "Core/Controls/EdgeTextField.cs",
+    "Core/Controls/EdgePasswordField.cs",
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Pages/Login.xaml",
+    "Resources/Styles/AvecionDesignTokens.xaml",
+    "Resources/Images/google_logo.png",
+    "Resources/Images/x_logo_dark.png",
+    "Resources/Images/x_logo_light.png",
+    "Pages/MainPage.xaml",
+    "Pages/MainPage.xaml.cs"
+  ],
+  "decisions": [
+    "Login is accepted as demo-ready.",
+    "Do not compress or mathematically optimize login spacing merely to follow the golden ratio.",
+    "Whitespace and hierarchy are intentional design features.",
+    "No dashboard will be invented or added to the roadmap.",
+    "The actual next screen is MainPage, which contains the core capture and diagnostics workflow.",
+    "Preserve all authentication, audio, processing, backend, and navigation behavior while modernizing visuals.",
+    "Android remains the primary demo platform.",
+    "Windows-only visual quirks are deferred unless they block development or demos.",
+    "MainPage records ambient city and environmental sound; it is not a voice recorder.",
+    "Human voice is treated as interference and is reduced during local processing where possible.",
+    "The top capture area uses one dominant action at a time: Record while idle, Cancel while capturing.",
+    "The Cancel action may be red because it never competes with Record in the same state.",
+    "Do not reintroduce EdgeDangerButton or another custom control for this local action.",
+    "Correct all voice-oriented UI copy before proceeding with lower MainPage sections."
+  ],
+  "lessons_learned": [
+    "Repository inspection must precede roadmap or implementation recommendations.",
+    "The application structure must not be inferred from generic product-design patterns.",
+    "Good-enough, validated UI is preferable to endless polishing.",
+    "Platform-specific renderer issues should not trigger unnecessary architectural rewrites when the primary platform works.",
+    "Small controlled patches remain safer than broad rewrites.",
+    "Product-language accuracy is part of the design system: ambient sound capture must not be described as voice recording.",
+    "Visual-only work can still destabilize runtime behavior when custom control lifecycle or animation logic is introduced.",
+    "A storyboard interaction pattern can simplify both aesthetics and state clarity when only one action is visible at a time.",
+    "Rollback files must also be checked for XAML parser hazards such as duplicate VisualStateGroup names."
+  ],
+  "next_priority": [
+    "Use the latest repository after the user corrects any remaining voice-oriented MainPage copy.",
+    "Verify the working top capture section in both light and dark themes.",
+    "Continue Sprint 46 below the top section, beginning with the local voice-reduction / processing area.",
+    "Modernize backend submission and response only after processing UI is stable.",
+    "Modernize diagnostics cards last within MainPage.",
+    "Perform Android-first validation after every micro-patch."
+  ],
+  "communication_rules": [
+    "Inspect the latest repository first.",
+    "Treat the repository as the source of truth.",
+    "Provide micro-patches.",
+    "Change one subsystem at a time.",
+    "Provide complete updated or new files, not disconnected snippets, when requested.",
+    "Preserve existing architecture and behavior unless evidence proves a change is necessary.",
+    "Do not invent screens or workflows that are not in the repository."
+  ]
+}
+Biblioteca
+/
+Avecion
+/
+genesis_v051.json
+
+
+{
+  "sequence": 51,
+  "version_label": "genesis_v051",
+  "previous": "genesis_v050",
+  "updated_local_date": "2026-07-12",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "status": "Login remains demo-ready. MainPage modernization is in progress, with the top ambient-city-sound capture section now using a single Record/Cancel action and improved visual hierarchy.",
+  "current_truth": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+    "application_structure": {
+      "has_dashboard": false,
+      "clarification": "The application has no dashboard screen. MainPage is the operational audio capture, local diagnostics, processing, and backend-submission workflow.",
+      "real_pages": [
+        "Pages/SplashIntroPage.xaml",
+        "Pages/Login.xaml",
+        "Pages/MainPage.xaml",
+        "Pages/DiagnosticsSettingsPage.xaml",
+        "Pages/EdgeControlsShowcasePage.cs"
+      ]
+    },
+    "auth_status": {
+      "overall": "Completed and working.",
+      "email_password": "Working.",
+      "google_oauth_android": "Working.",
+      "x_twitter_oauth_android": "Working.",
+      "session_restore": "Working.",
+      "logout_and_relogin": "Working."
+    },
+    "theme_status": {
+      "theme_toggle": "Working correctly.",
+      "colors": "AppThemeBinding resources correctly switch between Light and Dark.",
+      "linear_gradient": "Complete LinearGradientBrush resources with identical keys do not switch reliably when both theme dictionaries are loaded.",
+      "accepted_solution": "EdgePrimaryButton manually selects the correct complete gradient for the active theme.",
+      "architecture_to_keep": [
+        "ThemeService",
+        "App.xaml",
+        "AvecionTheme.Dark.xaml",
+        "AvecionTheme.Light.xaml",
+        "AppThemeBinding resources",
+        "Manual primary-gradient selection inside EdgePrimaryButton"
+      ],
+      "do_not_attempt_again": [
+        "DynamicResource replacement of a complete LinearGradientBrush",
+        "ResourceDictionary swapping solely to change gradients",
+        "GradientStop DynamicResource experiments"
+      ]
+    },
+    "login_status": {
+      "state": "Demo quality and accepted for now.",
+      "completed": [
+        "Modern dark and light themed composition",
+        "Login-specific elevated card",
+        "Improved spacing and visual hierarchy",
+        "Modern email and password controls",
+        "Gradient primary sign-in button",
+        "Google and X provider buttons",
+        "Provider logos working on Android",
+        "Consistent horizontal control inset",
+        "Scrollable mobile-safe layout",
+        "Particle and supporting visual assets"
+      ],
+      "decision": "Do not chase further perfection without stakeholder or usability feedback.",
+      "revisit_only_if": [
+        "A stakeholder identifies a specific visual issue",
+        "A user has difficulty completing login",
+        "A global design-system adjustment affects the page",
+        "Cross-platform production polish requires it"
+      ]
+    },
+    "platform_status": {
+      "android": {
+        "priority": "Primary",
+        "login_visuals": "Working and accepted.",
+        "provider_logos": "Visible and working."
+      },
+      "windows": {
+        "priority": "Secondary",
+        "known_issues": [
+          "Focused text fields may show a double-border effect.",
+          "Provider-button image space is reserved but provider logos may not render."
+        ],
+        "decision": "Keep the simpler Android-working provider-button implementation and defer Windows-only fixes to cross-platform polish."
+      }
+    },
+    "main_page_status": {
+      "role": "Primary operational screen for ambient city-sound capture, local processing, diagnostics, and backend submission.",
+      "capture_subject": "Ambient city and environmental sounds, not voice.",
+      "current_visual_state": "Patch 46.1 page foundation and Patch 46.2 recording-card modernization are working. The top section now has a polished microphone halo, waveform surface, clearer capture status, and a single full-width Record/Cancel action.",
+      "existing_workflow": [
+        "Ambient sound capture start and cancel",
+        "Recording level waveform",
+        "Capture progress",
+        "Voice reduction / local processing",
+        "Backend submission",
+        "Backend response display",
+        "Session, pipeline, backend, and log diagnostics"
+      ],
+      "completed_mainpage_micro_patches": [
+        {
+          "id": "46.1",
+          "name": "Page Foundation",
+          "result": "Working",
+          "details": [
+            "Shared themed page background",
+            "Particle and wave visual layers",
+            "Modern page header",
+            "Improved outer spacing",
+            "Existing workflow preserved"
+          ]
+        },
+        {
+          "id": "46.2",
+          "name": "Top Capture Card Foundation",
+          "result": "Working",
+          "details": [
+            "EdgeCard-based upper capture surface",
+            "Microphone halo integration",
+            "Modernized waveform container",
+            "Improved status hierarchy",
+            "Light and dark theme support"
+          ]
+        },
+        {
+          "id": "46.3",
+          "name": "Single Record/Cancel Action",
+          "result": "Working and accepted",
+          "details": [
+            "Only Record is visible while idle",
+            "Only Cancel is visible while capturing",
+            "Both occupy the same full-width position",
+            "Cancel uses red because it appears only during active capture",
+            "Existing SetSessionUiState(bool isRunning) remains the state source",
+            "No custom button class is required"
+          ]
+        },
+        {
+          "id": "46.3-top-polish",
+          "name": "Top Capture Visual Polish",
+          "result": "Applied; terminology correction pending in repository",
+          "details": [
+            "Larger microphone halo",
+            "More breathing room",
+            "Prominent capture-status message",
+            "Larger, softer waveform surface",
+            "Single-action behavior preserved"
+          ]
+        }
+      ],
+      "next_design_target": "Continue MainPage modernization below the top capture section after all voice-oriented copy is corrected to ambient city-sound terminology."
+    },
+    "diagnostics_settings_status": {
+      "state": "Functional legacy visual implementation.",
+      "next_after_main_page": "Migrate to the shared Avecion design system and dual-theme resources."
+    },
+    "product_capture_purpose": {
+      "primary_goal": "Record ambient city and environmental sounds for the Avecion directional-audio demo.",
+      "not_the_goal": [
+        "Voice recording",
+        "Speech capture",
+        "A voice-memo workflow",
+        "A conversational microphone experience"
+      ],
+      "voice_handling": "Human voices are unwanted foreground interference. The existing local processing step attempts to reduce or filter voices so ambient city sound remains as clean as possible.",
+      "terminology_rules": [
+        "Use 'ambient city sound', 'environmental sound', 'sound capture', or 'ambient recording'.",
+        "Do not describe the workflow as recording voice.",
+        "Do not use voice-recorder, speech-recorder, or voice-memo language.",
+        "Voice Filtering refers to reducing captured human voices, not enhancing them."
+      ],
+      "ui_copy_direction": [
+        "Prefer 'Record', 'Start capture', 'Ready to record', or 'Capturing ambient sound'.",
+        "Descriptions should reference city ambience, environmental sound, directionality, or diagnostics.",
+        "Any currently inaccurate voice-oriented copy may be corrected directly in the repository before the next patch."
+      ]
+    },
+    "implementation_guardrails": {
+      "mainpage": [
+        "Repository remains the source of truth.",
+        "Inspect MainPage.xaml and MainPage.xaml.cs together before every patch.",
+        "Preserve audio capture, cancellation, processing, backend, navigation, and diagnostics behavior.",
+        "Do not add custom button subclasses merely for local styling.",
+        "Do not add lifecycle overrides or helper methods for a visual-only patch.",
+        "Prefer standard MAUI Button controls for the Record/Cancel action unless the repository already proves another control safe.",
+        "Keep SetSessionUiState(bool isRunning) as the source of truth for Record/Cancel visibility.",
+        "Use unique VisualStateGroup names within MainPage resources.",
+        "Make one small subsystem change at a time and validate Android before continuing."
+      ],
+      "known_failed_attempts_to_avoid": [
+        "EdgeDangerButton with extra lifecycle and theme helper methods",
+        "Using EdgeSecondaryButton for Cancel when its asynchronous pressed/released animation conflicted with immediate disabling",
+        "Duplicate VisualStateGroup names such as multiple CommonStates groups in the same page resources",
+        "Theme-specific StaticResource references inside AppThemeBinding when MAUI cannot resolve those keys during XAML parsing"
+      ]
+    }
+  },
+  "files_modified_since_genesis_v049": [
+    "Core/Controls/EdgeProviderButton.cs",
+    "Core/Controls/EdgeLoginCard.cs",
+    "Core/Controls/EdgeTextField.cs",
+    "Core/Controls/EdgePasswordField.cs",
+    "Core/Controls/EdgePrimaryButton.cs",
+    "Pages/Login.xaml",
+    "Resources/Styles/AvecionDesignTokens.xaml",
+    "Resources/Images/google_logo.png",
+    "Resources/Images/x_logo_dark.png",
+    "Resources/Images/x_logo_light.png",
+    "Pages/MainPage.xaml",
+    "Pages/MainPage.xaml.cs"
+  ],
+  "decisions": [
+    "Login is accepted as demo-ready.",
+    "Do not compress or mathematically optimize login spacing merely to follow the golden ratio.",
+    "Whitespace and hierarchy are intentional design features.",
+    "No dashboard will be invented or added to the roadmap.",
+    "The actual next screen is MainPage, which contains the core capture and diagnostics workflow.",
+    "Preserve all authentication, audio, processing, backend, and navigation behavior while modernizing visuals.",
+    "Android remains the primary demo platform.",
+    "Windows-only visual quirks are deferred unless they block development or demos.",
+    "MainPage records ambient city and environmental sound; it is not a voice recorder.",
+    "Human voice is treated as interference and is reduced during local processing where possible.",
+    "The top capture area uses one dominant action at a time: Record while idle, Cancel while capturing.",
+    "The Cancel action may be red because it never competes with Record in the same state.",
+    "Do not reintroduce EdgeDangerButton or another custom control for this local action.",
+    "Correct all voice-oriented UI copy before proceeding with lower MainPage sections."
+  ],
+  "lessons_learned": [
+    "Repository inspection must precede roadmap or implementation recommendations.",
+    "The application structure must not be inferred from generic product-design patterns.",
+    "Good-enough, validated UI is preferable to endless polishing.",
+    "Platform-specific renderer issues should not trigger unnecessary architectural rewrites when the primary platform works.",
+    "Small controlled patches remain safer than broad rewrites.",
+    "Product-language accuracy is part of the design system: ambient sound capture must not be described as voice recording.",
+    "Visual-only work can still destabilize runtime behavior when custom control lifecycle or animation logic is introduced.",
+    "A storyboard interaction pattern can simplify both aesthetics and state clarity when only one action is visible at a time.",
+    "Rollback files must also be checked for XAML parser hazards such as duplicate VisualStateGroup names."
+  ],
+  "next_priority": [
+    "Use the latest repository after the user corrects any remaining voice-oriented MainPage copy.",
+    "Verify the working top capture section in both light and dark themes.",
+    "Continue Sprint 46 below the top section, beginning with the local voice-reduction / processing area.",
+    "Modernize backend submission and response only after processing UI is stable.",
+    "Modernize diagnostics cards last within MainPage.",
+    "Perform Android-first validation after every micro-patch."
+  ],
+  "communication_rules": [
+    "Inspect the latest repository first.",
+    "Treat the repository as the source of truth.",
+    "Provide micro-patches.",
+    "Change one subsystem at a time.",
+    "Provide complete updated or new files, not disconnected snippets, when requested.",
+    "Preserve existing architecture and behavior unless evidence proves a change is necessary.",
+    "Do not invent screens or workflows that are not in the repository."
+  ]
+}

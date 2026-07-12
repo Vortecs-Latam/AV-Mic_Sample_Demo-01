@@ -200,7 +200,7 @@
                 Margin="0,0,0,22" />
 
             <controls:EdgeCard Margin="0,0,0,18">
-                <VerticalStackLayout Spacing="16">
+                <VerticalStackLayout Spacing="18">
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="3">
@@ -210,7 +210,7 @@
                                 FontAttributes="Bold"
                                 TextColor="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
                             <Label
-                                Text="Capture a clear voice sample for local processing."
+                                Text="Tap Record and it will record for ten seconds."
                                 FontSize="13"
                                 TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                         </VerticalStackLayout>
@@ -244,15 +244,15 @@
                         </Border>
                     </Grid>
 
-                    <Grid HeightRequest="178">
+                    <Grid HeightRequest="226" Margin="0,2,0,0">
                         <Image
                             Source="{AppThemeBinding Light=ligth_mic_ring.png, Dark=dark_mic_ring.png}"
-                            WidthRequest="176"
-                            HeightRequest="176"
+                            WidthRequest="224"
+                            HeightRequest="224"
                             Aspect="AspectFit"
                             HorizontalOptions="Center"
                             VerticalOptions="Center"
-                            Opacity="0.95"
+                            Opacity="0.98"
                             InputTransparent="True" />
 
                         <VerticalStackLayout
@@ -261,14 +261,14 @@
                             Spacing="3">
                             <Label
                                 Text="VOICE SAMPLE"
-                                FontSize="11"
+                                FontSize="12"
                                 FontAttributes="Bold"
                                 CharacterSpacing="1.4"
                                 HorizontalTextAlignment="Center"
                                 TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
                             <Label
                                 Text="●"
-                                FontSize="34"
+                                FontSize="42"
                                 HorizontalTextAlignment="Center"
                                 TextColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}" />
                         </VerticalStackLayout>
@@ -276,28 +276,36 @@
 
                     <Label
                         x:Name="RecordProgressLbl"
-                        Text="Record sample: ready"
-                        FontSize="14"
+                        Text="Ready to record"
+                        FontSize="20"
                         FontAttributes="Bold"
                         HorizontalTextAlignment="Center"
-                        TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
+                        TextColor="{AppThemeBinding Light=#172033, Dark=#FFFFFF}"
+                        Margin="0,-4,0,0" />
 
                     <Border
-                        Padding="12,10"
-                        BackgroundColor="{AppThemeBinding Light=#F7FAFF, Dark=#0B1020}"
-                        Stroke="{DynamicResource AvecionBorderBrush}"
+                        Padding="16,14"
+                        BackgroundColor="{AppThemeBinding Light=#F4F7FF, Dark=#0A0F1F}"
+                        Stroke="{AppThemeBinding Light=#D7E0F2, Dark=#273250}"
                         StrokeThickness="1">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="14" />
+                            <RoundRectangle CornerRadius="18" />
                         </Border.StrokeShape>
+                        <Border.Shadow>
+                            <Shadow
+                                Brush="{AppThemeBinding Light=#18000000, Dark=#50000000}"
+                                Offset="0,4"
+                                Radius="12"
+                                Opacity="0.32" />
+                        </Border.Shadow>
                         <models:WaveformBarsView
                             x:Name="RecordLevelBarsView"
-                            HeightRequest="92"
+                            HeightRequest="104"
                             HorizontalOptions="Fill"
                             VerticalOptions="Fill"
-                            ActiveColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}"
-                            InactiveColor="{AppThemeBinding Light=#CBD6EA, Dark=#35405F}"
-                            BaselineColor="{AppThemeBinding Light=#E7EDF8, Dark=#202A44}" />
+                            ActiveColor="{AppThemeBinding Light=#6558F5, Dark=#00DDF0}"
+                            InactiveColor="{AppThemeBinding Light=#CBD5EA, Dark=#303B5B}"
+                            BaselineColor="{AppThemeBinding Light=#E3E9F5, Dark=#1D2740}" />
                     </Border>
 
                     <ProgressBar
@@ -321,7 +329,7 @@
                             TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
                     </VerticalStackLayout>
 
-                    <Grid Margin="0,2,0,0">
+                    <Grid Margin="0,6,0,0">
                         <Button
                             x:Name="StartBtn"
                             Text="Record"

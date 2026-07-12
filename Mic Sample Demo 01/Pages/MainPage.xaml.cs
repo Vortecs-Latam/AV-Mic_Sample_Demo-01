@@ -90,7 +90,7 @@ public partial class MainPage : ContentPage
             ProcessBtn.IsEnabled = !isRunning && _recordedSample is not null;
             DirectSubmitBtn.IsEnabled = !isRunning && _recordedSample is not null;
 
-            StatusLbl.Text = isRunning ? "Recording" : "Idle";
+            StatusLbl.Text = isRunning ? "Recording" : "Ready";
             StatusLbl.TextColor = isRunning
                 ? Color.FromArgb("#3F6F68")
                 : Color.FromArgb("#6B7280");
@@ -115,7 +115,7 @@ public partial class MainPage : ContentPage
         BackendDiagLbl.Text = "Backend diagnostics: record sample first, then submit if desired";
 
         SetSessionUiState(true);
-        SetRecordingProgress(0d, "Record sample: starting 10-second capture...");
+        SetRecordingProgress(0d, "Starting recording...");
 
         _recordCts?.Cancel();
         _recordCts?.Dispose();
@@ -175,7 +175,7 @@ public partial class MainPage : ContentPage
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
             SetSessionUiState(false);
-            SetRecordingProgress(0d, "Record sample: canceled and reset");
+            SetRecordingProgress(0d, "Recording canceled");
             DiagLbl.Text = "Diagnostics: canceled";
         }
         catch (Exception ex)
@@ -183,7 +183,7 @@ public partial class MainPage : ContentPage
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
             SetSessionUiState(false);
-            SetRecordingProgress(0d, "Record sample: failed");
+            SetRecordingProgress(0d, "Recording failed");
             DiagLbl.Text = $"Diagnostics: start failed - {ex.Message}";
         }
         finally
@@ -206,11 +206,11 @@ public partial class MainPage : ContentPage
             if (progress > 1d)
                 progress = 1d;
 
-            SetRecordingProgress(progress, $"Record sample: {startedAt.Elapsed.TotalSeconds:F1}s / {SampleDuration.TotalSeconds:F0}s");
+            SetRecordingProgress(progress, $"Recording {startedAt.Elapsed.TotalSeconds:F1}s / {SampleDuration.TotalSeconds:F0}s");
             await Task.Delay(ProgressTick, ct);
         }
 
-        SetRecordingProgress(1d, "Record sample: capturing recent 10-second sample...");
+        SetRecordingProgress(1d, "Finalizing recording...");
         AppendDiagnostic("Record window completed. Capturing recent audio sample.");
 
         var raw = await _audio.CaptureSampleAsync(SampleDuration, ct);
@@ -237,7 +237,7 @@ public partial class MainPage : ContentPage
         _replayBuffer.StoreLatestRecorded(replayClip);
 
         await SafeStopAudioAsync();
-        SetRecordingProgress(1d, "Record sample: 10-second sample ready");
+        SetRecordingProgress(1d, "Recording ready");
 
         PipelineDiagLbl.Text =
             $"Pipeline diagnostics: record ready - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
@@ -256,7 +256,7 @@ public partial class MainPage : ContentPage
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
             SetSessionUiState(false);
-            SetRecordingProgress(0d, "Record sample: canceled and reset");
+            SetRecordingProgress(0d, "Recording canceled");
             PipelineDiagLbl.Text = "Pipeline diagnostics: canceled and reset";
             BackendDiagLbl.Text = "Backend diagnostics: canceled and reset";
             DiagLbl.Text = "Diagnostics: canceled";
@@ -533,7 +533,7 @@ public partial class MainPage : ContentPage
     private void ResetRecordingUiState()
     {
         RecordProgressBar.Progress = 0;
-        RecordProgressLbl.Text = "Record sample: ready";
+        RecordProgressLbl.Text = "Ready to record";
         ResetRecordingLevelBars();
     }
 
