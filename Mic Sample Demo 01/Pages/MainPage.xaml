@@ -4,8 +4,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:models="clr-namespace:Mic_Sample_Demo_01.Controls"
     xmlns:controls="clr-namespace:Mic_Sample_Demo_01.Controls"
-    Title="">
+    Title=""
+    BackgroundColor="{DynamicResource AvecionPageBackground}">
     <Grid>
+        <Image
+            Source="{AppThemeBinding Light=ligth_particle_field.png, Dark=dark_particle_field.png}"
+            Aspect="AspectFill"
+            InputTransparent="True">
+            <Image.Opacity>
+                <OnPlatform x:TypeArguments="x:Double">
+                    <On Platform="Android" Value="0.34" />
+                    <On Platform="WinUI" Value="0.20" />
+                    <On Platform="iOS" Value="0.26" />
+                </OnPlatform>
+            </Image.Opacity>
+        </Image>
+
+        <Image
+            Source="{AppThemeBinding Light=ligth_wave_1.png, Dark=dark_wave_1.png}"
+            Aspect="AspectFill"
+            HeightRequest="230"
+            Margin="-48,0,-48,-44"
+            HorizontalOptions="Fill"
+            VerticalOptions="End"
+            Opacity="0.22"
+            InputTransparent="True" />
+
         <controls:EdgeThemeToggleButton
         HorizontalOptions="End"
         VerticalOptions="Start"
@@ -37,7 +61,6 @@
     <ContentPage.Resources>
         <ResourceDictionary>
 
-            <Color x:Key="PageBg">#F8FAFA</Color>
             <Color x:Key="CardBg">#FFFFFF</Color>
             <Color x:Key="CardBorder">#E5E7EB</Color>
 
@@ -48,9 +71,9 @@
             <Color x:Key="Accent">#5F8F88</Color>
             <Color x:Key="AccentStrong">#3F6F68</Color>
 
-            <Color x:Key="PrimaryButton">#5F8F88</Color>
-            <Color x:Key="PrimaryButtonDisabled">#A7C4BF</Color>
-            <Color x:Key="StopButtonEnabled">#D97757</Color>
+            <Color x:Key="PrimaryButton">#6D4AFF</Color>
+            <Color x:Key="PrimaryButtonDisabled">#AFA4D8</Color>
+            <Color x:Key="StopButtonEnabled">#DC3545</Color>
             <Color x:Key="StopButtonDisabled">#E5E7EB</Color>
 
             <Style x:Key="PageTitleStyle" TargetType="Label">
@@ -81,17 +104,17 @@
             </Style>
 
             <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryButton}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#6D4AFF, Dark=#7C3AED}" />
                 <Setter Property="TextColor" Value="White" />
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="HeightRequest" Value="48" />
                 <Setter Property="FontAttributes" Value="Bold" />
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
-                        <VisualStateGroup Name="CommonStates">
+                        <VisualStateGroup Name="PrimaryButtonStates">
                             <VisualState Name="Normal">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryButton}" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#6D4AFF, Dark=#7C3AED}" />
                                     <Setter Property="TextColor" Value="White" />
                                     <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
@@ -105,7 +128,7 @@
                             </VisualState>
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="#4F7C76" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#5938DE, Dark=#6D28D9}" />
                                     <Setter Property="TextColor" Value="White" />
                                     <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
@@ -116,31 +139,31 @@
             </Style>
 
             <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="{StaticResource StopButtonDisabled}" />
-                <Setter Property="TextColor" Value="{StaticResource MutedText}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F3D9DD, Dark=#52232B}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#8F2632, Dark=#FFB8C0}" />
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="HeightRequest" Value="48" />
                 <Setter Property="FontAttributes" Value="Bold" />
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
-                        <VisualStateGroup Name="CommonStates">
+                        <VisualStateGroup Name="SecondaryButtonStates">
                             <VisualState Name="Normal">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="{StaticResource StopButtonEnabled}" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#C92F42, Dark=#E5485A}" />
                                     <Setter Property="TextColor" Value="White" />
                                     <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Disabled">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="{StaticResource StopButtonDisabled}" />
-                                    <Setter Property="TextColor" Value="{StaticResource MutedText}" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F3D9DD, Dark=#52232B}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light=#8F2632, Dark=#FFB8C0}" />
                                     <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
-                                    <Setter Property="BackgroundColor" Value="#C96849" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#AA2234, Dark=#C93649}" />
                                     <Setter Property="TextColor" Value="White" />
                                     <Setter Property="Opacity" Value="1" />
                                 </VisualState.Setters>
@@ -165,78 +188,155 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="0">
+    <ScrollView
+        Margin="0,64,0,0"
+        VerticalScrollBarVisibility="Never">
+        <VerticalStackLayout Padding="20,12,20,28" Spacing="0">
 
-            <VerticalStackLayout Spacing="4" Margin="0,0,0,18">
-                <Label Text="Capture, local diagnostics, pipeline processing, and backend submission." Style="{StaticResource SubtitleStyle}" />
-            </VerticalStackLayout>
+            <controls:EdgePageHeader
+                Title="Audio Capture"
+                Subtitle="Capture, process, review, and submit an audio sample."
+                HeaderHorizontalTextAlignment="Start"
+                Margin="0,0,0,22" />
 
-            <Border Style="{StaticResource CardStyle}">
-                <VerticalStackLayout Spacing="10">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <BoxView
-                            x:Name="StatusDot"
-                            WidthRequest="12"
-                            HeightRequest="12"
-                            CornerRadius="6"
-                            Color="#9CA3AF"
-                            VerticalOptions="Center" />
-                        <Label
-                            x:Name="StatusLbl"
+            <controls:EdgeCard Margin="0,0,0,18">
+                <VerticalStackLayout Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label
+                                Text="Recording"
+                                FontSize="18"
+                                FontAttributes="Bold"
+                                TextColor="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
+                            <Label
+                                Text="Capture a clear voice sample for local processing."
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
+                        </VerticalStackLayout>
+
+                        <Border
                             Grid.Column="1"
-                            Text="Idle"
-                            FontSize="15"
-                            FontAttributes="Bold"
-                            TextColor="{StaticResource SecondaryText}" />
+                            Padding="10,6"
+                            BackgroundColor="{AppThemeBinding Light=#EEF4FF, Dark=#18213A}"
+                            Stroke="{DynamicResource AvecionBorderBrush}"
+                            StrokeThickness="1"
+                            VerticalOptions="Start">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="999" />
+                            </Border.StrokeShape>
+                            <HorizontalStackLayout Spacing="7">
+                                <BoxView
+                                    x:Name="StatusDot"
+                                    WidthRequest="9"
+                                    HeightRequest="9"
+                                    CornerRadius="5"
+                                    Color="#9CA3AF"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    x:Name="StatusLbl"
+                                    Text="Idle"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
+                                    VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
                     </Grid>
 
-                    <Label x:Name="ProviderLbl" Text="Provider: -" Style="{StaticResource ValueStyle}" />
-                    <Label x:Name="CapsLbl" Text="Capabilities: -" Style="{StaticResource MutedLabelStyle}" />
+                    <Grid HeightRequest="178">
+                        <Image
+                            Source="{AppThemeBinding Light=ligth_mic_ring.png, Dark=dark_mic_ring.png}"
+                            WidthRequest="176"
+                            HeightRequest="176"
+                            Aspect="AspectFit"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Opacity="0.95"
+                            InputTransparent="True" />
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
-                        <Button
-                            x:Name="StartBtn"
-                            Grid.Column="0"
-                            Text="Start"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Clicked="OnStartClicked" />
-
-                        <Button
-                            x:Name="StopBtn"
-                            Grid.Column="1"
-                            Text="Cancel"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Clicked="OnStopClicked"
-                            IsEnabled="False" />
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Spacing="3">
+                            <Label
+                                Text="VOICE SAMPLE"
+                                FontSize="11"
+                                FontAttributes="Bold"
+                                CharacterSpacing="1.4"
+                                HorizontalTextAlignment="Center"
+                                TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
+                            <Label
+                                Text="●"
+                                FontSize="34"
+                                HorizontalTextAlignment="Center"
+                                TextColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}" />
+                        </VerticalStackLayout>
                     </Grid>
 
                     <Label
                         x:Name="RecordProgressLbl"
                         Text="Record sample: ready"
-                        Style="{StaticResource MutedLabelStyle}" />
+                        FontSize="14"
+                        FontAttributes="Bold"
+                        HorizontalTextAlignment="Center"
+                        TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
 
                     <Border
-    Padding="10"
-    Stroke="{StaticResource CardBorder}"
-    StrokeThickness="1"
-    BackgroundColor="#F9FBFB">
+                        Padding="12,10"
+                        BackgroundColor="{AppThemeBinding Light=#F7FAFF, Dark=#0B1020}"
+                        Stroke="{DynamicResource AvecionBorderBrush}"
+                        StrokeThickness="1">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
                         <models:WaveformBarsView
-        x:Name="RecordLevelBarsView"
-        HeightRequest="84"
-        HorizontalOptions="Fill"
-        VerticalOptions="Fill"
-        ActiveColor="#3F6F68"
-        InactiveColor="#D7DFDE"
-        BaselineColor="#ECF1F0" />
+                            x:Name="RecordLevelBarsView"
+                            HeightRequest="92"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Fill"
+                            ActiveColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}"
+                            InactiveColor="{AppThemeBinding Light=#CBD6EA, Dark=#35405F}"
+                            BaselineColor="{AppThemeBinding Light=#E7EDF8, Dark=#202A44}" />
                     </Border>
 
                     <ProgressBar
                         x:Name="RecordProgressBar"
                         Progress="0"
-                        ProgressColor="#22C55E"
-                        HeightRequest="8"
+                        ProgressColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}"
+                        BackgroundColor="{AppThemeBinding Light=#DDE6F5, Dark=#25304C}"
+                        HeightRequest="7"
                         IsVisible="False" />
+
+                    <VerticalStackLayout Spacing="3">
+                        <Label
+                            x:Name="ProviderLbl"
+                            Text="Provider: -"
+                            FontSize="14"
+                            TextColor="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
+                        <Label
+                            x:Name="CapsLbl"
+                            Text="Capabilities: -"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
+                    </VerticalStackLayout>
+
+                    <Grid Margin="0,2,0,0">
+                        <Button
+                            x:Name="StartBtn"
+                            Text="Record"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Clicked="OnStartClicked"
+                            IsVisible="True" />
+
+                        <Button
+                            x:Name="StopBtn"
+                            Text="Cancel"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Clicked="OnStopClicked"
+                            IsEnabled="False"
+                            IsVisible="False" />
+                    </Grid>
 
                     <Grid ColumnDefinitions="*" ColumnSpacing="12">
                         <Button
@@ -254,6 +354,7 @@
                         IsEnabled="False"
                         HeightRequest="52"
                         FontAttributes="Bold" />
+
                     <ActivityIndicator
                         x:Name="BackendBusyIndicator"
                         IsVisible="False"
@@ -261,7 +362,7 @@
                         HorizontalOptions="Center"
                         VerticalOptions="Center" />
                 </VerticalStackLayout>
-            </Border>
+            </controls:EdgeCard>
 
             <Border
     x:Name="BackendResponseCard"

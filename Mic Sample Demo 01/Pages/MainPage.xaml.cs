@@ -84,7 +84,9 @@ public partial class MainPage : ContentPage
         MainThread.BeginInvokeOnMainThread(() =>
         {
             StartBtn.IsEnabled = !isRunning;
+            StartBtn.IsVisible = !isRunning;
             StopBtn.IsEnabled = isRunning;
+            StopBtn.IsVisible = isRunning;
             ProcessBtn.IsEnabled = !isRunning && _recordedSample is not null;
             DirectSubmitBtn.IsEnabled = !isRunning && _recordedSample is not null;
 
