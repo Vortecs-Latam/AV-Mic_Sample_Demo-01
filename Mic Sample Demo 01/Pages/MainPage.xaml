@@ -284,34 +284,19 @@
                         </Border>
                     </Grid>
 
-                    <Grid HeightRequest="226" Margin="0,2,0,0">
+                    <Grid
+                        HeightRequest="252"
+                        Margin="-10,0,-10,0"
+                        InputTransparent="True">
                         <Image
-                            Source="{AppThemeBinding Light=ligth_mic_ring.png, Dark=dark_mic_ring.png}"
-                            WidthRequest="224"
-                            HeightRequest="224"
+                            Source="{AppThemeBinding Light=ligth_mic_ring_floating.png, Dark=dark_mic_ring_floating.png}"
+                            WidthRequest="264"
+                            HeightRequest="264"
                             Aspect="AspectFit"
                             HorizontalOptions="Center"
                             VerticalOptions="Center"
-                            Opacity="0.98"
+                            Opacity="1"
                             InputTransparent="True" />
-
-                        <VerticalStackLayout
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            Spacing="3">
-                            <Label
-                                Text="VOICE SAMPLE"
-                                FontSize="12"
-                                FontAttributes="Bold"
-                                CharacterSpacing="1.4"
-                                HorizontalTextAlignment="Center"
-                                TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
-                            <Label
-                                Text="●"
-                                FontSize="42"
-                                HorizontalTextAlignment="Center"
-                                TextColor="{AppThemeBinding Light=#5B6FF9, Dark=#00E5FF}" />
-                        </VerticalStackLayout>
                     </Grid>
 
                     <Label
