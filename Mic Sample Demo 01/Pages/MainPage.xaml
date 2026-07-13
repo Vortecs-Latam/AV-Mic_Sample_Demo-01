@@ -173,6 +173,46 @@
                 </Setter>
             </Style>
 
+            <Style x:Key="WorkflowSecondaryButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EEF1F7, Dark=#20283D}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#39445A, Dark=#D8DFF0}" />
+                <Setter Property="BorderColor" Value="{AppThemeBinding Light=#CAD2E2, Dark=#3B4763}" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="HeightRequest" Value="48" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup Name="WorkflowSecondaryButtonStates">
+                            <VisualState Name="Normal">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EEF1F7, Dark=#20283D}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light=#39445A, Dark=#D8DFF0}" />
+                                    <Setter Property="BorderColor" Value="{AppThemeBinding Light=#CAD2E2, Dark=#3B4763}" />
+                                    <Setter Property="Opacity" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F3F5F9, Dark=#191F30}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light=#9AA3B5, Dark=#69738B}" />
+                                    <Setter Property="BorderColor" Value="{AppThemeBinding Light=#E0E5EE, Dark=#2A3349}" />
+                                    <Setter Property="Opacity" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState Name="Pressed">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E0E5EF, Dark=#2A344B}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light=#232C3E, Dark=#FFFFFF}" />
+                                    <Setter Property="BorderColor" Value="{AppThemeBinding Light=#B7C1D4, Dark=#4A5875}" />
+                                    <Setter Property="Opacity" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="BackgroundColor" Value="{StaticResource CardBg}" />
                 <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
@@ -350,7 +390,8 @@
                         <Button
                             x:Name="ProcessBtn"
                             Grid.Column="0"
-                            Text="Voice Filtering"
+                            Text="Filter Voices"
+                            Style="{StaticResource WorkflowSecondaryButtonStyle}"
                             Clicked="OnProcessSampleClicked"
                             IsEnabled="False" />
                     </Grid>
@@ -358,10 +399,9 @@
                     <Button
                         x:Name="DirectSubmitBtn"
                         Text="Submit to Backend"
+                        Style="{StaticResource WorkflowSecondaryButtonStyle}"
                         Clicked="OnDirectSubmitClicked"
-                        IsEnabled="False"
-                        HeightRequest="52"
-                        FontAttributes="Bold" />
+                        IsEnabled="False" />
 
                     <ActivityIndicator
                         x:Name="BackendBusyIndicator"
@@ -521,6 +561,7 @@
                     <Button
                         x:Name="ReplayProcessedBtn"
                         Text="Replay"
+                        Style="{StaticResource WorkflowSecondaryButtonStyle}"
                         Clicked="OnReplayProcessedClicked"
                         IsEnabled="False" />
                 </VerticalStackLayout>
@@ -563,6 +604,7 @@
                     <Button
                         x:Name="TestWaveformSubmitBtn"
                         Text="Submit Test Waveform"
+                        Style="{StaticResource WorkflowSecondaryButtonStyle}"
                         Clicked="OnTestWaveformSubmitClicked" />
 
                     <ScrollView HeightRequest="220">

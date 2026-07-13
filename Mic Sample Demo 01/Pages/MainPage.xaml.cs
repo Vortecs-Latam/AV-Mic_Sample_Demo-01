@@ -19,6 +19,14 @@ public partial class MainPage : ContentPage
     private const int VisualBarCount = 56;
     private const int BackendTopEventCount = 3;
 
+    private enum WorkflowStep
+    {
+        Record,
+        FilterVoices,
+        Submit,
+        Completed
+    }
+
     private readonly AudioSessionService _audio;
     private readonly IAudioSamplePipelineService _pipeline;
     private readonly IAudioReplayBufferService _replayBuffer;
@@ -37,6 +45,10 @@ public partial class MainPage : ContentPage
     private CapturedAudioSample? _recordedSample;
     private bool _isRecording;
     private string? _lastBackendResponsePayload;
+    private WorkflowStep _workflowStep = WorkflowStep.Record;
+    private bool _isBackendBusy;
+    private readonly Style _currentActionStyle;
+    private readonly Style _secondaryActionStyle;
 
     public MainPage(
         AudioSessionService audio,
@@ -47,6 +59,10 @@ public partial class MainPage : ContentPage
         DiagnosticsVisibilityService diagnosticsUI)
     {
         InitializeComponent();
+
+        _currentActionStyle = StartBtn.Style;
+        _secondaryActionStyle = ProcessBtn.Style;
+
         _audio = audio;
         _pipeline = pipeline;
         _replayBuffer = replayBuffer;
@@ -83,12 +99,9 @@ public partial class MainPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            StartBtn.IsEnabled = !isRunning;
             StartBtn.IsVisible = !isRunning;
             StopBtn.IsEnabled = isRunning;
             StopBtn.IsVisible = isRunning;
-            ProcessBtn.IsEnabled = !isRunning && _recordedSample is not null;
-            DirectSubmitBtn.IsEnabled = !isRunning && _recordedSample is not null;
 
             StatusLbl.Text = isRunning ? "Recording" : "Ready";
             StatusLbl.TextColor = isRunning
@@ -98,7 +111,46 @@ public partial class MainPage : ContentPage
             StatusDot.Color = isRunning
                 ? Color.FromArgb("#22C55E")
                 : Color.FromArgb("#9CA3AF");
+
+            UpdateWorkflowUiState();
         });
+    }
+
+    private void SetWorkflowStep(WorkflowStep step)
+    {
+        _workflowStep = step;
+        UpdateWorkflowUiState();
+    }
+
+    private void UpdateWorkflowUiState()
+    {
+        if (!MainThread.IsMainThread)
+        {
+            MainThread.BeginInvokeOnMainThread(UpdateWorkflowUiState);
+            return;
+        }
+
+        StartBtn.Style = _workflowStep == WorkflowStep.Record
+            ? _currentActionStyle
+            : _secondaryActionStyle;
+        ProcessBtn.Style = _workflowStep == WorkflowStep.FilterVoices
+            ? _currentActionStyle
+            : _secondaryActionStyle;
+        DirectSubmitBtn.Style = _workflowStep == WorkflowStep.Submit
+            ? _currentActionStyle
+            : _secondaryActionStyle;
+
+        StartBtn.IsEnabled = !_isRecording && !_isBackendBusy;
+        ProcessBtn.IsEnabled =
+            !_isRecording &&
+            !_isBackendBusy &&
+            _recordedSample is not null &&
+            _workflowStep == WorkflowStep.FilterVoices;
+        DirectSubmitBtn.IsEnabled =
+            !_isRecording &&
+            !_isBackendBusy &&
+            _recordedSample is not null &&
+            _workflowStep == WorkflowStep.Submit;
     }
 
     private async void OnStartClicked(object sender, EventArgs e)
@@ -107,12 +159,13 @@ public partial class MainPage : ContentPage
             return;
 
         CancelReplayAnimation();
+        SetWorkflowStep(WorkflowStep.Record);
         ResetRecordedSampleState();
         ResetDiagnostics();
         ClearBackendResponsePresentation();
         AppendDiagnostic("Record sample requested.");
-        PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first, then voice filter if desired";
-        BackendDiagLbl.Text = "Backend diagnostics: record sample first, then submit if desired";
+        PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first, then filter voices";
+        BackendDiagLbl.Text = "Backend diagnostics: filter voices before backend submission";
 
         SetSessionUiState(true);
         SetRecordingProgress(0d, "Starting recording...");
@@ -174,6 +227,7 @@ public partial class MainPage : ContentPage
         {
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
+            SetWorkflowStep(WorkflowStep.Record);
             SetSessionUiState(false);
             SetRecordingProgress(0d, "Recording canceled");
             DiagLbl.Text = "Diagnostics: canceled";
@@ -182,6 +236,7 @@ public partial class MainPage : ContentPage
         {
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
+            SetWorkflowStep(WorkflowStep.Record);
             SetSessionUiState(false);
             SetRecordingProgress(0d, "Recording failed");
             DiagLbl.Text = $"Diagnostics: start failed - {ex.Message}";
@@ -243,6 +298,7 @@ public partial class MainPage : ContentPage
             $"Pipeline diagnostics: record ready - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
             $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch";
         AppendDiagnostic("Record sample completed and stored for replay / pipeline use.");
+        SetWorkflowStep(WorkflowStep.FilterVoices);
         UpdateReplayUiState();
     }
 
@@ -255,6 +311,7 @@ public partial class MainPage : ContentPage
             _recordCts?.Cancel();
             await SafeStopAudioAsync();
             ResetRecordedSampleState();
+            SetWorkflowStep(WorkflowStep.Record);
             SetSessionUiState(false);
             SetRecordingProgress(0d, "Recording canceled");
             PipelineDiagLbl.Text = "Pipeline diagnostics: canceled and reset";
@@ -275,7 +332,7 @@ public partial class MainPage : ContentPage
         {
             if (_recordedSample is null)
             {
-                PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first before voice filtering";
+                PipelineDiagLbl.Text = "Pipeline diagnostics: record sample first before filtering voices";
                 return;
             }
 
@@ -283,7 +340,7 @@ public partial class MainPage : ContentPage
             DiagnosticsLogLbl.Text = string.Empty;
 
             ReplayProcessedBtn.IsEnabled = false;
-            PipelineDiagLbl.Text = "Pipeline diagnostics: running voice filtering on recorded sample...";
+            PipelineDiagLbl.Text = "Pipeline diagnostics: filtering voices from recorded sample...";
 
             var filtered = await _pipeline.FilterRecordedSampleAsync(
                 _recordedSample,
@@ -303,11 +360,12 @@ public partial class MainPage : ContentPage
             var clip = _replayBuffer.GetLatestProcessed();
 
             PipelineDiagLbl.Text =
-                $"Pipeline diagnostics: voice filter ok - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
+                $"Pipeline diagnostics: voice filtering complete - {_recordedSample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{_recordedSample.SampleRate} Hz, {_recordedSample.ChannelCount} ch, " +
                 $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
 
             BackendDiagLbl.Text = "Backend diagnostics: filtered sample ready for submit";
+            SetWorkflowStep(WorkflowStep.Submit);
             UpdateReplayUiState();
         }
         catch (Exception ex)
@@ -320,8 +378,8 @@ public partial class MainPage : ContentPage
                              clip.Pcm16Bytes.Length > 0;
 
             PipelineDiagLbl.Text = hasReplay
-                ? $"Pipeline diagnostics: voice filter failed, previous sample still available - {ex.Message}"
-                : $"Pipeline diagnostics: voice filter failed before replay was available - {ex}";
+                ? $"Pipeline diagnostics: voice filtering failed, previous sample still available - {ex.Message}"
+                : $"Pipeline diagnostics: voice filtering failed before replay was available - {ex}";
         }
     }
 
@@ -347,14 +405,15 @@ public partial class MainPage : ContentPage
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog);
 
-            SetBackendBusy(false);
-
-
             if (!result.HasOutput || result.Sample is null)
             {
                 BackendDiagLbl.Text =
                     $"Backend diagnostics: submit finished without output ({result.Reason ?? "no reason"})";
+
                 PresentBackendResponse(result.ResponsePayload);
+
+                // No actual backend answer: keep Submit as the current action.
+                SetWorkflowStep(WorkflowStep.Submit);
                 UpdateReplayUiState();
                 return;
             }
@@ -363,7 +422,9 @@ public partial class MainPage : ContentPage
             {
                 await DisplayAlertAsync(
                     "Infer Response",
-                    string.IsNullOrWhiteSpace(result.ResponsePayload) ? "<null>" : result.ResponsePayload,
+                    string.IsNullOrWhiteSpace(result.ResponsePayload)
+                        ? "<null>"
+                        : result.ResponsePayload,
                     "OK");
             }
 
@@ -375,6 +436,16 @@ public partial class MainPage : ContentPage
                 $"Backend diagnostics: submit ok - {result.Sample.Duration.TotalMilliseconds:F0} ms, " +
                 $"{result.Sample.SampleRate} Hz, {result.Sample.ChannelCount} ch, " +
                 $"replay bytes={(clip?.Pcm16Bytes?.Length ?? 0)}";
+
+            // Only begin a new cycle after receiving a real backend response.
+            if (!string.IsNullOrWhiteSpace(result.ResponsePayload))
+            {
+                SetWorkflowStep(WorkflowStep.Record);
+            }
+            else
+            {
+                SetWorkflowStep(WorkflowStep.Submit);
+            }
 
             UpdateReplayUiState();
         }
@@ -391,6 +462,10 @@ public partial class MainPage : ContentPage
                 : $"Backend diagnostics: submit failed before replay was available - {ex.Message}";
 
             UpdateReplayUiState();
+        }
+        finally
+        {
+            SetBackendBusy(false);
         }
     }
 
@@ -411,9 +486,6 @@ public partial class MainPage : ContentPage
                 deviceId: DeviceInfo.Name,
                 report: AppendBackendLog,
                 ct: CancellationToken.None);
-
-            SetBackendBusy(false);
-
 
             await DisplayAlertAsync(
                 "Infer Response",
@@ -442,7 +514,7 @@ public partial class MainPage : ContentPage
         }
         finally
         {
-            TestWaveformSubmitBtn.IsEnabled = true;
+            SetBackendBusy(false);
         }
     }
 
@@ -497,8 +569,7 @@ public partial class MainPage : ContentPage
             ? $"Replay {GetReplayTitle(clip.Kind)}"
             : "Replay";
 
-        ProcessBtn.IsEnabled = !_isRecording && _recordedSample is not null;
-        DirectSubmitBtn.IsEnabled = !_isRecording && _recordedSample is not null;
+        UpdateWorkflowUiState();
 
         if (hasReplay && clip is not null)
         {
@@ -926,11 +997,11 @@ public partial class MainPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
+            _isBackendBusy = isBusy;
             BackendBusyIndicator.IsRunning = isBusy;
             BackendBusyIndicator.IsVisible = isBusy;
-
-            DirectSubmitBtn.IsEnabled = !_isRecording && _recordedSample is not null && !isBusy;
             TestWaveformSubmitBtn.IsEnabled = !isBusy;
+            UpdateWorkflowUiState();
         });
     }
 }

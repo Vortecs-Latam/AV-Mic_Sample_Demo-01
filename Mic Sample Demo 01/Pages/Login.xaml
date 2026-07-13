@@ -64,11 +64,13 @@
                                 x:Name="EmailEntry"
                                 Placeholder="Email"
                                 Keyboard="Email"
+                                Text="tester@avecion.io"
                                 ReturnType="Next" />
 
                             <controls:EdgePasswordField
                                 x:Name="PasswordEntry"
                                 Placeholder="Password"
+                                Text="123456"
                                 ReturnType="Go" />
                         </VerticalStackLayout>
 
