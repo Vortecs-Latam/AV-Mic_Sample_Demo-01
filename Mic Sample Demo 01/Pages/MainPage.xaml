@@ -77,29 +77,29 @@
             <Color x:Key="StopButtonDisabled">#E5E7EB</Color>
 
             <Style x:Key="PageTitleStyle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource PrimaryText}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
                 <Setter Property="FontSize" Value="26" />
                 <Setter Property="FontAttributes" Value="Bold" />
             </Style>
 
             <Style x:Key="SubtitleStyle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource SecondaryText}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                 <Setter Property="FontSize" Value="14" />
             </Style>
 
             <Style x:Key="SectionTitleStyle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource PrimaryText}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
                 <Setter Property="FontSize" Value="16" />
                 <Setter Property="FontAttributes" Value="Bold" />
             </Style>
 
             <Style x:Key="ValueStyle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource PrimaryText}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
                 <Setter Property="FontSize" Value="15" />
             </Style>
 
             <Style x:Key="MutedLabelStyle" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource MutedText}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
                 <Setter Property="FontSize" Value="15" />
             </Style>
 
@@ -214,8 +214,8 @@
             </Style>
 
             <Style x:Key="CardStyle" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="{StaticResource CardBg}" />
-                <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFFFFF, Dark=#101629}" />
+                <Setter Property="Stroke" Value="{AppThemeBinding Light=#E5E7EB, Dark=#35405F}" />
                 <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="Padding" Value="18" />
                 <Setter Property="Margin" Value="0,0,0,14" />
@@ -257,7 +257,7 @@
 
                         <Border
                             Grid.Column="1"
-                            Padding="10,6"
+                            Padding="10,5"
                             BackgroundColor="{AppThemeBinding Light=#EEF4FF, Dark=#18213A}"
                             Stroke="{DynamicResource AvecionBorderBrush}"
                             StrokeThickness="1"
@@ -268,17 +268,18 @@
                             <HorizontalStackLayout Spacing="7">
                                 <BoxView
                                     x:Name="StatusDot"
-                                    WidthRequest="9"
-                                    HeightRequest="9"
-                                    CornerRadius="5"
+                                    WidthRequest="8"
+                                    HeightRequest="8"
+                                    CornerRadius="4"
                                     Color="#9CA3AF"
                                     VerticalOptions="Center" />
                                 <Label
                                     x:Name="StatusLbl"
-                                    Text="Idle"
-                                    FontSize="13"
+                                    Text="READY"
+                                    FontSize="12"
                                     FontAttributes="Bold"
-                                    TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
+                                    CharacterSpacing="1.1"
+                                    TextColor="{AppThemeBinding Light=#52627A, Dark=#D8DFF0}"
                                     VerticalOptions="Center" />
                             </HorizontalStackLayout>
                         </Border>
@@ -437,20 +438,20 @@
                 Text="Time"
                 FontSize="12"
                 FontAttributes="Bold"
-                TextColor="{StaticResource SecondaryText}" />
+                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                         <Label
                 Grid.Column="1"
                 Text="Classification"
                 FontSize="12"
                 FontAttributes="Bold"
-                TextColor="{StaticResource SecondaryText}" />
+                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                         <Label
                 Grid.Column="2"
                 Text="Confidence"
                 FontSize="12"
                 FontAttributes="Bold"
                 HorizontalTextAlignment="End"
-                TextColor="{StaticResource SecondaryText}" />
+                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                     </Grid>
 
                     <CollectionView
@@ -469,16 +470,16 @@
                                 <Border
                         Margin="0,0,0,8"
                         Padding="12,10"
-                        Stroke="#E6ECEB"
+                        Stroke="{AppThemeBinding Light=#E6ECEB, Dark=#303A54}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        BackgroundColor="#FAFCFC">
+                        BackgroundColor="{AppThemeBinding Light=#FAFCFC, Dark=#141B2D}">
                                     <Grid ColumnDefinitions="72,*,92" ColumnSpacing="10">
                                         <Label
                                 Text="{Binding TimeText}"
                                 FontSize="12"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource SecondaryText}"
+                                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
                                 VerticalOptions="Center" />
 
                                         <Label
@@ -508,7 +509,7 @@
             Text=""
             IsVisible="False"
             FontSize="12"
-            TextColor="{StaticResource SecondaryText}"
+            TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
             LineBreakMode="WordWrap" />-->
                 </VerticalStackLayout>
             </Border>
@@ -546,17 +547,17 @@
 
                     <Border
     Padding="10"
-    Stroke="{StaticResource CardBorder}"
+    Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#35405F}"
     StrokeThickness="1"
-    BackgroundColor="#F9FBFB">
+    BackgroundColor="{AppThemeBinding Light=#F9FBFB, Dark=#101729}">
                         <models:WaveformBarsView
         x:Name="ReplayLevelBarsView"
         HeightRequest="84"
         HorizontalOptions="Fill"
         VerticalOptions="Fill"
-        ActiveColor="#5F8F88"
-        InactiveColor="#D7DFDE"
-        BaselineColor="#ECF1F0" />
+        ActiveColor="{AppThemeBinding Light=#5F8F88, Dark=#00DDF0}"
+        InactiveColor="{AppThemeBinding Light=#D7DFDE, Dark=#303B5B}"
+        BaselineColor="{AppThemeBinding Light=#ECF1F0, Dark=#1D2740}" />
                     </Border>
 
                     <Label
@@ -565,17 +566,17 @@
 
                     <Border
     Padding="10"
-    Stroke="{StaticResource CardBorder}"
+    Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#35405F}"
     StrokeThickness="1"
-    BackgroundColor="#FFF7F7">
+    BackgroundColor="{AppThemeBinding Light=#FFF7F7, Dark=#1B1420}">
                         <models:EventMarkedWaveformView
         x:Name="ReplayMarkedWaveformView"
         HeightRequest="118"
         HorizontalOptions="Fill"
         VerticalOptions="Fill"
-        WaveColor="#B8CAC7"
-        BaselineColor="#F0E2E2"
-        MarkerColor="#DC2626" />
+        WaveColor="{AppThemeBinding Light=#B8CAC7, Dark=#6E7892}"
+        BaselineColor="{AppThemeBinding Light=#F0E2E2, Dark=#312336}"
+        MarkerColor="{AppThemeBinding Light=#DC2626, Dark=#FF6577}" />
                     </Border>
 
                     <Button
@@ -632,7 +633,7 @@
                             x:Name="DiagnosticsLogLbl"
                             Text="Diagnostics log will appear here..."
                             LineBreakMode="WordWrap"
-                            TextColor="#1A1A1A"
+                            TextColor="{AppThemeBinding Light=#1A1A1A, Dark=#D8DFF0}"
                             FontSize="12" />
                     </ScrollView>
                 </VerticalStackLayout>

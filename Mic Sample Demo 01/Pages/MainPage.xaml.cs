@@ -103,10 +103,7 @@ public partial class MainPage : ContentPage
             StopBtn.IsEnabled = isRunning;
             StopBtn.IsVisible = isRunning;
 
-            StatusLbl.Text = isRunning ? "Recording" : "Ready";
-            StatusLbl.TextColor = isRunning
-                ? Color.FromArgb("#3F6F68")
-                : Color.FromArgb("#6B7280");
+            StatusLbl.Text = isRunning ? "LIVE" : "READY";
 
             StatusDot.Color = isRunning
                 ? Color.FromArgb("#22C55E")
