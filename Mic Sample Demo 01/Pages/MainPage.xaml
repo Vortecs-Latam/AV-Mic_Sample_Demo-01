@@ -234,8 +234,8 @@
         <VerticalStackLayout Padding="20,12,20,28" Spacing="0">
 
             <controls:EdgePageHeader
-                Title="Audio Capture"
-                Subtitle="Capture, process, review, and submit an audio sample."
+                Title="Ambient Sound Capture"
+                Subtitle="Capture, clean, review, and submit an environmental audio sample."
                 HeaderHorizontalTextAlignment="Start"
                 Margin="0,0,0,22" />
 
@@ -245,12 +245,12 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="3">
                             <Label
-                                Text="Recording"
+                                Text="Capture ambient sound"
                                 FontSize="18"
                                 FontAttributes="Bold"
                                 TextColor="{AppThemeBinding Light=#172033, Dark=#FFFFFF}" />
                             <Label
-                                Text="Tap Record and it will record for ten seconds."
+                                Text="Record ten seconds of city or environmental sound."
                                 FontSize="13"
                                 TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
                         </VerticalStackLayout>
@@ -354,39 +354,62 @@
                             TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
                     </VerticalStackLayout>
 
-                    <Grid Margin="0,6,0,0">
-                        <Button
-                            x:Name="StartBtn"
-                            Text="Record"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Clicked="OnStartClicked"
-                            IsVisible="True" />
+                    <VerticalStackLayout Margin="0,8,0,0" Spacing="14">
+                        <VerticalStackLayout Spacing="7">
+                            <Label
+                                x:Name="RecordStepLbl"
+                                Text="●  1   Capture sound"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                TextColor="{AppThemeBinding Light=#39445A, Dark=#D8DFF0}" />
+                            <Grid>
+                                <Button
+                                    x:Name="StartBtn"
+                                    Text="Record"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Clicked="OnStartClicked"
+                                    IsVisible="True" />
 
-                        <Button
-                            x:Name="StopBtn"
-                            Text="Cancel"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Clicked="OnStopClicked"
-                            IsEnabled="False"
-                            IsVisible="False" />
-                    </Grid>
+                                <Button
+                                    x:Name="StopBtn"
+                                    Text="Cancel"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Clicked="OnStopClicked"
+                                    IsEnabled="False"
+                                    IsVisible="False" />
+                            </Grid>
+                        </VerticalStackLayout>
 
-                    <Grid ColumnDefinitions="*" ColumnSpacing="12">
-                        <Button
-                            x:Name="ProcessBtn"
-                            Grid.Column="0"
-                            Text="Filter Voices"
-                            Style="{StaticResource WorkflowSecondaryButtonStyle}"
-                            Clicked="OnProcessSampleClicked"
-                            IsEnabled="False" />
-                    </Grid>
+                        <VerticalStackLayout Spacing="7">
+                            <Label
+                                x:Name="FilterStepLbl"
+                                Text="○  2   Filter voices"
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
+                                Opacity="0.62" />
+                            <Button
+                                x:Name="ProcessBtn"
+                                Text="Filter Voices"
+                                Style="{StaticResource WorkflowSecondaryButtonStyle}"
+                                Clicked="OnProcessSampleClicked"
+                                IsEnabled="False" />
+                        </VerticalStackLayout>
 
-                    <Button
-                        x:Name="DirectSubmitBtn"
-                        Text="Submit to Backend"
-                        Style="{StaticResource WorkflowSecondaryButtonStyle}"
-                        Clicked="OnDirectSubmitClicked"
-                        IsEnabled="False" />
+                        <VerticalStackLayout Spacing="7">
+                            <Label
+                                x:Name="SubmitStepLbl"
+                                Text="○  3   Submit sample"
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}"
+                                Opacity="0.62" />
+                            <Button
+                                x:Name="DirectSubmitBtn"
+                                Text="Submit to Backend"
+                                Style="{StaticResource WorkflowSecondaryButtonStyle}"
+                                Clicked="OnDirectSubmitClicked"
+                                IsEnabled="False" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
 
                     <ActivityIndicator
                         x:Name="BackendBusyIndicator"
@@ -505,9 +528,21 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource CardStyle}">
+            <Border
+                Style="{StaticResource CardStyle}"
+                Margin="0,8,0,14">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="RePlay" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        Text="SECONDARY REVIEW"
+                        FontSize="11"
+                        FontAttributes="Bold"
+                        CharacterSpacing="1.2"
+                        TextColor="{AppThemeBinding Light=#8290A8, Dark=#7B849D}" />
+                    <Label Text="Replay captured audio" Style="{StaticResource SectionTitleStyle}" />
+                    <Label
+                        Text="Listen before or after filtering without changing the active workflow step."
+                        FontSize="13"
+                        TextColor="{AppThemeBinding Light=#52627A, Dark=#B9C0D6}" />
 
                     <Border
     Padding="10"

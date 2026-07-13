@@ -140,6 +140,8 @@ public partial class MainPage : ContentPage
             ? _currentActionStyle
             : _secondaryActionStyle;
 
+        UpdateWorkflowStepIndicators();
+
         StartBtn.IsEnabled = !_isRecording && !_isBackendBusy;
         ProcessBtn.IsEnabled =
             !_isRecording &&
@@ -151,6 +153,48 @@ public partial class MainPage : ContentPage
             !_isBackendBusy &&
             _recordedSample is not null &&
             _workflowStep == WorkflowStep.Submit;
+    }
+
+    private void UpdateWorkflowStepIndicators()
+    {
+        bool recordComplete = _workflowStep is WorkflowStep.FilterVoices or WorkflowStep.Submit or WorkflowStep.Completed;
+        bool filterComplete = _workflowStep is WorkflowStep.Submit or WorkflowStep.Completed;
+
+        ApplyStepIndicator(
+            RecordStepLbl,
+            stepNumber: 1,
+            title: "Capture sound",
+            isCurrent: _workflowStep == WorkflowStep.Record,
+            isComplete: recordComplete);
+
+        ApplyStepIndicator(
+            FilterStepLbl,
+            stepNumber: 2,
+            title: "Filter voices",
+            isCurrent: _workflowStep == WorkflowStep.FilterVoices,
+            isComplete: filterComplete);
+
+        ApplyStepIndicator(
+            SubmitStepLbl,
+            stepNumber: 3,
+            title: "Submit sample",
+            isCurrent: _workflowStep == WorkflowStep.Submit,
+            isComplete: _workflowStep == WorkflowStep.Completed);
+    }
+
+    private static void ApplyStepIndicator(
+        Label label,
+        int stepNumber,
+        string title,
+        bool isCurrent,
+        bool isComplete)
+    {
+        string marker = isComplete ? "✓" : isCurrent ? "●" : "○";
+        label.Text = $"{marker}  {stepNumber}   {title}";
+        label.FontAttributes = isCurrent || isComplete
+            ? FontAttributes.Bold
+            : FontAttributes.None;
+        label.Opacity = isCurrent || isComplete ? 1d : 0.62d;
     }
 
     private async void OnStartClicked(object sender, EventArgs e)
