@@ -1,0 +1,74 @@
+{
+  "sequence": 53,
+  "version_label": "genesis_v053",
+  "previous": "genesis_v052",
+  "updated_local_date": "2026-07-12",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "status": "Sprint 46 completed. Main Capture Experience is considered demo-ready for Android and VC presentations.",
+  "current_focus": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+    "android_is_primary_platform": true,
+    "design_language": "One dominant action at a time.",
+    "demo_priority": true
+  },
+  "mainpage_workflow": {
+    "capture_target": "Ambient city and environmental sounds.",
+    "voice_role": "Foreground interference removed locally before backend submission.",
+    "workflow": [
+      "Record",
+      "Filter Voices",
+      "Submit to Backend"
+    ],
+    "secondary_action": "Replay",
+    "workflow_rules": [
+      "Only one workflow button uses the primary gradient at any time.",
+      "Record is primary while idle.",
+      "Cancel replaces Record while recording.",
+      "Filter Voices becomes primary after recording.",
+      "Submit to Backend becomes primary after filtering.",
+      "Record becomes primary again after a valid backend response.",
+      "Replay always remains a secondary action."
+    ]
+  },
+  "completed_since_v052": [
+    "Floating microphone presentation implemented.",
+    "Microphone hero enlarged and visually detached from the former panel.",
+    "Workflow spacing refined.",
+    "Replay visually separated from the primary pipeline.",
+    "Status presentation modernized.",
+    "Ambient sound terminology finalized.",
+    "Dark-theme Replay and Backend Response cards corrected.",
+    "Android visual validation completed.",
+    "Light theme accepted for MVP demonstrations."
+  ],
+  "discarded_experiments": [
+    {
+      "name": "Semantic Card Backgrounds",
+      "result": "Discarded.",
+      "reason": "Background artwork did not integrate correctly inside the existing card composition. Card heights increased while artwork was not rendered as intended.",
+      "lesson": "Future richness should come from mobile-specific composition instead of embedding desktop-oriented artwork into cards."
+    }
+  ],
+  "known_visual_future_work": [
+    "Redesign mobile background composition.",
+    "Create mobile-specific wave composition.",
+    "Investigate multiple decorative layers instead of a single panoramic footer.",
+    "Evaluate transparent overlays only after usability validation.",
+    "Keep current MVP visuals unchanged until post-demo feedback."
+  ],
+  "implementation_rules": [
+    "Repository is always the source of truth.",
+    "Inspect repository before every patch.",
+    "Never replace working logic during visual polish.",
+    "One subsystem change per patch.",
+    "Android-first validation."
+  ],
+  "known_architecture": {
+    "gradient_solution": "EdgePrimaryButton selects gradients manually per theme.",
+    "workflow_state": "Sequential workflow state machine.",
+    "record_cancel": "SetSessionUiState(bool isRunning).",
+    "dashboard": "Does not exist.",
+    "mainpage": "Current MVP implementation retained after semantic-background experiment was discarded."
+  }
+}

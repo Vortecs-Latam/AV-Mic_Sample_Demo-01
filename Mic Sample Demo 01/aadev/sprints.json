@@ -1,8 +1,277 @@
 {
+  "sequence": 53,
+  "version_label": "genesis_v053",
+  "previous": "genesis_v052",
+  "updated_local_date": "2026-07-12",
+  "project": "Avecion MAUI Edge DOA Demo",
+  "status": "Sprint 46 completed. Main Capture Experience is considered demo-ready for Android and VC presentations.",
+  "current_focus": {
+    "repository_is_source_of_truth": true,
+    "strict_patch_mode": true,
+    "android_is_primary_platform": true,
+    "design_language": "One dominant action at a time.",
+    "demo_priority": true
+  },
+  "mainpage_workflow": {
+    "capture_target": "Ambient city and environmental sounds.",
+    "voice_role": "Foreground interference removed locally before backend submission.",
+    "workflow": [
+      "Record",
+      "Filter Voices",
+      "Submit to Backend"
+    ],
+    "secondary_action": "Replay",
+    "workflow_rules": [
+      "Only one workflow button uses the primary gradient at any time.",
+      "Record is primary while idle.",
+      "Cancel replaces Record while recording.",
+      "Filter Voices becomes primary after recording.",
+      "Submit to Backend becomes primary after filtering.",
+      "Record becomes primary again after a valid backend response.",
+      "Replay always remains a secondary action."
+    ]
+  },
+  "completed_since_v052": [
+    "Floating microphone presentation implemented.",
+    "Microphone hero enlarged and visually detached from the former panel.",
+    "Workflow spacing refined.",
+    "Replay visually separated from the primary pipeline.",
+    "Status presentation modernized.",
+    "Ambient sound terminology finalized.",
+    "Dark-theme Replay and Backend Response cards corrected.",
+    "Android visual validation completed.",
+    "Light theme accepted for MVP demonstrations."
+  ],
+  "discarded_experiments": [
+    {
+      "name": "Semantic Card Backgrounds",
+      "result": "Discarded.",
+      "reason": "Background artwork did not integrate correctly inside the existing card composition. Card heights increased while artwork was not rendered as intended.",
+      "lesson": "Future richness should come from mobile-specific composition instead of embedding desktop-oriented artwork into cards."
+    }
+  ],
+  "known_visual_future_work": [
+    "Redesign mobile background composition.",
+    "Create mobile-specific wave composition.",
+    "Investigate multiple decorative layers instead of a single panoramic footer.",
+    "Evaluate transparent overlays only after usability validation.",
+    "Keep current MVP visuals unchanged until post-demo feedback."
+  ],
+  "implementation_rules": [
+    "Repository is always the source of truth.",
+    "Inspect repository before every patch.",
+    "Never replace working logic during visual polish.",
+    "One subsystem change per patch.",
+    "Android-first validation."
+  ],
+  "known_architecture": {
+    "gradient_solution": "EdgePrimaryButton selects gradients manually per theme.",
+    "workflow_state": "Sequential workflow state machine.",
+    "record_cancel": "SetSessionUiState(bool isRunning).",
+    "dashboard": "Does not exist.",
+    "mainpage": "Current MVP implementation retained after semantic-background experiment was discarded."
+  }
+}
+sprints.json update
+Sprint 46
+Change to:
+
+{
+  "id": "46",
+  "name": "Main Capture Experience Modernization",
+  "status": "completed",
+  "completed": [
+    "MainPage foundation",
+    "Top capture redesign",
+    "Single Record/Cancel action",
+    "Improved microphone hierarchy",
+    "Replay modernization",
+    "Processing modernization",
+    "Backend submission modernization",
+    "Backend response modernization",
+    "Sequential workflow state machine",
+    "Primary-action progression",
+    "Ambient sound terminology migration",
+    "Floating microphone presentation",
+    "Workflow spacing polish",
+    "Replay visual separation",
+    "Status presentation modernization",
+    "Android visual review",
+    "Dark-theme polish",
+    "Light-theme MVP review"
+  ],
+  "discarded_experiments": [
+    "Semantic card-background artwork integration. Reverted after visual evaluation."
+  ],
+  "definition_of_done": [
+    "MainPage matches the Avecion design language.",
+    "Android demo experience is presentation-ready.",
+    "Workflow remains unchanged.",
+    "Only future UX feedback should drive additional visual refinement."
+  ]
+}
+Sprint 47 (Current)
+{
+  "id": "47",
+  "name": "Diagnostics Settings Modernization",
+  "status": "current",
+  "goal": "Migrate DiagnosticsSettingsPage to the shared Edge design system while preserving all existing behavior.",
+  "planned_deliverables": [
+    "Apply themed page background.",
+    "Modern page header.",
+    "Replace hardcoded colors with theme resources.",
+    "Modernize visibility cards.",
+    "Improve checkbox spacing.",
+    "Improve touch targets.",
+    "Validate Android.",
+    "Validate dark and light themes."
+  ],
+  "definition_of_done": [
+    "DiagnosticsSettingsPage visually matches MainPage and Login.",
+    "Behavior remains unchanged.",
+    "Dark and light themes render correctly."
+  ]
+}
+I also want to say something outside the technical work.
+
+I think this was one of the most productive design sprints we've done. Not because every experiment succeeded—they didn't—but because we made reversible changes, kept the repository stable, and stopped when the product reached the point of diminishing returns. That's disciplined product development.
+
+The app now tells a coherent story: a polished login, a guided ambient-sound capture workflow, consistent dark/light theming, and a design system that can carry the rest of the application. For tomorrow's CEO/VC presentation, that's exactly where you want to be. Good luck with the presentation—I genuinely think the current build will make a strong impression.
+
+
+
+Pegado text(1).txt
+Documento
+here is the current sprints, i mess up the structure,, please fix it and update any mistake i had just missed
+
+
+Yes, there are a few structural problems. I compared it with the previous version and with what we completed in Sprint 46. 
+
+
+The biggest issues are:
+
+Sprint 46 is malformed JSON.
+
+"current_sprint" is nested inside the sprints array.
+
+After definition_of_done there is an orphaned list of patches (46.7.2, 46.7.3, 46.7.4) with no property name.
+
+There are mismatched ] and }.
+
+known_failed_attempts is outside Sprint 46.
+It belongs inside the Sprint 46 object, not after it.
+
+Sprint 47
+
+Uses "id": "47" while all previous completed sprints use "id": "sprint_40", "sprint_41", etc.
+
+I recommend changing it to:
+
+"id": "sprint_47"
+Duplicate current sprint
+At the bottom you still have:
+
+"current_sprint": {
+    "id": "sprint_46",
+    ...
+}
+That should now become:
+
+"current_sprint": {
+    "id": "sprint_47",
+    "name": "Diagnostics Settings Modernization",
+    "status": "current",
+    "current_checkpoint": "Sprint 46 completed successfully. Diagnostics Settings is the next screen to migrate to the Edge design system.",
+    "next_step": "Inspect the updated repository and modernize DiagnosticsSettingsPage using the shared design system while preserving all existing behavior."
+}
+I would also clean Sprint 46
+Since it's completed, there's no reason to keep the old remaining patches.
+
+Instead of:
+
+remaining...
+46.7.2
+46.7.3
+46.7.4
+replace that entire section with:
+
+"completed_final_polish": [
+  "Floating microphone presentation.",
+  "Workflow spacing refinement.",
+  "Replay visual separation.",
+  "Status presentation modernization.",
+  "Android dark-theme validation.",
+  "Android light-theme MVP validation."
+],
+"discarded_experiments": [
+  {
+    "name": "Semantic Card Backgrounds",
+    "result": "Discarded after evaluation.",
+    "reason": "Background artwork did not integrate correctly inside the existing card composition.",
+    "repository_status": "Reverted."
+  }
+],
+This reflects the actual repository state much better.
+
+One more thing I'd add
+Since we discovered something important during this sprint, I'd preserve it.
+
+Inside Sprint 46:
+
+"design_lessons": [
+  "Desktop-oriented panoramic artwork should not be forced into long mobile layouts.",
+  "Future visual richness should come from mobile-specific composition rather than embedding decorative artwork inside cards.",
+  "Visual polish beyond this point should be driven primarily by user feedback."
+]
+That way six months from now we won't repeat the semantic-background experiment.
+
+Final recommendation
+I would not just patch this file.
+
+I would take this opportunity to make genesis_v053 and sprints.json the new baseline.
+
+The structure I'd use from now on is:
+
+project
+roadmap_correction
+sprints
+    sprint_40
+    sprint_41
+    sprint_42
+    sprint_43
+    sprint_44
+    sprint_45
+    sprint_46 (completed)
+    sprint_47 (current)
+    sprint_48
+    sprint_49
+    sprint_50
+
+current_sprint
+No nested current_sprint inside the sprints array, no orphaned patch objects, and consistent "sprint_##" identifiers throughout.
+
+I think it's worth doing because these two files have become the project's long-term memory, and keeping them clean will make future handoffs much smoother.
+
+
+give me the final corrected json file for download
+
+The corrected and updated JSON file is ready and has been validated as proper JSON.
+
+ 
+
+
+Biblioteca
+/
+Avecion
+/
+sprints_corrected.json
+
+
+{
   "project": {
     "name": "Avecion MAUI Edge DOA Demo",
     "file": "sprints.json",
-    "timestamp_local": "2026-07-12T14:00:00",
+    "timestamp_local": "2026-07-12T16:00:00",
     "timezone": "America/Panama",
     "repository_is_source_of_truth": true,
     "has_dashboard": false
@@ -110,92 +379,84 @@
       ]
     },
     {
-      "current_sprint": {
-        "id": "46",
-        "name": "Main Capture Experience Modernization",
-        "status": "95% complete",
-        "completed": [
-          "MainPage foundation",
-          "Top capture redesign",
-          "Single Record/Cancel action",
-          "Improved microphone hierarchy",
-          "Replay modernization",
-          "Processing modernization",
-          "Backend submission modernization",
-          "Backend response modernization",
-          "Sequential workflow state machine",
-          "Primary-action progression",
-          "Ambient sound terminology migration"
-        ],
-        "remaining": [
-          {
-            "patch": "46.7.1",
-            "title": "Floating Microphone",
-            "tasks": [
-              "Reduce microphone background panel.",
-              "Increase perceived halo prominence.",
-              "Allow background assets to show through."
-            ]
-          },
-          {
-            "patch": "46.7.2",
-            "title": "Workflow Layout Polish",
-            "tasks": [
-              "Improve spacing.",
-              "Separate Replay from the primary pipeline.",
-              "Improve visual flow."
-            ]
-          },
-          {
-            "patch": "46.7.3",
-            "title": "Completion Polish",
-            "tasks": [
-              "Subtle completed-state indicators.",
-              "Keep only one active workflow button."
-            ]
-          },
-          {
-            "patch": "46.7.4",
-            "title": "Android Review",
-            "tasks": [
-              "Dark theme review.",
-              "Light theme review.",
-              "Final spacing adjustments."
-            ]
-          }
-        ]
-      },
-      "next_after_46": [
-        "Sprint 47 - Diagnostics Settings modernization.",
-        "Sprint 48 - Microinteractions and animations.",
-        "Sprint 49 - Cross-platform validation.",
-        "Sprint 50 - Production UI readiness."
-      ]
-    ,
+      "id": "sprint_46",
+      "name": "Main Capture Experience Modernization",
+      "status": "completed",
+      "goal": "Modernize MainPage as a guided ambient-sound capture, processing, replay, and backend-submission experience without replacing working operational logic.",
+      "achievements": [
+        "Modernized the MainPage foundation.",
+        "Redesigned the top capture section.",
+        "Implemented a single Record/Cancel action.",
+        "Improved microphone hierarchy.",
+        "Modernized Replay.",
+        "Modernized local processing.",
+        "Modernized backend submission.",
+        "Modernized backend response presentation.",
+        "Implemented a sequential workflow state machine.",
+        "Implemented primary-action progression.",
+        "Migrated workflow wording to ambient city and environmental sound terminology.",
+        "Implemented the floating microphone presentation.",
+        "Refined workflow spacing.",
+        "Separated Replay visually from the primary pipeline.",
+        "Added subtle workflow completion indicators.",
+        "Modernized status presentation.",
+        "Completed Android dark-theme visual review.",
+        "Completed Android light-theme MVP visual review.",
+        "Corrected dark-theme backgrounds for Backend Response and Replay cards."
+      ],
+      "discarded_experiments": [
+        {
+          "name": "Semantic Card Backgrounds",
+          "result": "Discarded after visual evaluation.",
+          "reason": "The Replay and Backend Response cards expanded in height while the intended background artwork did not render visibly.",
+          "repository_status": "Reverted to the last working committed MainPage."
+        }
+      ],
       "known_failed_attempts": [
         "EdgeDangerButton introduced unnecessary lifecycle/theme helper code and compile risk.",
         "EdgeSecondaryButton caused a pressed/released animation race when Cancel immediately disabled itself.",
         "Duplicate CommonStates VisualStateGroup names caused XAML parser failure.",
         "Theme-specific StaticResource keys inside AppThemeBinding caused XamlParseException on MainPage."
+      ],
+      "design_lessons": [
+        "Desktop-oriented panoramic artwork should not be forced into long mobile layouts.",
+        "Future visual richness should come from mobile-specific composition rather than embedding decorative artwork inside cards.",
+        "Visual refinement beyond the current MVP should be driven primarily by real user feedback."
+      ],
+      "known_deferred_items": [
+        "The page-wide wave remains subtle on Android because the current asset is optimized for a wide composition.",
+        "The light-theme microphone presentation is acceptable for demos but is less visually successful than the dark theme.",
+        "The workflow step captions may be simplified later if usability feedback shows they are unnecessary.",
+        "A future product direction may split the current long page into separate workflow screens."
+      ],
+      "definition_of_done": [
+        "MainPage matches the Avecion design language.",
+        "The guided ambient-sound workflow is clear and stable.",
+        "Android dark and light themes are usable for MVP demonstrations.",
+        "Working recording, filtering, replay, submission, and backend-response behavior remains intact.",
+        "Only future user feedback should drive additional MainPage visual refinement."
       ]
     },
     {
       "id": "sprint_47",
       "name": "Diagnostics Settings Modernization",
-      "status": "planned",
-      "goal": "Migrate DiagnosticsSettingsPage from hardcoded legacy styling to the shared dual-theme design system.",
+      "status": "current",
+      "goal": "Migrate DiagnosticsSettingsPage from hardcoded legacy styling to the shared dual-theme Edge design system while preserving all existing behavior.",
       "planned_deliverables": [
-        "Apply themed page background and header.",
-        "Replace hardcoded colors with theme resources.",
+        "Inspect the current repository and DiagnosticsSettingsPage before every patch.",
+        "Apply the themed page background and modern page header.",
+        "Replace hardcoded colors with shared theme resources.",
         "Modernize the visibility-options card.",
         "Improve checkbox row spacing and touch targets.",
         "Preserve all visibility-setting behavior.",
-        "Validate navigation and persistence."
+        "Validate navigation and persistence.",
+        "Validate Android dark and light themes."
       ],
       "definition_of_done": [
-        "DiagnosticsSettingsPage matches the Avecion visual language.",
+        "DiagnosticsSettingsPage visually matches Login and MainPage.",
         "All existing settings continue to work.",
-        "Dark and light themes render correctly."
+        "Navigation and persistence remain stable.",
+        "Dark and light themes render correctly on Android."
       ]
     },
     {
@@ -228,7 +489,8 @@
         "Focused text-field border investigation.",
         "Provider-logo Windows investigation if still valuable.",
         "High-DPI asset review.",
-        "Theme-switch regression validation."
+        "Theme-switch regression validation.",
+        "Prepare for later iPhone/iOS visual validation."
       ],
       "definition_of_done": [
         "Android remains demo-ready.",
@@ -248,6 +510,7 @@
         "Asset optimization.",
         "Resource and experimental-code cleanup.",
         "Design-system documentation.",
+        "Splash-screen review.",
         "Final demo flow validation from splash through backend response."
       ],
       "definition_of_done": [
@@ -259,10 +522,279 @@
     }
   ],
   "current_sprint": {
-    "id": "sprint_46",
-    "name": "Main Capture Experience Modernization",
+    "id": "sprint_47",
+    "name": "Diagnostics Settings Modernization",
     "status": "current",
-    "current_checkpoint": "Top capture section is working with a single Record/Cancel action, larger microphone halo, and polished waveform. The next repository version must correct all remaining voice-oriented copy.",
-    "next_step": "Inspect the user-updated repository, verify ambient city-sound terminology and the working top section, then modernize the voice-reduction / local-processing area as the next isolated micro-patch."
+    "current_checkpoint": "Sprint 46 is complete and the last unsuccessful semantic-card-background experiment has been reverted. The committed MainPage is the stable demo baseline.",
+    "next_step": "Inspect the latest repository, then modernize DiagnosticsSettingsPage as an isolated patch while preserving all existing settings, navigation, and persistence behavior."
+  }
+}
+Biblioteca
+/
+Avecion
+/
+sprints_corrected.json
+
+
+{
+  "project": {
+    "name": "Avecion MAUI Edge DOA Demo",
+    "file": "sprints.json",
+    "timestamp_local": "2026-07-12T16:00:00",
+    "timezone": "America/Panama",
+    "repository_is_source_of_truth": true,
+    "has_dashboard": false
+  },
+  "roadmap_correction": {
+    "removed_assumption": "Dashboard redesign",
+    "reason": "The repository contains no dashboard. MainPage is the real operational capture, diagnostics, processing, and backend-submission screen.",
+    "replacement": "Main Capture Experience Modernization"
+  },
+  "sprints": [
+    {
+      "id": "sprint_40",
+      "name": "Mock Login Navigation Stabilization",
+      "status": "completed",
+      "goal": "Stabilize login, logout, and relogin lifecycle before production authentication.",
+      "achievements": [
+        "Centralized root-page switching through NavigationService.",
+        "Added Windows-specific navigation fallback.",
+        "Added signed-in user display and logout.",
+        "Changed MainPage and DiagnosticsSettingsPage to transient lifetimes.",
+        "Validated repeated login/logout with different users."
+      ]
+    },
+    {
+      "id": "sprint_41",
+      "name": "Supabase Login Activation",
+      "status": "completed",
+      "goal": "Activate production authentication while preserving provider and navigation abstractions.",
+      "achievements": [
+        "Integrated Supabase authentication.",
+        "Validated email/password authentication.",
+        "Validated session persistence and splash restoration.",
+        "Validated Google OAuth on Android.",
+        "Validated X/Twitter OAuth on Android.",
+        "Preserved AuthService and NavigationService ownership boundaries."
+      ]
+    },
+    {
+      "id": "sprint_42",
+      "name": "Design System Foundation",
+      "status": "completed",
+      "goal": "Create the reusable dual-theme Avecion visual foundation.",
+      "achievements": [
+        "Created dark and light theme dictionaries.",
+        "Created shared design tokens.",
+        "Created typography, spacing, color, radius, border, and shadow resources.",
+        "Implemented persistent runtime theme switching."
+      ]
+    },
+    {
+      "id": "sprint_43",
+      "name": "Shared Controls Library",
+      "status": "completed",
+      "goal": "Create and validate reusable Edge controls.",
+      "achievements": [
+        "Created and validated EdgeCard.",
+        "Created and validated EdgePrimaryButton.",
+        "Created and validated EdgeSecondaryButton.",
+        "Created and validated EdgeProviderButton.",
+        "Created EdgeTextField and EdgePasswordField.",
+        "Created EdgeDivider, EdgeStatusChip, EdgeSectionHeader, EdgePageHeader, and theme-toggle controls.",
+        "Established incremental UI migration methodology."
+      ]
+    },
+    {
+      "id": "sprint_44",
+      "name": "Visual Asset Integration",
+      "status": "completed",
+      "goal": "Create, organize, and integrate the selected dual-theme visual assets.",
+      "achievements": [
+        "Integrated dark and light particle fields.",
+        "Integrated dark and light wave layers.",
+        "Integrated dark and light microphone halos.",
+        "Integrated idle and completed card backgrounds.",
+        "Added Google and X provider-logo assets.",
+        "Skipped neural-network and hex-grid assets because they did not serve the application."
+      ]
+    },
+    {
+      "id": "sprint_45",
+      "name": "Login Experience Redesign",
+      "status": "completed",
+      "goal": "Modernize Login using the shared design system without changing authentication behavior.",
+      "achievements": [
+        "Applied themed background and visual assets.",
+        "Applied modern logo and heading hierarchy.",
+        "Applied modern email and password controls.",
+        "Applied manually theme-selected primary gradient.",
+        "Applied provider buttons and Android-visible provider logos.",
+        "Added a login-specific elevated card.",
+        "Improved spacing and control alignment.",
+        "Added a mobile-safe ScrollView layout.",
+        "Validated Android as the primary demo platform."
+      ],
+      "known_deferred_items": [
+        "Windows focused text-field double-border effect.",
+        "Windows provider logos may reserve space without rendering.",
+        "Further login spacing changes require real feedback."
+      ],
+      "definition_of_done": [
+        "Login matches the Avecion visual language.",
+        "Dark and light themes work.",
+        "Authentication behavior remains unchanged.",
+        "Android login is demo-ready."
+      ]
+    },
+    {
+      "id": "sprint_46",
+      "name": "Main Capture Experience Modernization",
+      "status": "completed",
+      "goal": "Modernize MainPage as a guided ambient-sound capture, processing, replay, and backend-submission experience without replacing working operational logic.",
+      "achievements": [
+        "Modernized the MainPage foundation.",
+        "Redesigned the top capture section.",
+        "Implemented a single Record/Cancel action.",
+        "Improved microphone hierarchy.",
+        "Modernized Replay.",
+        "Modernized local processing.",
+        "Modernized backend submission.",
+        "Modernized backend response presentation.",
+        "Implemented a sequential workflow state machine.",
+        "Implemented primary-action progression.",
+        "Migrated workflow wording to ambient city and environmental sound terminology.",
+        "Implemented the floating microphone presentation.",
+        "Refined workflow spacing.",
+        "Separated Replay visually from the primary pipeline.",
+        "Added subtle workflow completion indicators.",
+        "Modernized status presentation.",
+        "Completed Android dark-theme visual review.",
+        "Completed Android light-theme MVP visual review.",
+        "Corrected dark-theme backgrounds for Backend Response and Replay cards."
+      ],
+      "discarded_experiments": [
+        {
+          "name": "Semantic Card Backgrounds",
+          "result": "Discarded after visual evaluation.",
+          "reason": "The Replay and Backend Response cards expanded in height while the intended background artwork did not render visibly.",
+          "repository_status": "Reverted to the last working committed MainPage."
+        }
+      ],
+      "known_failed_attempts": [
+        "EdgeDangerButton introduced unnecessary lifecycle/theme helper code and compile risk.",
+        "EdgeSecondaryButton caused a pressed/released animation race when Cancel immediately disabled itself.",
+        "Duplicate CommonStates VisualStateGroup names caused XAML parser failure.",
+        "Theme-specific StaticResource keys inside AppThemeBinding caused XamlParseException on MainPage."
+      ],
+      "design_lessons": [
+        "Desktop-oriented panoramic artwork should not be forced into long mobile layouts.",
+        "Future visual richness should come from mobile-specific composition rather than embedding decorative artwork inside cards.",
+        "Visual refinement beyond the current MVP should be driven primarily by real user feedback."
+      ],
+      "known_deferred_items": [
+        "The page-wide wave remains subtle on Android because the current asset is optimized for a wide composition.",
+        "The light-theme microphone presentation is acceptable for demos but is less visually successful than the dark theme.",
+        "The workflow step captions may be simplified later if usability feedback shows they are unnecessary.",
+        "A future product direction may split the current long page into separate workflow screens."
+      ],
+      "definition_of_done": [
+        "MainPage matches the Avecion design language.",
+        "The guided ambient-sound workflow is clear and stable.",
+        "Android dark and light themes are usable for MVP demonstrations.",
+        "Working recording, filtering, replay, submission, and backend-response behavior remains intact.",
+        "Only future user feedback should drive additional MainPage visual refinement."
+      ]
+    },
+    {
+      "id": "sprint_47",
+      "name": "Diagnostics Settings Modernization",
+      "status": "current",
+      "goal": "Migrate DiagnosticsSettingsPage from hardcoded legacy styling to the shared dual-theme Edge design system while preserving all existing behavior.",
+      "planned_deliverables": [
+        "Inspect the current repository and DiagnosticsSettingsPage before every patch.",
+        "Apply the themed page background and modern page header.",
+        "Replace hardcoded colors with shared theme resources.",
+        "Modernize the visibility-options card.",
+        "Improve checkbox row spacing and touch targets.",
+        "Preserve all visibility-setting behavior.",
+        "Validate navigation and persistence.",
+        "Validate Android dark and light themes."
+      ],
+      "definition_of_done": [
+        "DiagnosticsSettingsPage visually matches Login and MainPage.",
+        "All existing settings continue to work.",
+        "Navigation and persistence remain stable.",
+        "Dark and light themes render correctly on Android."
+      ]
+    },
+    {
+      "id": "sprint_48",
+      "name": "Operational States and Microinteractions",
+      "status": "planned",
+      "goal": "Polish the visual transitions between idle, recording, processing, submitting, success, cancellation, and error states.",
+      "planned_deliverables": [
+        "Button pressed-state polish.",
+        "Recording-state halo behavior.",
+        "Progress and activity transitions.",
+        "Status-chip transitions.",
+        "Backend-response reveal transition.",
+        "Graceful reduced-motion behavior."
+      ],
+      "definition_of_done": [
+        "Motion improves clarity without changing workflow behavior.",
+        "Animations remain responsive and optional."
+      ]
+    },
+    {
+      "id": "sprint_49",
+      "name": "Cross-Platform UX Validation",
+      "status": "planned",
+      "goal": "Validate and document Android-primary and Windows-secondary visual behavior.",
+      "planned_deliverables": [
+        "Android phone validation.",
+        "Small-screen and tall-screen layout validation.",
+        "Windows visual review.",
+        "Focused text-field border investigation.",
+        "Provider-logo Windows investigation if still valuable.",
+        "High-DPI asset review.",
+        "Theme-switch regression validation.",
+        "Prepare for later iPhone/iOS visual validation."
+      ],
+      "definition_of_done": [
+        "Android remains demo-ready.",
+        "Windows limitations are either corrected or explicitly documented.",
+        "No platform fix destabilizes the primary Android experience."
+      ]
+    },
+    {
+      "id": "sprint_50",
+      "name": "UI Production Readiness",
+      "status": "planned",
+      "goal": "Finalize the implemented application screens for demos and production-oriented review.",
+      "planned_deliverables": [
+        "Accessibility and touch-target review.",
+        "Color-contrast review.",
+        "Performance review.",
+        "Asset optimization.",
+        "Resource and experimental-code cleanup.",
+        "Design-system documentation.",
+        "Splash-screen review.",
+        "Final demo flow validation from splash through backend response."
+      ],
+      "definition_of_done": [
+        "Implemented screens use a coherent reusable design system.",
+        "The core demo flow is stable.",
+        "Known limitations are documented.",
+        "No obsolete experimental resources remain."
+      ]
+    }
+  ],
+  "current_sprint": {
+    "id": "sprint_47",
+    "name": "Diagnostics Settings Modernization",
+    "status": "current",
+    "current_checkpoint": "Sprint 46 is complete and the last unsuccessful semantic-card-background experiment has been reverted. The committed MainPage is the stable demo baseline.",
+    "next_step": "Inspect the latest repository, then modernize DiagnosticsSettingsPage as an isolated patch while preserving all existing settings, navigation, and persistence behavior."
   }
 }
