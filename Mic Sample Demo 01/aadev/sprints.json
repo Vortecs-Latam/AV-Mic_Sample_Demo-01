@@ -1,246 +1,3 @@
-
-ayer 20:56
-
-genesis_v050(1).json
-Archivo
-
-sprints(1).json
-Archivo
-
-AV-Mic_Sample_Demo-01-ModernUI (7).zip
-Archivo Zip
-ok, whats the next 2dos, my guess its the recording screen
-
-hoy 14:44
-hoy 17:14
-Ha pensado durante 53s
-Yes—this is a much better interaction for the top recording area.
-
-I changed it so both buttons occupy the same full-width position, but only one is visible at a time:
-
-Idle state: Record
-
-Recording state: Cancel
-
-After cancellation or completion: Record returns
-
-The Cancel button is now a solid red action, which makes sense because it is only shown during an active recording. It no longer competes visually with the Record button.
-
-Only two files changed:
-
-Pages/MainPage.xaml
-
-Pages/MainPage.xaml.cs
-
-The code-behind change is limited to the existing SetSessionUiState(bool isRunning) method:
-
-StartBtn.IsVisible = !isRunning;
-StopBtn.IsVisible = isRunning;
-No new helper methods, controls, lifecycle overrides, animations, or state systems were added.
-
-
-Individual files:
-
-
-
-The XAML passed XML validation, and the existing names and handlers remain unchanged.
-
-
-ok that works and looks good for the record/cancel button functionality
-
-Excellent. I actually think this is better than the original plan.
-
-From a UX perspective:
-
-✅ There is now one obvious primary action.
-
-✅ The user never has to decide between "Start" and "Cancel" at the same time.
-
-✅ The red Cancel only appears when it is meaningful.
-
-✅ The top of the screen becomes much cleaner.
-
-✅ It matches the storyboard much more closely.
-
-This is one of those changes that improves both aesthetics and usability.
-
-What I'd improve next (still only the top section)
-I'd work on these in this order:
-
-1. Enlarge the microphone halo ⭐⭐⭐⭐⭐
-Right now the eye still goes to the button.
-
-Instead it should go to the microphone.
-
-I'd make the halo about 20–30% larger and allow it to breathe with more whitespace.
-
-Recording
-
-        ( BIG HALO )
-
-      waveform
-
-    timer / status
-
-   [ Record ]
-The halo should be the hero.
-
-2. Merge the timer and status ⭐⭐⭐⭐⭐
-Instead of:
-
-Recording
-
-Status: Idle
-
-00:00
-I'd make it:
-
-Ready to Record
-
-00:00
-
-or
-
-Recording...
-
-00:23
-Much cleaner.
-
-3. Improve the waveform container ⭐⭐⭐⭐☆
-Instead of looking like diagnostics, make it feel like an audio application.
-
-Rounded.
-
-Slight glow.
-
-Less border.
-
-4. Animate the halo ⭐⭐⭐⭐☆
-Very subtle.
-
-Idle:
-slow breathing.
-
-Recording:
-slightly stronger pulse.
-
-Not yet—we can do this later in Sprint 48.
-
-5. Reduce visible diagnostics ⭐⭐⭐⭐☆
-The top should feel like:
-
-I'm recording audio.
-
-Not:
-
-I'm looking at an engineering tool.
-
-The diagnostics are valuable, but they belong lower on the page.
-
-I think we found the design language
-One thing became clear during this patch.
-
-The app doesn't need lots of colorful buttons.
-
-It needs one dominant action at a time.
-
-That principle can guide the entire app:
-
-Login → one dominant Sign In button.
-
-Recording → one dominant Record/Cancel button.
-
-Submit → one dominant Submit button when processing is complete.
-
-That creates a much calmer, more premium interface.
-
-I'd keep following that philosophy as we continue modernizing the MainPage. I think it's much closer to the polished, futuristic experience you're aiming for with Avecion.
-
-
-ok, lets go for this changes, check repo, provide new / changed files
-
-Ha pensado durante 1m 9s
-The top recording section is polished while preserving the working Record/Cancel behavior.
-
-Updated visual treatment
-Enlarged the microphone halo from 176 to 224.
-
-Increased whitespace around the microphone so it becomes the visual focus.
-
-Made the central microphone indicator slightly larger.
-
-Changed the main recording message into a more prominent status line:
-
-Ready to record
-
-Starting recording...
-
-Recording 3.2s / 10s
-
-Finalizing recording...
-
-Recording ready
-
-Changed the small status chip from Idle to Ready.
-
-Refined the waveform container:
-
-larger waveform
-
-softer rounded surface
-
-theme-specific border and background
-
-subtle shadow
-
-improved light and dark waveform colors
-
-Kept the single full-width Record / Cancel action exactly as currently working.
-
-Did not add controls, helper methods, lifecycle overrides, or new state systems.
-
-Changed files
-Pages/MainPage.xaml
-
-Pages/MainPage.xaml.cs
-
-The code-behind changes are display text only. The recording, cancellation, processing, and backend logic remain unchanged.
-
-
-Individual files:
-
-
-
-
-Very important correction, we are NOT recording voice , so im gonna modify all those text saying something on those lines, the goal is to record ambient city sounds, thats why we filter voices as much as we can later... so take note of that... i know the context of the chat has extended, so maybe include it in the genesis json.. so please update genesis json, sprints so we continue after this change in a next chat
-
-Updated both context files with the important correction:
-
-The app records ambient city and environmental sounds, not voice.
-
-Human voices are unwanted interference and are reduced during local processing where possible.
-
-Voice-recorder and speech-capture wording should not be used.
-
-The working single Record / Cancel interaction is documented.
-
-The completed MainPage foundation, recording-card work, and top-section polish are recorded.
-
-Failed button approaches and XAML issues are documented so they are not repeated.
-
-The next step is to inspect your copy-corrected repository and modernize the voice-reduction/local-processing section.
-
-
- 
-
-
-Biblioteca
-/
-Avecion
-/
-sprints_updated_2026-07-12.json
-
-
 {
   "project": {
     "name": "Avecion MAUI Edge DOA Demo",
@@ -353,401 +110,68 @@ sprints_updated_2026-07-12.json
       ]
     },
     {
-      "id": "sprint_46",
-      "name": "Main Capture Experience Modernization",
-      "status": "current",
-      "goal": "Modernize MainPage as an ambient city-sound capture, voice-reduction, diagnostics, processing, and backend-submission workflow using the shared design system.",
-      "scope_guardrails": [
-        "Do not create a dashboard.",
-        "Do not change ambient audio capture logic.",
-        "Do not change cancellation logic.",
-        "Do not change voice-reduction / processing logic.",
-        "Do not change backend submission logic.",
-        "Do not rename existing x:Name values or event handlers unless strictly necessary.",
-        "Do not introduce custom button lifecycle or animation logic for visual-only changes.",
-        "Keep SetSessionUiState(bool isRunning) as the source of truth for Record/Cancel visibility.",
-        "Use unique VisualStateGroup names.",
-        "Migrate incrementally and validate after each micro-patch."
-      ],
-      "planned_deliverables": [
-        "Correct remaining voice-recorder language to ambient city-sound capture language.",
-        "Validate the completed top section in light and dark themes on Android.",
-        "Modernize the voice-reduction / local-processing section.",
-        "Modernize the backend-submission section.",
-        "Modernize the backend-response card.",
-        "Modernize session, pipeline, backend, and log diagnostic cards.",
-        "Replace remaining obsolete Frame usage with Border where present.",
-        "Complete Android validation."
-      ],
-      "definition_of_done": [
-        "MainPage clearly communicates ambient city-sound capture rather than voice recording.",
-        "MainPage visually matches Login and the shared Avecion design system.",
-        "The complete ambient-capture-to-backend workflow still works.",
-        "Voice-reduction processing remains available and correctly described.",
-        "All existing diagnostics remain available.",
-        "No dashboard concepts are introduced.",
-        "Android validation passes."
-      ],
-      "product_definition": {
-        "capture_target": "Ambient city and environmental sounds.",
-        "voice_role": "Unwanted interference to be reduced during local processing where possible.",
-        "terminology": "Do not describe the application as a voice recorder or speech-capture tool."
+      "current_sprint": {
+        "id": "46",
+        "name": "Main Capture Experience Modernization",
+        "status": "95% complete",
+        "completed": [
+          "MainPage foundation",
+          "Top capture redesign",
+          "Single Record/Cancel action",
+          "Improved microphone hierarchy",
+          "Replay modernization",
+          "Processing modernization",
+          "Backend submission modernization",
+          "Backend response modernization",
+          "Sequential workflow state machine",
+          "Primary-action progression",
+          "Ambient sound terminology migration"
+        ],
+        "remaining": [
+          {
+            "patch": "46.7.1",
+            "title": "Floating Microphone",
+            "tasks": [
+              "Reduce microphone background panel.",
+              "Increase perceived halo prominence.",
+              "Allow background assets to show through."
+            ]
+          },
+          {
+            "patch": "46.7.2",
+            "title": "Workflow Layout Polish",
+            "tasks": [
+              "Improve spacing.",
+              "Separate Replay from the primary pipeline.",
+              "Improve visual flow."
+            ]
+          },
+          {
+            "patch": "46.7.3",
+            "title": "Completion Polish",
+            "tasks": [
+              "Subtle completed-state indicators.",
+              "Keep only one active workflow button."
+            ]
+          },
+          {
+            "patch": "46.7.4",
+            "title": "Android Review",
+            "tasks": [
+              "Dark theme review.",
+              "Light theme review.",
+              "Final spacing adjustments."
+            ]
+          }
+        ]
       },
-      "completed_deliverables": [
-        {
-          "patch": "46.1",
-          "name": "MainPage Foundation",
-          "status": "completed",
-          "achievements": [
-            "Applied shared themed page background.",
-            "Added particle and wave visual layers.",
-            "Modernized the page header and outer spacing.",
-            "Preserved existing workflow behavior."
-          ]
-        },
-        {
-          "patch": "46.2",
-          "name": "Top Capture Card Foundation",
-          "status": "completed",
-          "achievements": [
-            "Modernized the upper capture card.",
-            "Integrated the microphone halo.",
-            "Improved capture status hierarchy.",
-            "Polished waveform and progress presentation.",
-            "Validated the corrected XAML with unique VisualStateGroup names."
-          ]
-        },
-        {
-          "patch": "46.3",
-          "name": "Single Record/Cancel Action",
-          "status": "completed",
-          "achievements": [
-            "Changed the idle action label to Record.",
-            "Shows only Record while idle.",
-            "Shows only Cancel while capturing.",
-            "Uses the existing SetSessionUiState(bool isRunning) method.",
-            "Keeps both actions in the same full-width position.",
-            "Uses a red Cancel action only during active capture.",
-            "Avoids custom button controls and new lifecycle logic."
-          ]
-        },
-        {
-          "patch": "46.3-top-polish",
-          "name": "Top Capture Visual Polish",
-          "status": "completed_with_copy_correction_pending",
-          "achievements": [
-            "Enlarged the microphone halo.",
-            "Improved whitespace and focal hierarchy.",
-            "Promoted the capture-status message.",
-            "Refined the waveform container for light and dark themes."
-          ],
-          "pending_correction": "Replace any remaining voice-oriented wording with ambient city-sound or environmental-sound terminology."
-        }
-      ],
-      "known_failed_attempts": [
-        "EdgeDangerButton introduced unnecessary lifecycle/theme helper code and compile risk.",
-        "EdgeSecondaryButton caused a pressed/released animation race when Cancel immediately disabled itself.",
-        "Duplicate CommonStates VisualStateGroup names caused XAML parser failure.",
-        "Theme-specific StaticResource keys inside AppThemeBinding caused XamlParseException on MainPage."
+      "next_after_46": [
+        "Sprint 47 - Diagnostics Settings modernization.",
+        "Sprint 48 - Microinteractions and animations.",
+        "Sprint 49 - Cross-platform validation.",
+        "Sprint 50 - Production UI readiness."
       ]
-    },
-    {
-      "id": "sprint_47",
-      "name": "Diagnostics Settings Modernization",
-      "status": "planned",
-      "goal": "Migrate DiagnosticsSettingsPage from hardcoded legacy styling to the shared dual-theme design system.",
-      "planned_deliverables": [
-        "Apply themed page background and header.",
-        "Replace hardcoded colors with theme resources.",
-        "Modernize the visibility-options card.",
-        "Improve checkbox row spacing and touch targets.",
-        "Preserve all visibility-setting behavior.",
-        "Validate navigation and persistence."
-      ],
-      "definition_of_done": [
-        "DiagnosticsSettingsPage matches the Avecion visual language.",
-        "All existing settings continue to work.",
-        "Dark and light themes render correctly."
-      ]
-    },
-    {
-      "id": "sprint_48",
-      "name": "Operational States and Microinteractions",
-      "status": "planned",
-      "goal": "Polish the visual transitions between idle, recording, processing, submitting, success, cancellation, and error states.",
-      "planned_deliverables": [
-        "Button pressed-state polish.",
-        "Recording-state halo behavior.",
-        "Progress and activity transitions.",
-        "Status-chip transitions.",
-        "Backend-response reveal transition.",
-        "Graceful reduced-motion behavior."
-      ],
-      "definition_of_done": [
-        "Motion improves clarity without changing workflow behavior.",
-        "Animations remain responsive and optional."
-      ]
-    },
-    {
-      "id": "sprint_49",
-      "name": "Cross-Platform UX Validation",
-      "status": "planned",
-      "goal": "Validate and document Android-primary and Windows-secondary visual behavior.",
-      "planned_deliverables": [
-        "Android phone validation.",
-        "Small-screen and tall-screen layout validation.",
-        "Windows visual review.",
-        "Focused text-field border investigation.",
-        "Provider-logo Windows investigation if still valuable.",
-        "High-DPI asset review.",
-        "Theme-switch regression validation."
-      ],
-      "definition_of_done": [
-        "Android remains demo-ready.",
-        "Windows limitations are either corrected or explicitly documented.",
-        "No platform fix destabilizes the primary Android experience."
-      ]
-    },
-    {
-      "id": "sprint_50",
-      "name": "UI Production Readiness",
-      "status": "planned",
-      "goal": "Finalize the implemented application screens for demos and production-oriented review.",
-      "planned_deliverables": [
-        "Accessibility and touch-target review.",
-        "Color-contrast review.",
-        "Performance review.",
-        "Asset optimization.",
-        "Resource and experimental-code cleanup.",
-        "Design-system documentation.",
-        "Final demo flow validation from splash through backend response."
-      ],
-      "definition_of_done": [
-        "Implemented screens use a coherent reusable design system.",
-        "The core demo flow is stable.",
-        "Known limitations are documented.",
-        "No obsolete experimental resources remain."
-      ]
-    }
-  ],
-  "current_sprint": {
-    "id": "sprint_46",
-    "name": "Main Capture Experience Modernization",
-    "status": "current",
-    "current_checkpoint": "Top capture section is working with a single Record/Cancel action, larger microphone halo, and polished waveform. The next repository version must correct all remaining voice-oriented copy.",
-    "next_step": "Inspect the user-updated repository, verify ambient city-sound terminology and the working top section, then modernize the voice-reduction / local-processing area as the next isolated micro-patch."
-  }
-}
-Biblioteca
-/
-Avecion
-/
-sprints_updated_2026-07-12.json
-
-
-{
-  "project": {
-    "name": "Avecion MAUI Edge DOA Demo",
-    "file": "sprints.json",
-    "timestamp_local": "2026-07-12T14:00:00",
-    "timezone": "America/Panama",
-    "repository_is_source_of_truth": true,
-    "has_dashboard": false
-  },
-  "roadmap_correction": {
-    "removed_assumption": "Dashboard redesign",
-    "reason": "The repository contains no dashboard. MainPage is the real operational capture, diagnostics, processing, and backend-submission screen.",
-    "replacement": "Main Capture Experience Modernization"
-  },
-  "sprints": [
-    {
-      "id": "sprint_40",
-      "name": "Mock Login Navigation Stabilization",
-      "status": "completed",
-      "goal": "Stabilize login, logout, and relogin lifecycle before production authentication.",
-      "achievements": [
-        "Centralized root-page switching through NavigationService.",
-        "Added Windows-specific navigation fallback.",
-        "Added signed-in user display and logout.",
-        "Changed MainPage and DiagnosticsSettingsPage to transient lifetimes.",
-        "Validated repeated login/logout with different users."
-      ]
-    },
-    {
-      "id": "sprint_41",
-      "name": "Supabase Login Activation",
-      "status": "completed",
-      "goal": "Activate production authentication while preserving provider and navigation abstractions.",
-      "achievements": [
-        "Integrated Supabase authentication.",
-        "Validated email/password authentication.",
-        "Validated session persistence and splash restoration.",
-        "Validated Google OAuth on Android.",
-        "Validated X/Twitter OAuth on Android.",
-        "Preserved AuthService and NavigationService ownership boundaries."
-      ]
-    },
-    {
-      "id": "sprint_42",
-      "name": "Design System Foundation",
-      "status": "completed",
-      "goal": "Create the reusable dual-theme Avecion visual foundation.",
-      "achievements": [
-        "Created dark and light theme dictionaries.",
-        "Created shared design tokens.",
-        "Created typography, spacing, color, radius, border, and shadow resources.",
-        "Implemented persistent runtime theme switching."
-      ]
-    },
-    {
-      "id": "sprint_43",
-      "name": "Shared Controls Library",
-      "status": "completed",
-      "goal": "Create and validate reusable Edge controls.",
-      "achievements": [
-        "Created and validated EdgeCard.",
-        "Created and validated EdgePrimaryButton.",
-        "Created and validated EdgeSecondaryButton.",
-        "Created and validated EdgeProviderButton.",
-        "Created EdgeTextField and EdgePasswordField.",
-        "Created EdgeDivider, EdgeStatusChip, EdgeSectionHeader, EdgePageHeader, and theme-toggle controls.",
-        "Established incremental UI migration methodology."
-      ]
-    },
-    {
-      "id": "sprint_44",
-      "name": "Visual Asset Integration",
-      "status": "completed",
-      "goal": "Create, organize, and integrate the selected dual-theme visual assets.",
-      "achievements": [
-        "Integrated dark and light particle fields.",
-        "Integrated dark and light wave layers.",
-        "Integrated dark and light microphone halos.",
-        "Integrated idle and completed card backgrounds.",
-        "Added Google and X provider-logo assets.",
-        "Skipped neural-network and hex-grid assets because they did not serve the application."
-      ]
-    },
-    {
-      "id": "sprint_45",
-      "name": "Login Experience Redesign",
-      "status": "completed",
-      "goal": "Modernize Login using the shared design system without changing authentication behavior.",
-      "achievements": [
-        "Applied themed background and visual assets.",
-        "Applied modern logo and heading hierarchy.",
-        "Applied modern email and password controls.",
-        "Applied manually theme-selected primary gradient.",
-        "Applied provider buttons and Android-visible provider logos.",
-        "Added a login-specific elevated card.",
-        "Improved spacing and control alignment.",
-        "Added a mobile-safe ScrollView layout.",
-        "Validated Android as the primary demo platform."
-      ],
-      "known_deferred_items": [
-        "Windows focused text-field double-border effect.",
-        "Windows provider logos may reserve space without rendering.",
-        "Further login spacing changes require real feedback."
-      ],
-      "definition_of_done": [
-        "Login matches the Avecion visual language.",
-        "Dark and light themes work.",
-        "Authentication behavior remains unchanged.",
-        "Android login is demo-ready."
-      ]
-    },
-    {
-      "id": "sprint_46",
-      "name": "Main Capture Experience Modernization",
-      "status": "current",
-      "goal": "Modernize MainPage as an ambient city-sound capture, voice-reduction, diagnostics, processing, and backend-submission workflow using the shared design system.",
-      "scope_guardrails": [
-        "Do not create a dashboard.",
-        "Do not change ambient audio capture logic.",
-        "Do not change cancellation logic.",
-        "Do not change voice-reduction / processing logic.",
-        "Do not change backend submission logic.",
-        "Do not rename existing x:Name values or event handlers unless strictly necessary.",
-        "Do not introduce custom button lifecycle or animation logic for visual-only changes.",
-        "Keep SetSessionUiState(bool isRunning) as the source of truth for Record/Cancel visibility.",
-        "Use unique VisualStateGroup names.",
-        "Migrate incrementally and validate after each micro-patch."
-      ],
-      "planned_deliverables": [
-        "Correct remaining voice-recorder language to ambient city-sound capture language.",
-        "Validate the completed top section in light and dark themes on Android.",
-        "Modernize the voice-reduction / local-processing section.",
-        "Modernize the backend-submission section.",
-        "Modernize the backend-response card.",
-        "Modernize session, pipeline, backend, and log diagnostic cards.",
-        "Replace remaining obsolete Frame usage with Border where present.",
-        "Complete Android validation."
-      ],
-      "definition_of_done": [
-        "MainPage clearly communicates ambient city-sound capture rather than voice recording.",
-        "MainPage visually matches Login and the shared Avecion design system.",
-        "The complete ambient-capture-to-backend workflow still works.",
-        "Voice-reduction processing remains available and correctly described.",
-        "All existing diagnostics remain available.",
-        "No dashboard concepts are introduced.",
-        "Android validation passes."
-      ],
-      "product_definition": {
-        "capture_target": "Ambient city and environmental sounds.",
-        "voice_role": "Unwanted interference to be reduced during local processing where possible.",
-        "terminology": "Do not describe the application as a voice recorder or speech-capture tool."
-      },
-      "completed_deliverables": [
-        {
-          "patch": "46.1",
-          "name": "MainPage Foundation",
-          "status": "completed",
-          "achievements": [
-            "Applied shared themed page background.",
-            "Added particle and wave visual layers.",
-            "Modernized the page header and outer spacing.",
-            "Preserved existing workflow behavior."
-          ]
-        },
-        {
-          "patch": "46.2",
-          "name": "Top Capture Card Foundation",
-          "status": "completed",
-          "achievements": [
-            "Modernized the upper capture card.",
-            "Integrated the microphone halo.",
-            "Improved capture status hierarchy.",
-            "Polished waveform and progress presentation.",
-            "Validated the corrected XAML with unique VisualStateGroup names."
-          ]
-        },
-        {
-          "patch": "46.3",
-          "name": "Single Record/Cancel Action",
-          "status": "completed",
-          "achievements": [
-            "Changed the idle action label to Record.",
-            "Shows only Record while idle.",
-            "Shows only Cancel while capturing.",
-            "Uses the existing SetSessionUiState(bool isRunning) method.",
-            "Keeps both actions in the same full-width position.",
-            "Uses a red Cancel action only during active capture.",
-            "Avoids custom button controls and new lifecycle logic."
-          ]
-        },
-        {
-          "patch": "46.3-top-polish",
-          "name": "Top Capture Visual Polish",
-          "status": "completed_with_copy_correction_pending",
-          "achievements": [
-            "Enlarged the microphone halo.",
-            "Improved whitespace and focal hierarchy.",
-            "Promoted the capture-status message.",
-            "Refined the waveform container for light and dark themes."
-          ],
-          "pending_correction": "Replace any remaining voice-oriented wording with ambient city-sound or environmental-sound terminology."
-        }
-      ],
+    ,
       "known_failed_attempts": [
         "EdgeDangerButton introduced unnecessary lifecycle/theme helper code and compile risk.",
         "EdgeSecondaryButton caused a pressed/released animation race when Cancel immediately disabled itself.",
